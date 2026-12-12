@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi, page, anEvent, renderApp, signIn } from './utils';
 
-const ask = 'POST /api/support/ask';
+const ask = 'POST /api/assistant/ask';
 
 describe('help page', () => {
   it('is reachable from the navigation for signed-in users', async () => {
@@ -21,18 +21,42 @@ describe('help page', () => {
 
   it('shows the answer to a question', async () => {
     signIn();
-    const calls = mockApi({ [ask]: { body: { data: { answer: 'You can cancel it any time.' } } } });
+    const calls = mockApi({
+      [ask]: {
+        body: {
+          data: {
+            answer: 'You can cancel it any time.',
+            events: [],
+            total: 0,
+            filters: null,
+            sources: [],
+          },
+        },
+      },
+    });
     const user = renderApp('/support');
     await user.type(await screen.findByLabelText('Your question'), 'Can I cancel?');
     await user.click(screen.getByRole('button', { name: 'Ask' }));
 
     expect(await screen.findByText('You can cancel it any time.')).toBeInTheDocument();
-    expect(calls[0]!.body).toEqual({ question: 'Can I cancel?' });
+    expect(calls[0]!.body).toEqual({ question: 'Can I cancel?', history: [] });
   });
 
   it('shows the answer as plain text, never as HTML', async () => {
     signIn();
-    mockApi({ [ask]: { body: { data: { answer: '<img src=x onerror=alert(1)> hello' } } } });
+    mockApi({
+      [ask]: {
+        body: {
+          data: {
+            answer: '<img src=x onerror=alert(1)> hello',
+            events: [],
+            total: 0,
+            filters: null,
+            sources: [],
+          },
+        },
+      },
+    });
     const user = renderApp('/support');
     await user.type(await screen.findByLabelText('Your question'), 'Hi there');
     await user.click(screen.getByRole('button', { name: 'Ask' }));

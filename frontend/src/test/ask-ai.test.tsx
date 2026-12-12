@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
-const ask = 'POST /api/support/ask';
+const ask = 'POST /api/assistant/ask';
 const events = { 'GET /api/events/search': page([anEvent()]) };
 const launcher = () => screen.getByRole('button', { name: 'Ask AI' });
 
@@ -33,16 +33,27 @@ describe('floating Ask AI button', () => {
 
   it('opens a panel ready for typing and shows the answer as plain text', async () => {
     const { calls, user, panel } = await open({
-      [ask]: { body: { data: { answer: '<b>Yes</b>, you can cancel.' } } },
+      [ask]: {
+        body: {
+          data: {
+            answer: '<b>Yes</b>, you can cancel.',
+            events: [],
+            total: 0,
+            filters: null,
+            sources: [],
+          },
+        },
+      },
     });
-    const box = panel.getByRole('textbox', { name: 'Ask about your bookings' });
+    const box = panel.getByRole('textbox', { name: 'Ask Bookit' });
     expect(box).toHaveFocus();
     await user.type(box, 'Can I cancel?');
     await user.click(panel.getByRole('button', { name: 'Send' }));
 
     expect(await panel.findByText('<b>Yes</b>, you can cancel.')).toBeInTheDocument();
-    expect(calls.find((c) => c.path === '/api/support/ask')!.body).toEqual({
+    expect(calls.find((c) => c.path === '/api/assistant/ask')!.body).toEqual({
       question: 'Can I cancel?',
+      history: [],
     });
   });
 
@@ -50,7 +61,7 @@ describe('floating Ask AI button', () => {
     const { calls, user, panel } = await open();
     await user.click(panel.getByRole('button', { name: 'Send' }));
     expect(panel.getByRole('alert')).toHaveTextContent(/type a question/i);
-    expect(calls.some((c) => c.path === '/api/support/ask')).toBe(false);
+    expect(calls.some((c) => c.path === '/api/assistant/ask')).toBe(false);
   });
 
   it('shows the server message when the assistant is unavailable', async () => {
