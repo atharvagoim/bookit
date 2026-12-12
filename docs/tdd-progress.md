@@ -115,6 +115,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Liquid glass Ask AI button                | 1         | `48e19e5` | `e493737` | Failed first. An older test now looks for the new glass class.                                                             |
 | Old Ask AI button on glass                | 1         | `40e131c` | `f0c0daa` | Failed first. Replaces the orb and chevron design.                                                                         |
 | No drag handle in chat                    | 1         | `22adc3c` | `cac784e` | Failed first.                                                                                                              |
+| Filter icon button                        | 1         | `5557415` | `7b4bdbb` | Failed first.                                                                                                              |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
