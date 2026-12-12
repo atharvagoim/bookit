@@ -52,6 +52,22 @@ Hashes are abbreviated commit ids. "Tests" is the number in the new file(s).
 | Recommendations endpoint          | 26    | `6c9a3a4` | `05f57d4` | none      | All failed first.                                                                                                                                                                                                        |
 | Recommendations page              | 11    | `3bdaaff` | `5bdf684` | none      |                                                                                                                                                                                                                          |
 
+### Catalogue, home page, admin and top bar
+
+| Feature                                                  | Tests  | RED       | GREEN     | REFACTOR | Notes                                                                                                          |
+| -------------------------------------------------------- | ------ | --------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| 43-event sample catalogue                                | 11     | `e9d5fc9` | `b520a58` | none     | Every event is validated against the real event rules. The data is invented; see the notice in `seed-data.ts`. |
+| Home page search                                         | 4      | `5610fd9` | `7c5c2c6` | none     |                                                                                                                |
+| Weekday and city helpers                                 | 5      | `95f20f0` | `ed1aba3` | none     |                                                                                                                |
+| Poster art: negative rectangle height                    | 1 of 5 | `28239a5` | `4c10dc0` | none     | A real bug found in the browser console; the test reproduced the exact `-5`.                                   |
+| Clear Groq setup errors and logging                      | 8      | `7fbbf54` | `6002742` | none     | Found when a live call returned a vague 502 for a retired model.                                               |
+| Admin access explanation and role re-check               | 9      | `6b0c52e` | `6297ce1` | none     | Three existing tests were rewritten because they encoded the old silent redirect.                              |
+| Bookit top bar (logo, links, search, city, account menu) | 22     | `87eb9d9` | `776c1f4` | none     | Three existing tests now open the account menu first.                                                          |
+
+Not test-first: the black-and-white visual redesign (`ce24fd9`, verified from screenshots with the
+existing tests unchanged), the e2e port settings and journey fixes for the larger catalogue
+(`a6a819c`, `d38ed1c`), and small style and docs commits (`e9041d5`, `864a29e`).
+
 ## Corrections made along the way
 
 These are honest fix-ups, not extra TDD cycles. Nothing was amended; each is its own commit.
@@ -66,20 +82,21 @@ These are honest fix-ups, not extra TDD cycles. Nothing was amended; each is its
 | `201cb15`            | A lint error (type-only import).                                                                                                                                                |
 | `3e8c97a`            | A test file committed before it was formatted.                                                                                                                                  |
 | `d5188cb`            | Frontend test timeouts raised after intermittent failures under load; no assertion changed.                                                                                     |
+| `4beefb5`            | A test that matched an email appearing twice on the admin access page.                                                                                                          |
 
 `8d85481` (`npm run ai:check`) has no automated test; it was verified by running it against Groq.
 
 ## Merges
 
 Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`, `4a240ce`,
-`f99c8ee`, `d273e93`, `f3b3a8f`, `f4b589f`.
+`f99c8ee`, `d273e93`, `f3b3a8f`, `f4b589f`, `de2625a`, `5241963`, `e9287e2`.
 
 ## Verification status (12 December 2026, Windows 11, Node 26, local PostgreSQL 16)
 
 | Check                                     | Result                |
 | ----------------------------------------- | --------------------- |
-| Backend tests                             | 339 passed (25 files) |
-| Frontend tests                            | 68 passed (11 files)  |
+| Backend tests                             | 358 passed (26 files) |
+| Frontend tests                            | 114 passed (16 files) |
 | End-to-end (Playwright, Chromium)         | 3 passed              |
 | Type check, lint, format check            | Pass                  |
 | Production build                          | Pass                  |
@@ -93,6 +110,7 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
   run against it, so answer quality is unknown.
 - **A live Supabase project.** Tests use a local stand-in (see [testing.md](testing.md)).
 - **GitHub Actions.** The workflow has never been run on GitHub.
-- **End-to-end coverage of the AI pages.** No Playwright test covers them.
+- **End-to-end coverage of the AI pages.** No Playwright test covers them. The three journeys do
+  cover the new top bar, and were run three times in a row against it.
 - **The 10-ticket cycles.** Their RED and GREEN runs happened in an earlier session and were not
   re-observed here.

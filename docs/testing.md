@@ -20,6 +20,9 @@ npm test                # backend (Vitest + Supertest) and frontend (Testing Lib
 npm run test:coverage   # same, with HTML reports in backend/coverage and frontend/coverage
 npx playwright install chromium   # once
 npm run test:e2e        # report: e2e/playwright-report
+
+# Next to a running dev server (which holds ports 4000 and 5173), move the e2e ports:
+E2E_API_PORT=4100 E2E_WEB_PORT=5273 npm run test:e2e   # PowerShell: $env:E2E_API_PORT=4100; ...
 ```
 
 To regenerate screenshots: `cd e2e && npx playwright test -c screenshots.config.ts`.

@@ -1,27 +1,27 @@
 # Test report
 
-Run on 12 December 2026 in the project working tree (Windows 11, Node 26, PostgreSQL 16 in Docker,
+Run on 12 December 2026 (updated after the Bookit top-bar change) in the project working tree (Windows 11, Node 26, PostgreSQL 16 in Docker,
 Playwright Chromium). Supabase and Groq were **not** involved in the automated tests; see
 [testing.md](testing.md) for the stand-ins. This replaces the earlier report from the initial
 generation, whose figures are no longer current.
 
-| Check                          | Command                 | Result                          |
-| ------------------------------ | ----------------------- | ------------------------------- |
-| Formatting                     | `npm run format:check`  | Pass                            |
-| Lint                           | `npm run lint`          | Pass                            |
-| Type check                     | `npm run typecheck`     | Pass                            |
-| Backend unit and API tests     | `npm run test:coverage` | 339 passed, 0 failed (25 files) |
-| Frontend component tests       | `npm run test:coverage` | 68 passed, 0 failed (11 files)  |
-| End-to-end journeys (Chromium) | `npm run test:e2e`      | 3 passed, 0 failed              |
-| Production build               | `npm run build`         | Pass                            |
-| Production dependency audit    | `npm run audit`         | 0 vulnerabilities               |
+| Check                          | Command                 | Result                               |
+| ------------------------------ | ----------------------- | ------------------------------------ |
+| Formatting                     | `npm run format:check`  | Pass                                 |
+| Lint                           | `npm run lint`          | Pass                                 |
+| Type check                     | `npm run typecheck`     | Pass                                 |
+| Backend unit and API tests     | `npm run test:coverage` | 358 passed, 0 failed (26 files)      |
+| Frontend component tests       | `npm run test:coverage` | 114 passed, 0 failed (16 files)      |
+| End-to-end journeys (Chromium) | `npm run test:e2e`      | 3 passed, 0 failed (3 runs in a row) |
+| Production build               | `npm run build`         | Pass                                 |
+| Production dependency audit    | `npm run audit`         | 0 vulnerabilities                    |
 
 ## Coverage
 
 |          | Statements | Branches | Functions | Lines  |
 | -------- | ---------- | -------- | --------- | ------ |
-| Backend  | 96.59%     | 90.30%   | 97.23%    | 98.23% |
-| Frontend | 89.81%     | 86.61%   | 86.86%    | 91.82% |
+| Backend  | 96.51%     | 90.58%   | 96.81%    | 98.27% |
+| Frontend | 91.90%     | 86.94%   | 89.58%    | 93.79% |
 
 ## Known limitations
 
