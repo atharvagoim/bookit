@@ -19,7 +19,8 @@ managing events and inventory. Built for the Incubyte Software Craftsperson asse
 - A top bar with category links, a search box and a **city selector** (the city is remembered and
   filters events by venue city), plus an account menu with your bookings, recommendations, help
   and, for admins, the admin area.
-- Comedy events use artwork supplied by the project owner (three posters and a wide stage banner).
+- Comedy and sports events use artwork supplied by the project owner: posters (sports ones chosen
+  by sport) and a wide banner for each.
 - A photo banner of featured events, and event photos from Wikimedia Commons (CC0, CC BY and
   CC BY-SA, resized), credited on the in-app **Photo credits** page. The photos illustrate a kind
   of event, not the listed event itself.
