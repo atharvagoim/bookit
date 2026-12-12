@@ -124,6 +124,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Home page heading                         | 1         | `3426783` | `47e0f91` | Failed first.                                                                                                                   |
 | Open mic poster                           | 5         | `b992351` | `6450383` | 4 of 5 failed first.                                                                                                            |
 | Open mic by name only                     | 1         | `33c3d66` | `0c46b0f` | Failed first; corrects the row above.                                                                                           |
+| Magnetic Fields, Ziro and NH7 posters     | 5         | `b8d53cc` | `3bf6e0c` | All failed first. Two older tests moved off these three events.                                                                 |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
