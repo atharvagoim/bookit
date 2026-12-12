@@ -63,6 +63,7 @@ Hashes are abbreviated commit ids. "Tests" is the number in the new file(s).
 | Clear Groq setup errors and logging                      | 8      | `7fbbf54` | `6002742` | none     | Found when a live call returned a vague 502 for a retired model.                                               |
 | Admin access explanation and role re-check               | 9      | `6b0c52e` | `6297ce1` | none     | Three existing tests were rewritten because they encoded the old silent redirect.                              |
 | Bookit top bar (logo, links, search, city, account menu) | 22     | `87eb9d9` | `776c1f4` | none     | Three existing tests now open the account menu first.                                                          |
+| Supplied logo artwork and tab icon                       | 4      | `d820b6e` | `1d69057` | none     | One test was corrected in the GREEN commit: an image with an empty alt has no `img` role.                      |
 
 Not test-first: the black-and-white visual redesign (`ce24fd9`, verified from screenshots with the
 existing tests unchanged), the e2e port settings and journey fixes for the larger catalogue
