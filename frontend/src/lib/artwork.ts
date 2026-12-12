@@ -11,6 +11,24 @@ export const COMEDY_POSTERS = [
 /** For comedy open mics, recognised by their name. */
 export const OPEN_MIC_POSTER = '/comedy/open-mic.jpg';
 
+/** Posters of particular films, found by the whole title in lower case. */
+export const FILM_POSTERS: Record<string, string> = {
+  eetha: '/movies/eetha.jpg',
+  ramayana: '/movies/ramayana.jpg',
+  vrushakarma: '/movies/vrushakarma.jpg',
+  'idupu kayitham': '/movies/idupu-kayitham.jpg',
+  'maatrubhumi: may war rest in peace': '/movies/maatrubhumi.jpg',
+  'yeh prem mol liya': '/movies/yeh-prem-mol-liya.jpg',
+  'mayan: beyond the shadows': '/movies/mayan.jpg',
+  'the hunger games: sunrise on the reaping': '/movies/hunger-games.jpg',
+  'godzilla minus zero': '/movies/godzilla.jpg',
+  'violent night 2': '/movies/violent-night-2.jpg',
+  'dune: part two': '/movies/dune-part-two.jpg',
+  'the cat in the hat': '/movies/cat-in-the-hat.jpg',
+  'focker in-law': '/movies/focker-in-law.jpg',
+  'above the below': '/movies/above-the-below.jpg',
+};
+
 /** For the category shown as Movies, stored as "theatre". */
 export const MOVIE_POSTERS = [
   '/movies/poster-1.jpg',
@@ -100,6 +118,10 @@ function hash(text: string, start = 3) {
  * (Sunburn and Lollapalooza events too); music festivals and other categories use the credited photos.
  */
 export function imageFor(seed: string, category: Category, name = ''): string {
+  if (category === 'theatre') {
+    const film = FILM_POSTERS[name.trim().toLowerCase()];
+    if (film) return film;
+  }
   if (category === 'theatre') return MOVIE_POSTERS[hash(seed, 10) % MOVIE_POSTERS.length]!;
   if (category === 'workshop') {
     const kind = WORKSHOPS.find(([pattern]) => pattern.test(name))?.[1];
