@@ -1,0 +1,68 @@
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { COMEDY_BANNER, COMEDY_POSTERS, imageFor } from '../lib/artwork';
+import { photoFor } from '../lib/photos';
+import { anEvent, mockApi, page, renderApp, signIn } from './utils';
+
+const comedy = anEvent({ id: 'c1', eventCode: 'COM-CANVAS', category: 'comedy', name: 'Open Mic' });
+
+describe('comedy artwork', () => {
+  it('ships the three posters and the wide banner as web-sized JPEGs', () => {
+    expect(COMEDY_POSTERS).toHaveLength(3);
+    for (const src of [...COMEDY_POSTERS, COMEDY_BANNER]) {
+      const file = resolve(__dirname, '../../public' + src);
+      expect(existsSync(file), src).toBe(true);
+      expect(readFileSync(file).subarray(0, 2).toString('hex')).toBe('ffd8');
+      expect(statSync(file).size, src).toBeLessThan(320_000);
+    }
+  });
+
+  it('gives a comedy event one of the posters, always the same one, and uses all three', () => {
+    const poster = imageFor('COM-CANVAS', 'comedy', 'portrait');
+    expect(COMEDY_POSTERS).toContain(poster);
+    expect(imageFor('COM-CANVAS', 'comedy', 'portrait')).toBe(poster);
+    const used = new Set(
+      Array.from({ length: 40 }, (_, i) => imageFor(`COM-${i}`, 'comedy', 'portrait')),
+    );
+    expect(used.size).toBe(3);
+  });
+
+  it('uses the wide banner for comedy wherever a wide picture is shown', () => {
+    expect(imageFor('COM-CANVAS', 'comedy', 'wide')).toBe(COMEDY_BANNER);
+  });
+
+  it('leaves the other categories with their photos', () => {
+    expect(imageFor('CON-1', 'concert', 'portrait')).toBe(photoFor('CON-1', 'concert').src);
+    expect(imageFor('CON-1', 'concert', 'wide')).toBe(photoFor('CON-1', 'concert').src);
+  });
+
+  it('shows the poster on the card, uncropped in a 3:4 frame', async () => {
+    signIn();
+    mockApi({ 'GET /api/events/search': page([comedy]) });
+    renderApp('/events');
+    const image = (await screen.findByRole('article')).querySelector('img')!;
+    expect(COMEDY_POSTERS).toContain(image.getAttribute('src'));
+    expect(image.className).toContain('aspect-[3/4]');
+  });
+
+  it('shows the banner on the home page slide and on the event page', async () => {
+    signIn();
+    mockApi({
+      'GET /api/events': page([comedy]),
+      'GET /api/events/c1': { body: { data: comedy } },
+    });
+    renderApp('/');
+    const slide = await screen.findByRole('region', { name: 'Featured events' });
+    expect(slide.querySelector('img')).toHaveAttribute('src', COMEDY_BANNER);
+  });
+
+  it('shows the banner at the top of a comedy event', async () => {
+    signIn();
+    mockApi({ 'GET /api/events/c1': { body: { data: comedy } } });
+    renderApp('/events/c1');
+    await screen.findByRole('heading', { name: 'Open Mic' });
+    expect(document.querySelector('main img')).toHaveAttribute('src', COMEDY_BANNER);
+  });
+});
