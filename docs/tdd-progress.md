@@ -90,16 +90,17 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 
 ### Scaling
 
-| Feature                                   | Tests     | RED       | GREEN     | Notes                                                                  |
-| ----------------------------------------- | --------- | --------- | --------- | ---------------------------------------------------------------------- |
-| Busy responses, identity cache, readiness | 7         | `ad7850f` | `c0d233c` | 5 failed first; the two admin and `/me` safety checks already passed.  |
-| Lock time limit per connection            | 0 new     | none      | `7b91167` | The test edit ran green before the change; not a true RED.             |
-| Refuse requests when the queue is long    | 4         | `5832f4b` | `aeea902` | 3 failed first.                                                        |
-| Comedy posters and banner                 | 7         | `688d485` | `0eff044` |                                                                        |
-| Posters shared fairly                     | 2         | `4d76b50` | `0983969` | A real bug: one poster was never used.                                 |
-| Sports posters and banner                 | 17        | `195e162` | `78ed91b` |                                                                        |
-| "From" price in green on cards            | 3 failing | `41175c0` | `48e5bcf` |                                                                        |
-| Floating Ask AI button                    | 9         | `1ea420c` | `5b60ef7` | 3 of the 9 passed before the button existed (they check it is absent). |
+| Feature                                   | Tests     | RED       | GREEN     | Notes                                                                                       |
+| ----------------------------------------- | --------- | --------- | --------- | ------------------------------------------------------------------------------------------- |
+| Busy responses, identity cache, readiness | 7         | `ad7850f` | `c0d233c` | 5 failed first; the two admin and `/me` safety checks already passed.                       |
+| Lock time limit per connection            | 0 new     | none      | `7b91167` | The test edit ran green before the change; not a true RED.                                  |
+| Refuse requests when the queue is long    | 4         | `5832f4b` | `aeea902` | 3 failed first.                                                                             |
+| Comedy posters and banner                 | 7         | `688d485` | `0eff044` |                                                                                             |
+| Posters shared fairly                     | 2         | `4d76b50` | `0983969` | A real bug: one poster was never used.                                                      |
+| Sports posters and banner                 | 17        | `195e162` | `78ed91b` |                                                                                             |
+| "From" price in green on cards            | 3 failing | `41175c0` | `48e5bcf` |                                                                                             |
+| Floating Ask AI button                    | 9         | `1ea420c` | `5b60ef7` | 3 of the 9 passed before the button existed (they check it is absent).                      |
+| Concert posters                           | 5         | `fc9946c` | `d86c514` | The photo and comedy tests moved their ordinary-photo example from a concert to a workshop. |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
