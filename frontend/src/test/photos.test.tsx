@@ -43,7 +43,7 @@ describe('the photo library', () => {
 });
 
 describe('photos in the app', () => {
-  const event = anEvent({ id: 'e1', eventCode: 'WRK-X', category: 'workshop' });
+  const event = anEvent({ id: 'e1', eventCode: 'CNF-X', category: 'conference' });
 
   it('shows the event’s photo on its card, and the drawn art if it cannot load', async () => {
     signIn();
@@ -51,7 +51,7 @@ describe('photos in the app', () => {
     renderApp('/events');
     const card = await screen.findByRole('article');
     const image = card.querySelector('img')!;
-    expect(image).toHaveAttribute('src', photoFor('WRK-X', 'workshop').src);
+    expect(image).toHaveAttribute('src', photoFor('CNF-X', 'conference').src);
     expect(image).toHaveAttribute('alt', '');
 
     fireEvent.error(image);

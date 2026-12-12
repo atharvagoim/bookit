@@ -21,13 +21,36 @@ describe('workshop posters', () => {
     expect(imageFor('X-1', 'workshop', 'Sunday COFFEE cupping')).toBe(WORKSHOP_POSTERS.coffee);
   });
 
-  it('leaves other workshops, and other events that mention coffee, alone', () => {
-    expect(imageFor('WRK-CLAY', 'workshop', 'Wheel Throwing for Beginners')).toBe(
-      photoFor('WRK-CLAY', 'workshop').src,
-    );
-    expect(imageFor('CNF-1', 'conference', 'Coffee Growers Summit')).toBe(
-      photoFor('CNF-1', 'conference').src,
-    );
+  it('ships each of the other posters as a web-sized 3:4 JPEG', () => {
+    for (const kind of ['photography', 'cooking', 'pottery', 'art'] as const) {
+      const file = resolve(__dirname, '../../public/workshops/' + kind + '.jpg');
+      expect(existsSync(file), kind).toBe(true);
+      expect(readFileSync(file).subarray(0, 2).toString('hex')).toBe('ffd8');
+      expect(statSync(file).size).toBeLessThan(200_000);
+      expect(WORKSHOP_POSTERS[kind]).toBe('/workshops/' + kind + '.jpg');
+    }
+  });
+
+  it.each([
+    ['WRK-PHOTO-HYD', 'Night Photography Walk', 'photography'],
+    ['WRK-OLDDELHI-PHOTO', 'Old Delhi Photo Walk', 'photography'],
+    ['WRK-BAKE-MUM', 'Sourdough Baking Class', 'cooking'],
+    ['WRK-SALSA-PUNE', 'Beginner Salsa Class', 'cooking'],
+    ['X-2', 'Thai Cooking at Home', 'cooking'],
+    ['WRK-POTTERY-KOL', 'Terracotta Pottery Morning', 'pottery'],
+    ['WRK-CLAY', 'Wheel Throwing for Beginners', 'pottery'],
+    ['WRK-WARLI-MUMBAI', 'Warli Painting Workshop', 'art'],
+    ['WRK-FORTKOCHI-SKETCH', 'Fort Kochi Sketching Walk', 'art'],
+    ['WRK-WOOD-BLR', 'Weekend Woodworking', 'art'],
+    ['WRK-BLOCK-JAIPUR', 'Block Printing Workshop', 'art'],
+  ] as const)('gives %s (%s) the %s poster', (code, name, kind) => {
+    expect(imageFor(code, 'workshop', name)).toBe(WORKSHOP_POSTERS[kind]);
+  });
+
+  it('leaves other kinds of event alone, whatever their name mentions', () => {
+    for (const name of ['Coffee Growers Summit', 'Pottery and Photography Congress']) {
+      expect(imageFor('CNF-1', 'conference', name)).toBe(photoFor('CNF-1', 'conference').src);
+    }
   });
 
   it('shows the poster on the card', async () => {
