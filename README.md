@@ -14,7 +14,8 @@ managing events and inventory. Built for the Incubyte Software Craftsperson asse
 ## 2. Features
 
 - Register and sign in with Supabase Auth; customer and admin roles.
-- Browse upcoming events; search by name and venue; filter by category, date and price.
+- Browse upcoming events as poster cards; search by name from the top bar and narrow by city and
+  category. (The API also filters by date and price; the screens no longer offer those.)
 - A top bar with category links, a search box and a **city selector** (the city is remembered and
   filters events by venue city), plus an account menu with your bookings, recommendations, help
   and, for admins, the admin area.
@@ -22,8 +23,7 @@ managing events and inventory. Built for the Incubyte Software Craftsperson asse
 - My Bookings with cancellation before the event starts.
 - Admin: create, edit and delete events, add seats, view inventory and bookings.
 - A booking holds at most 10 tickets, enforced by the API and by the booking form.
-- Optional AI features (need a Groq key, see [AI features](#11a-ai-features)): plain-English event
-  search, personalised recommendations, a support assistant, an event description generator for
+- Optional AI features (need a Groq key, see [AI features](#11a-ai-features)): personalised recommendations, a support assistant, an event description generator for
   admins, plain-English analytics and AI insights for admins.
 
 ## 3. Technology stack
@@ -121,6 +121,9 @@ The backend validates these at startup.
 
 ## 11a. AI features
 
+The API also has a plain-English search endpoint (`POST /api/events/interpret-search`); no screen
+uses it at present.
+
 All of them are **optional**: without `GROQ_API_KEY` the app works as before and the AI endpoints
 answer 503. Put the key in `backend/.env` (never in the frontend), restart the backend, then run
 `npm run ai:check -w backend`, which prints PASS or FAIL for two tiny live calls and never prints
@@ -128,14 +131,13 @@ the key.
 
 | Feature               | Where             | What the AI does                                            | What keeps it safe                                                                           |
 | --------------------- | ----------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Plain-English search  | Events page       | Turns a question into search filters                        | Filters are validated with the normal search rules; results come from the normal search      |
 | Recommendations       | **For you**       | Picks events and explains why                               | It can only choose from a numbered list of real, bookable events; invented picks are dropped |
 | Support               | **Help**          | Answers questions about your bookings and the booking rules | Sees only your own bookings and the policies in `policies.ts`; cannot change anything        |
 | Description generator | Admin event form  | Drafts a description, highlights, FAQs and a promo line     | Admin only; nothing is saved until the admin saves the event                                 |
 | Analytics             | Admin → Analytics | Picks one of six predefined reports and its dates           | Never writes SQL and never sees data; figures come from fixed queries                        |
 | Insights              | Admin → Insights  | Summarises figures the database computed                    | Figures are shown beside the text so claims can be checked                                   |
 
-**Privacy: what is sent to Groq.** A search question; for recommendations, your booking history as
+**Privacy: what is sent to Groq.** For recommendations, your booking history as
 categories and an average price plus any notes you type; for support, your question and a short
 list of your own bookings (reference, event, venue, dates, price, status; no email or user id);
 for admin features, the question or the aggregate figures and event names. Customer names, emails
