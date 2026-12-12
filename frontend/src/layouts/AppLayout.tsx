@@ -33,13 +33,13 @@ export function AppLayout() {
         Skip to content
       </a>
       <header className="border-line border-b">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-3 sm:gap-x-6 px-4 py-3">
           <div className="order-1">
             <Logo />
           </div>
           <TopNav className="order-3 w-full md:order-2 md:w-auto" />
           <HeaderSearch className="order-4 w-full md:order-3 md:max-w-md md:flex-1" />
-          <div className="order-2 ml-auto flex items-center gap-4 md:order-4">
+          <div className="order-2 ml-auto flex items-center gap-2 sm:gap-4 md:order-4">
             <CitySelect />
             {session ? (
               <AccountMenu user={session.user} onSignOut={() => void signOut()} />

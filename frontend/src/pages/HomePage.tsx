@@ -74,8 +74,8 @@ function Discover() {
       </nav>
 
       <section aria-labelledby="happening">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <h1 id="happening" className="text-5xl">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <h1 id="happening" className="text-4xl sm:text-5xl">
             What’s happening across India?
           </h1>
           <Link to="/events" className="font-semibold underline-offset-4 hover:underline">

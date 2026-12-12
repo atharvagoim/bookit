@@ -175,7 +175,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
     else if (chosen.length < MAX_SEATS) setPicked([...chosen, seat]);
   }
 
-  const total = formatMoney(multiplyMoney(event.ticketPrice, chosen.length));
+  const total = chosen.length ? formatMoney(multiplyMoney(event.ticketPrice, chosen.length)) : '—';
   const confirmed = booking.data;
 
   return (
@@ -199,7 +199,8 @@ export function SeatBooking({ event }: { event: EventDetails }) {
             </dl>
           </div>
         </div>
-        <div className="border-line mt-4 border-t pt-4 text-sm">
+        {/* On a phone the bar under the hall carries the total. */}
+        <div className="border-line mt-4 hidden border-t pt-4 text-sm lg:block">
           <h2 className="mb-2 text-lg">Booking summary</h2>
           <p className="flex justify-between">
             <span>Tickets ({chosen.length})</span>

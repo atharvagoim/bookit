@@ -5,7 +5,10 @@ const tab = ({ isActive }: { isActive: boolean }) =>
 
 export function AdminNav() {
   return (
-    <nav aria-label="Admin sections" className="border-line mb-6 flex gap-4 overflow-x-auto border-b sm:gap-6">
+    <nav
+      aria-label="Admin sections"
+      className="border-line mb-6 flex gap-4 overflow-x-auto border-b sm:gap-6"
+    >
       <NavLink to="/admin" end className={tab}>
         Inventory
       </NavLink>
