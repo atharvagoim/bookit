@@ -8,8 +8,8 @@ const events = seedEvents(now);
 const cityOf = (venue: string) => venue.split(',').pop()!.trim();
 
 describe('sample events', () => {
-  it('is a rich catalogue: at least 40 events', () => {
-    expect(events.length).toBeGreaterThanOrEqual(40);
+  it('is a rich catalogue: at least 85 events', () => {
+    expect(events.length).toBeGreaterThanOrEqual(85);
   });
 
   it('has a unique event code on every event', () => {
@@ -35,10 +35,10 @@ describe('sample events', () => {
     }
   });
 
-  it('covers every category with at least four events each', () => {
+  it('covers every category with at least ten events each', () => {
     for (const category of eventCategory.enumValues) {
       const count = events.filter((e) => e.category === category).length;
-      expect(count, category).toBeGreaterThanOrEqual(4);
+      expect(count, category).toBeGreaterThanOrEqual(10);
     }
   });
 
@@ -69,6 +69,13 @@ describe('sample events', () => {
   it('includes limited-seat and free events to show those states', () => {
     expect(events.filter((e) => e.totalSeats <= 10).length).toBeGreaterThanOrEqual(2);
     expect(events.filter((e) => Number(e.ticketPrice) === 0).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('has film screenings under the category shown as Movies', () => {
+    const films = events.filter(
+      (e) => e.category === 'theatre' && /film|cinema|movie|screening/i.test(e.name),
+    );
+    expect(films.length).toBeGreaterThanOrEqual(6);
   });
 
   it('keeps the original sample events the screenshots and journeys rely on', () => {
