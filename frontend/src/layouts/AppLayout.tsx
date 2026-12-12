@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useNavigate } from 'react-router';
 import { sessionStore } from '../api/session-store';
 import { useSession } from '../features/auth/useSession';
+import { AskAiButton } from '../features/support/AskAiButton';
 import { AccountMenu } from '../features/header/AccountMenu';
 import { CitySelect } from '../features/header/CitySelect';
 import { HeaderSearch } from '../features/header/HeaderSearch';
@@ -55,7 +56,7 @@ export function AppLayout() {
         <Outlet />
       </main>
       <footer className="dark-surface bg-ink mt-10 text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 pt-8 pb-24">
           <LogoImage alt="Bookit" className="h-14" />
           <p className="text-sm text-white/70">
             Event ticket booking · Concerts, festivals, movies, comedy and sport ·{' '}
@@ -65,6 +66,7 @@ export function AppLayout() {
           </p>
         </div>
       </footer>
+      <AskAiButton />
     </div>
   );
 }
