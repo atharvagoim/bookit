@@ -14,8 +14,8 @@ managing events and inventory. Built for the Incubyte Software Craftsperson asse
 ## 2. Features
 
 - Register and sign in with Supabase Auth; customer and admin roles.
-- Browse upcoming events as poster cards; search by name from the top bar and narrow by city and
-  category. (The API also filters by date and price; the screens no longer offer those.)
+- Browse upcoming events as poster cards; search by name from the top bar, narrow by city, and
+  filter by date, category and price from the column beside the events.
 - A top bar with category links, a search box and a **city selector** (the city is remembered and
   filters events by venue city), plus an account menu with your bookings, recommendations, help
   and, for admins, the admin area.
