@@ -58,7 +58,10 @@ export function AppLayout() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8">
           <LogoImage alt="Bookit" className="h-14" />
           <p className="text-sm text-white/70">
-            Event ticket booking · Concerts, festivals, theatre, comedy and sport
+            Event ticket booking · Concerts, festivals, movies, comedy and sport ·{' '}
+            <Link to="/credits" className="underline">
+              Photo credits
+            </Link>
           </p>
         </div>
       </footer>

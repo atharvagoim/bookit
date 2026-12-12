@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { api } from '../api/endpoints';
 import { Dialog } from '../components/Dialog';
 import { EmptyState, ErrorState, Loading, Notice } from '../components/states';
-import { EventArt } from '../features/events/EventArt';
+import { EventImage } from '../features/events/EventImage';
 import { formatDate, formatMoney } from '../lib/format';
 import type { Booking } from '../lib/types';
 
@@ -51,7 +51,7 @@ export function MyBookingsPage() {
         <ul className="space-y-4">
           {bookings.data.map((booking) => (
             <li key={booking.id} className="panel flex flex-col overflow-hidden sm:flex-row">
-              <EventArt
+              <EventImage
                 seed={booking.event.eventCode}
                 category={booking.event.category}
                 className="h-24 w-full sm:h-auto sm:w-32"

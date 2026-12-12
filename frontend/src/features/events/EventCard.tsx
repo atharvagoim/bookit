@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { categoryLabel, formatPrice, formatShortDate } from '../../lib/format';
 import type { EventDetails } from '../../lib/types';
 import { availabilityBadge } from './Availability';
-import { EventArt } from './EventArt';
+import { EventImage } from './EventImage';
 
 /**
  * A poster with its date, then title, venue, category and price. The whole card opens the event
@@ -13,7 +13,7 @@ export function EventCard({ event }: { event: EventDetails }) {
   return (
     <article className="group relative flex flex-col">
       <div className="bg-ink relative overflow-hidden rounded-xl">
-        <EventArt
+        <EventImage
           seed={event.eventCode}
           category={event.category}
           shape="portrait"

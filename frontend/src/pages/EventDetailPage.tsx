@@ -4,7 +4,7 @@ import { api } from '../api/endpoints';
 import { ErrorState, Loading } from '../components/states';
 import { BookingForm } from '../features/bookings/BookingForm';
 import { Availability } from '../features/events/Availability';
-import { EventArt } from '../features/events/EventArt';
+import { EventImage } from '../features/events/EventImage';
 import { categoryLabel, formatDate, formatMoney } from '../lib/format';
 
 export function EventDetailPage() {
@@ -22,7 +22,7 @@ export function EventDetailPage() {
       <Link to="/events" className="text-muted hover:text-ink text-sm font-semibold">
         ← All events
       </Link>
-      <EventArt
+      <EventImage
         seed={data.eventCode}
         category={data.category}
         className="mt-4 h-52 w-full rounded-3xl md:h-72"

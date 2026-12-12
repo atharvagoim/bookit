@@ -3,6 +3,7 @@ import { EmptyState } from './components/states';
 import { RequireAdmin, RequireUser } from './features/auth/guards';
 import { AppLayout } from './layouts/AppLayout';
 import { AnalyticsPage } from './pages/admin/AnalyticsPage';
+import { CreditsPage } from './pages/CreditsPage';
 import { BookingsOverviewPage } from './pages/admin/BookingsOverviewPage';
 import { EventEditorPage } from './pages/admin/EventEditorPage';
 import { InsightsPage } from './pages/admin/InsightsPage';
@@ -32,6 +33,7 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="credits" element={<CreditsPage />} />
         <Route element={<RequireUser />}>
           <Route path="events" element={<EventsPage />} />
           <Route path="events/:id" element={<EventDetailPage />} />
