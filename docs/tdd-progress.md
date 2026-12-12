@@ -135,6 +135,12 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Seat map (screen)                         | 6         | `17475f3`            | `306eb23` | All failed first. The banner check now allows the poster in the summary.                                                        |
 | Stands for cricket and football (API)     | 16        | `8142dbe`            | `e101c60` | 12 failed first.                                                                                                                |
 | Stand map (screen)                        | 7         | `3f391de`            | `467828f` | 6 failed first.                                                                                                                 |
+| Mock payment gateway                      | 16        | `c9080da`            | `5a747cc` | Older booking tests now pay with a test card.                                                                                   |
+| Hall and ground layouts                   | 7         | `689cb6f`            | `3824c7d` | Screens were also checked in a browser at four widths.                                                                          |
+| Admin tabs on small phones                | 1         | `fff9fdb`            | `e1b2b74` | Found by the width check.                                                                                                       |
+| Narrow screens and empty order            | 4         | `2fd98a3`            | `0a7bf2e` | Found by looking at phone screenshots.                                                                                          |
+| Compact match header                      | 1         | `36cec6e`            | `96ebbd9` | Failed first.                                                                                                                   |
+| Hall rows in line                         | 1         | `6bb8a69`            | `eaba633` | Found in a screenshot.                                                                                                          |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
