@@ -33,6 +33,9 @@ test('capture application screens', async ({ page }) => {
   await expect(page.getByText('Coming soon')).toBeVisible();
   await shot(page, '03-home');
 
+  const search = page.getByRole('searchbox', { name: 'Search events' });
+  await search.fill('Monsoon Sessions');
+  await search.press('Enter');
   await page.getByRole('link', { name: 'Monsoon Sessions Live' }).click();
   await page.getByRole('button', { name: 'One ticket more' }).click();
   await shot(page, '04-event-detail');

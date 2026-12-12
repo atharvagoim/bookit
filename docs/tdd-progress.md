@@ -69,6 +69,9 @@ Hashes are abbreviated commit ids. "Tests" is the number in the new file(s).
 | Poster cards                                             | 12     | `d1dbd79` | `e1f8a07` | none     | 3 of 12 failed first; the rest already held.                                                                           |
 | Portrait poster art                                      | 2      | `b0118c3` | `e1f8a07` | none     | Green landed in the cards commit.                                                                                      |
 | Theatre shown as Movies, shorter dropdown                | 4      | `30cc858` | `bb4dd6d` | none     | Label only; the stored category is still `theatre`.                                                                    |
+| 87 events with film screenings                           | 12     | `9c6b576` | `f051113` | none     |                                                                                                                        |
+| Event photos and credits                                 | 7      | `c9fdc4a` | `d011449` | none     |                                                                                                                        |
+| Home page photo banner                                   | 5      | `e302601` | `41effbe` | none     |                                                                                                                        |
 
 Not test-first: the black-and-white visual redesign (`ce24fd9`, verified from screenshots with the
 existing tests unchanged), the e2e port settings and journey fixes for the larger catalogue
@@ -101,8 +104,8 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 
 | Check                                     | Result                |
 | ----------------------------------------- | --------------------- |
-| Backend tests                             | 358 passed (26 files) |
-| Frontend tests                            | 114 passed (16 files) |
+| Backend tests                             | 359 passed (26 files) |
+| Frontend tests                            | 147 passed (19 files) |
 | End-to-end (Playwright, Chromium)         | 3 passed              |
 | Type check, lint, format check            | Pass                  |
 | Production build                          | Pass                  |

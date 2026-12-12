@@ -10,13 +10,15 @@ generation, whose figures are no longer current.
 | Formatting                     | `npm run format:check`  | Pass                                 |
 | Lint                           | `npm run lint`          | Pass                                 |
 | Type check                     | `npm run typecheck`     | Pass                                 |
-| Backend unit and API tests     | `npm run test:coverage` | 358 passed, 0 failed (26 files)      |
-| Frontend component tests       | `npm run test:coverage` | 114 passed, 0 failed (16 files)      |
+| Backend unit and API tests     | `npm run test:coverage` | 359 passed, 0 failed (26 files)      |
+| Frontend component tests       | `npm run test:coverage` | 147 passed, 0 failed (19 files)      |
 | End-to-end journeys (Chromium) | `npm run test:e2e`      | 3 passed, 0 failed (3 runs in a row) |
 | Production build               | `npm run build`         | Pass                                 |
 | Production dependency audit    | `npm run audit`         | 0 vulnerabilities                    |
 
 ## Coverage
+
+The coverage figures were measured before the poster cards, photos and banner changes.
 
 |          | Statements | Branches | Functions | Lines  |
 | -------- | ---------- | -------- | --------- | ------ |

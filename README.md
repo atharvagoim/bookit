@@ -19,6 +19,11 @@ managing events and inventory. Built for the Incubyte Software Craftsperson asse
 - A top bar with category links, a search box and a **city selector** (the city is remembered and
   filters events by venue city), plus an account menu with your bookings, recommendations, help
   and, for admins, the admin area.
+- A photo banner of featured events, and event photos from Wikimedia Commons (CC0, CC BY and
+  CC BY-SA, resized), credited on the in-app **Photo credits** page. The photos illustrate a kind
+  of event, not the listed event itself.
+- `npm run db:seed -w backend` adds 87 sample events (real venues; invented dates, prices, seats
+  and line-ups). It only adds codes that are not there yet.
 - Book tickets with a live total; no overselling; retries do not double-book.
 - My Bookings with cancellation before the event starts.
 - Admin: create, edit and delete events, add seats, view inventory and bookings.
