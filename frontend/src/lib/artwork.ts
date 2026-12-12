@@ -8,6 +8,14 @@ export const COMEDY_POSTERS = [
   '/comedy/poster-3.jpg',
 ] as const;
 
+/** For the category shown as Movies, stored as "theatre". */
+export const MOVIE_POSTERS = [
+  '/movies/poster-1.jpg',
+  '/movies/poster-2.jpg',
+  '/movies/poster-3.jpg',
+  '/movies/poster-4.jpg',
+] as const;
+
 export const SPORTS_POSTERS = {
   football: '/sports/football.jpg',
   cricket: '/sports/cricket.jpg',
@@ -46,10 +54,11 @@ function hash(text: string, start = 3) {
 }
 
 /**
- * The poster for an event. Concerts, comedy and sports have supplied artwork (Sunburn and
+ * The poster for an event. Concerts, movies, comedy and sports have supplied artwork (Sunburn and
  * Lollapalooza events too); other categories use the credited photos.
  */
 export function imageFor(seed: string, category: Category, name = ''): string {
+  if (category === 'theatre') return MOVIE_POSTERS[hash(seed, 10) % MOVIE_POSTERS.length]!;
   if (category === 'comedy') return COMEDY_POSTERS[hash(seed) % COMEDY_POSTERS.length]!;
   if (category === 'concert' || category === 'festival') {
     const named = NAMED_SHOWS.find(([pattern]) => pattern.test(name))?.[1];
