@@ -5,15 +5,16 @@ import { appUrl } from '../support/database.js';
 import { createHarness } from '../support/harness.js';
 
 let offset = 0;
+const impatient = createDatabase(appUrl(), false, { lockTimeoutMs: 300 });
 const h = createHarness({
   clock: () => new Date(Date.now() + offset),
   authCacheSeconds: 10,
-  lockTimeoutMs: 300,
+  db: impatient.db,
 });
 const tiny = createDatabase(appUrl(), false, { max: 1, connectTimeoutMs: 200 });
 const crowded = createHarness({ db: tiny.db });
 afterAll(async () => {
-  await Promise.all([h.close(), crowded.close(), tiny.pool.end()]);
+  await Promise.all([h.close(), crowded.close(), tiny.pool.end(), impatient.pool.end()]);
 });
 beforeEach(async () => {
   offset = 0;
