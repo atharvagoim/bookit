@@ -119,6 +119,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Sorting the events list                   | 11        | `45892bb` | `fc713b2` | Three of the four page tests first failed for a test mistake; fixed with the feature, then all four checked to fail without it. |
 | Filters button and phone layout           | 2         | `6d31517` | `8d4cdf5` | Both failed first.                                                                                                              |
 | Sharing through ngrok                     | 5         | `84adc2a` | `a407167` | The config check is read as text; importing Vite's config fails in jsdom.                                                       |
+| No zoom when typing on phones             | 2         | `09410c4` | `4c09ff7` | One failed first; the other guards that pinch zoom stays on.                                                                    |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
