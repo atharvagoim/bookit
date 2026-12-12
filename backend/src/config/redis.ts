@@ -27,6 +27,13 @@ export function createRedis(env: Env, logger: Logger): RedisServices {
     enableTelemetry: false,
   });
 
+  // A running total at info level, so the hit rate can be read from production logs.
+  const totals = { hit: 0, miss: 0 };
+  const count = (type: 'hit' | 'miss') => {
+    totals[type]++;
+    if ((totals.hit + totals.miss) % 500 === 0) logger.info({ ...totals }, 'Cache totals');
+  };
+
   const cache = new RedisCache({
     store: {
       get: (key) => redis.get(key),
@@ -38,7 +45,10 @@ export function createRedis(env: Env, logger: Logger): RedisServices {
     timeoutMs: env.REDIS_TIMEOUT_MS,
     onEvent: ({ type, namespace }) => {
       if (type === 'error') logger.warn({ namespace }, 'Cache unavailable: using the database');
-      else logger.debug({ namespace, cache: type }, 'Cache lookup');
+      else {
+        count(type);
+        logger.debug({ namespace, cache: type }, 'Cache lookup');
+      }
     },
   });
 

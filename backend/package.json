@@ -15,7 +15,8 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "make-admin": "tsx --env-file-if-exists=.env scripts/make-admin.ts",
-    "ai:check": "tsx --env-file-if-exists=.env scripts/ai-check.ts"
+    "ai:check": "tsx --env-file-if-exists=.env scripts/ai-check.ts",
+    "redis:check": "tsx --env-file-if-exists=.env scripts/redis-check.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
