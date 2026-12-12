@@ -131,4 +131,11 @@ describe('on a phone', () => {
     expect(heading.className).toContain('text-4xl');
     expect(heading.parentElement!.className).toContain('flex-wrap');
   });
+
+  it('puts a match’s poster beside its details, so the ground shows sooner', async () => {
+    await openGround('cricket', 'PAV');
+    const match = screen.getByRole('region', { name: 'Match' });
+    expect(match.firstElementChild!.className).toContain('flex');
+    expect(match.firstElementChild!.className).toContain('lg:block');
+  });
 });
