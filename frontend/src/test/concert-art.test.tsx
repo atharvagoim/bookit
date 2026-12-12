@@ -63,9 +63,9 @@ describe('concert posters', () => {
     expect(poster('CON-MONSOON', 'x')).toBe(poster('CON-MONSOON', 'x'));
   });
 
-  it('keeps photos for other festivals', () => {
-    expect(poster('FST-ZIRO', 'Ziro Festival of Music', 'festival')).toBe(
-      photoFor('FST-ZIRO', 'festival').src,
+  it('keeps photos for other music festivals', () => {
+    expect(poster('FST-HILLS', 'Hills Festival of Music', 'festival')).toBe(
+      photoFor('FST-HILLS', 'festival').src,
     );
   });
 

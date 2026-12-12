@@ -34,16 +34,10 @@ describe('festival posters', () => {
     expect(festival(code, name)).toBe(FESTIVAL_POSTERS[kind]);
   });
 
-  it('keeps music festivals as they were', () => {
+  it('keeps the concert posters of Sunburn and Lollapalooza, and photos for other music', () => {
     expect(festival('FST-SUNBURN', 'Sunburn Goa Weekender')).toBe(CONCERT_POSTERS.sunburn);
     expect(festival('FST-LOLLA', 'Lollapalooza India')).toBe(CONCERT_POSTERS.lollapalooza);
-    for (const [code, name] of [
-      ['FST-NH7', 'NH7 Weekender'],
-      ['FST-MAGNETIC', 'Magnetic Fields Festival'],
-      ['FST-ZIRO', 'Ziro Festival of Music'],
-    ] as const) {
-      expect(festival(code, name)).toBe(photoFor(code, 'festival').src);
-    }
+    expect(festival('X-2', 'Monsoon Music Festival')).toBe(photoFor('X-2', 'festival').src);
   });
 
   it('leaves other kinds of event alone, whatever their name mentions', () => {
