@@ -182,7 +182,7 @@ export function AssistantChat({
             ask(draft);
           }}
           placeholder="Find events or ask about policies"
-          className="focus:border-brand w-full rounded-2xl border border-black/10 bg-white/80 px-3 py-2 text-sm outline-none"
+          className="focus:border-brand w-full resize-none rounded-2xl border border-black/10 bg-white/80 px-3 py-2 text-sm outline-none"
         />
         {(problem || asking.isError) && (
           <Notice tone="error">{problem ?? asking.error?.message}</Notice>
