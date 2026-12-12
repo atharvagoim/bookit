@@ -84,4 +84,17 @@ describe('on a phone', () => {
     expect(within(button).getByText('Ask AI').className).toContain('sr-only');
     expect(within(button).getByText('Ask AI').className).toContain('sm:not-sr-only');
   });
+
+  it('lets the admin tabs scroll rather than widen the page', async () => {
+    signIn('admin');
+    mockApi({
+      'GET /api/auth/me': {
+        body: { data: { id: 'u1', name: 'A', email: 'a@b.test', role: 'admin' } },
+      },
+      'GET /api/admin/events': { body: { data: [], meta: { page: 1, limit: 20, total: 0 } } },
+    });
+    renderApp('/admin');
+    const tabs = await screen.findByRole('navigation', { name: 'Admin sections' });
+    expect(tabs.className).toContain('overflow-x-auto');
+  });
 });
