@@ -79,6 +79,15 @@ Not test-first: the black-and-white visual redesign (`ce24fd9`, verified from sc
 existing tests unchanged), the e2e port settings and journey fixes for the larger catalogue
 (`a6a819c`, `d38ed1c`), and small style and docs commits (`e9041d5`, `864a29e`).
 
+### Redis
+
+| Feature                         | Tests | RED       | GREEN     | Notes                                                                                       |
+| ------------------------------- | ----- | --------- | --------- | ------------------------------------------------------------------------------------------- |
+| Cache-aside layer               | 13    | `e538ce2` | `2925df3` |                                                                                             |
+| Event caching and invalidation  | 13    | `535802a` | `b163d54` | 3 failed first; the other 10 assert fresh data, which an app without a cache already gives. |
+| Rate limits with local fallback | 12    | `b40d37a` | `3c5726d` |                                                                                             |
+| Upstash configuration           | 17    | `6ea5785` | `8176a74` | 6 failed first.                                                                             |
+
 ## Corrections made along the way
 
 These are honest fix-ups, not extra TDD cycles. Nothing was amended; each is its own commit.

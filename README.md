@@ -152,6 +152,13 @@ All AI text is shown as plain text, all model output is validated before use, an
 are rate-limited. The features are not tested against real model quality; see
 [docs/testing.md](docs/testing.md).
 
+## 11b. Redis (optional)
+
+Upstash Redis caches event reads and shares rate limits between servers. Set
+`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in `backend/.env`, then run
+`npm run redis:check -w backend`. Without them the app runs as before. Details, TTLs, invalidation,
+limits and failure behaviour: [docs/redis.md](docs/redis.md).
+
 ## 12. Testing
 
 ```bash
