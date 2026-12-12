@@ -278,3 +278,45 @@ describe('account menu', () => {
     expect(bar.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
   });
 });
+
+describe('Bookit logo artwork', () => {
+  const publicFile = (name: string) => resolve(__dirname, '../../public', name);
+  const pngSize = (name: string) => {
+    const bytes = readFileSync(publicFile(name));
+    // PNG signature, then the IHDR chunk holds width and height as big-endian 32-bit numbers.
+    expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), bytes: bytes.length };
+  };
+
+  it('uses the supplied logo image in the header, linking home', async () => {
+    mockApi({});
+    renderApp('/');
+    const link = header().getByRole('link', { name: 'Bookit home' });
+    const image = within(link).getByRole('img', { hidden: true });
+    expect(image).toHaveAttribute('src', '/bookit-logo.png');
+    expect(image).toHaveAttribute('width');
+    expect(image).toHaveAttribute('height');
+  });
+
+  it('uses the same logo in the footer', async () => {
+    mockApi({});
+    renderApp('/');
+    const image = within(screen.getByRole('contentinfo')).getByRole('img', { name: 'Bookit' });
+    expect(image).toHaveAttribute('src', '/bookit-logo.png');
+  });
+
+  it('ships a web-sized copy of the logo with the original proportions', () => {
+    const { width, height, bytes } = pngSize('bookit-logo.png');
+    expect(width / height).toBeCloseTo(2172 / 724, 1);
+    expect(width).toBeGreaterThanOrEqual(400);
+    expect(bytes).toBeLessThan(250_000);
+  });
+
+  it('uses the ticket from the logo as the tab icon', () => {
+    const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
+    expect(html).toMatch(/<link rel="icon" type="image\/png" href="\/favicon\.png"/);
+    const { width, height } = pngSize('favicon.png');
+    expect(width).toBe(height);
+    expect(width).toBeGreaterThanOrEqual(64);
+  });
+});
