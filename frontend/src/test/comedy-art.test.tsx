@@ -66,3 +66,34 @@ describe('comedy artwork', () => {
     expect(document.querySelector('main img')).toHaveAttribute('src', COMEDY_BANNER);
   });
 });
+
+describe('spreading the posters', () => {
+  // The comedy events in the sample catalogue.
+  const codes = [
+    'COM-OPENMIC',
+    'COM-CANVAS',
+    'COM-HABITAT-DELHI',
+    'COM-CHENNAI',
+    'COM-IMPROV-BLR',
+    'COM-HINDI-PUNE',
+    'COM-OPEN-HYD',
+    'COM-SKETCH-KOL',
+    'COM-GOA-SUNSET',
+    'COM-JAIPUR-NIGHT',
+    'COM-LADIES-DELHI',
+  ];
+
+  it('shares the three posters fairly among the sample comedy events', () => {
+    const counts = COMEDY_POSTERS.map(
+      (poster) => codes.filter((code) => imageFor(code, 'comedy', 'portrait') === poster).length,
+    );
+    for (const count of counts) expect(count).toBeGreaterThanOrEqual(3);
+  });
+
+  it('does not give the first four listed events the same poster three times', () => {
+    const first = ['COM-CANVAS', 'COM-OPENMIC', 'COM-HABITAT-DELHI', 'COM-CHENNAI'].map((code) =>
+      imageFor(code, 'comedy', 'portrait'),
+    );
+    expect(new Set(first).size).toBe(3);
+  });
+});
