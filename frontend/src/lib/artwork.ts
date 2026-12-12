@@ -32,6 +32,15 @@ const WORKSHOPS: [RegExp, keyof typeof WORKSHOP_POSTERS][] = [
   [/pottery|wheel throwing|\bclay\b|terracotta/i, 'pottery'],
 ];
 
+export const FESTIVAL_POSTERS = {
+  food: '/festivals/food.jpg',
+  light: '/festivals/light.jpg',
+  general: '/festivals/general.jpg',
+} as const;
+
+/** Music festivals keep their concert poster or photo. */
+const MUSIC_FESTIVALS = /music|nh7|magnetic fields/i;
+
 export const SPORTS_POSTERS = {
   football: '/sports/football.jpg',
   cricket: '/sports/cricket.jpg',
@@ -70,8 +79,8 @@ function hash(text: string, start = 3) {
 }
 
 /**
- * The poster for an event. Concerts, movies, comedy, sports and workshops have supplied artwork
- * (Sunburn and Lollapalooza events too); other categories use the credited photos.
+ * The poster for an event. Concerts, movies, comedy, sports, workshops and festivals have supplied artwork
+ * (Sunburn and Lollapalooza events too); music festivals and other categories use the credited photos.
  */
 export function imageFor(seed: string, category: Category, name = ''): string {
   if (category === 'theatre') return MOVIE_POSTERS[hash(seed, 10) % MOVIE_POSTERS.length]!;
@@ -85,6 +94,11 @@ export function imageFor(seed: string, category: Category, name = ''): string {
     if (named) return CONCERT_POSTERS[named];
     const posters = Object.values(CONCERT_POSTERS);
     if (category === 'concert') return posters[hash(seed, 0) % posters.length]!;
+  }
+  if (category === 'festival' && !MUSIC_FESTIVALS.test(name)) {
+    if (/food/i.test(name)) return FESTIVAL_POSTERS.food;
+    if (/\blights?\b/i.test(name)) return FESTIVAL_POSTERS.light;
+    return FESTIVAL_POSTERS.general;
   }
   if (category === 'sports') {
     const about = `${seed.replaceAll('-', ' ')} ${name}`;
