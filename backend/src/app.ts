@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import cors from 'cors';
 import express, { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
@@ -35,6 +34,7 @@ import { eventRoutes } from './modules/events/events.routes.js';
 import { EventCache, type EventCacheTtls } from './modules/events/events.cache.js';
 import { EventsService } from './modules/events/events.service.js';
 import type { ReadCache } from './shared/cache.js';
+import { rateLimiter, type LimiterFactory } from './shared/rate-limit.js';
 import { paginationSchema, parse, type Clock } from './shared/validation.js';
 
 export interface AppDependencies {
@@ -47,7 +47,10 @@ export interface AppDependencies {
   clock?: Clock;
   /** Absent when no Groq key is configured; AI endpoints then answer 503. */
   llm?: LlmProvider;
-  rateLimits?: { general: number; auth: number; ai?: number };
+  /** Requests per window; see `DEFAULT_LIMITS`. */
+  rateLimits?: { general: number; auth: number; ai?: number; search?: number; book?: number };
+  /** Shared limiter in Redis. Absent: each server limits on its own. */
+  limiterFactory?: LimiterFactory;
   /** Absent when Redis is not configured; reads then always go to the database. */
   cache?: ReadCache;
   cacheTtls?: EventCacheTtls;
@@ -56,14 +59,8 @@ export interface AppDependencies {
 export const openApiDocument = (): Record<string, unknown> =>
   parseYaml(readFileSync(new URL('../openapi.yaml', import.meta.url), 'utf8'));
 
-const limiter = (limit: number) =>
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Try again shortly' } },
-  });
+const MINUTE = 60;
+const DEFAULT_LIMITS = { general: 600, auth: 20, ai: 20, search: 120, book: 30 };
 
 export function createApp({
   db,
@@ -74,11 +71,21 @@ export function createApp({
   trustProxy = 0,
   clock = () => new Date(),
   llm,
-  rateLimits = { general: 600, auth: 20 },
+  rateLimits = DEFAULT_LIMITS,
+  limiterFactory,
   cache,
   cacheTtls,
 }: AppDependencies) {
   const app = express();
+  const limits = { ...DEFAULT_LIMITS, ...rateLimits };
+  const limiter = (name: string, max: number, windowSeconds = 15 * MINUTE) =>
+    rateLimiter({
+      name,
+      max,
+      windowSeconds,
+      remote: limiterFactory?.(name, max, windowSeconds),
+      onFallback: (rule) => logger.warn({ rule }, 'Rate limiting locally: Redis unavailable'),
+    });
   app.set('trust proxy', trustProxy);
 
   app.use(
@@ -107,7 +114,7 @@ export function createApp({
   });
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument()));
 
-  app.use(limiter(rateLimits.general));
+  app.use(limiter('general', limits.general));
   app.use(express.json({ limit: '10kb' }));
 
   const requireUser = authenticate(tokenVerifier, db);
@@ -117,18 +124,23 @@ export function createApp({
 
   app.use(
     '/api/auth',
-    authRoutes(new AuthService(authProvider, db), requireUser, limiter(rateLimits.auth)),
+    authRoutes(new AuthService(authProvider, db), requireUser, limiter('auth', limits.auth)),
   );
 
   const eventsRouter = Router();
+  // After sign-in, so these are counted per account. Only GET requests count as searches.
+  const searchLimit = limiter('search', limits.search, MINUTE);
+  eventsRouter.use((req, res, next) =>
+    req.method === 'GET' ? searchLimit(req, res, next) : next(),
+  );
   eventsRouter.post(
     '/interpret-search',
     ...interpretSearchHandler(
       llm && new SearchInterpreterService(llm, clock),
-      limiter(rateLimits.ai ?? 20),
+      limiter('ai-search', limits.ai),
     ),
   );
-  eventsRouter.post('/:id/book', bookEventHandler(bookings));
+  eventsRouter.post('/:id/book', limiter('book', limits.book, MINUTE), bookEventHandler(bookings));
   eventsRouter.use(eventRoutes(events));
   app.use('/api/events', requireUser, eventsRouter);
   app.use('/api/bookings', requireUser, bookingRoutes(bookings));
@@ -136,7 +148,10 @@ export function createApp({
   const support = Router();
   support.post(
     '/ask',
-    ...supportAskHandler(llm && new SupportService(llm, bookings), limiter(rateLimits.ai ?? 20)),
+    ...supportAskHandler(
+      llm && new SupportService(llm, bookings),
+      limiter('ai-support', limits.ai),
+    ),
   );
   app.use('/api/support', requireUser, support);
 
@@ -145,7 +160,7 @@ export function createApp({
     '/',
     ...recommendHandler(
       llm && new RecommendationsService(llm, db, clock),
-      limiter(rateLimits.ai ?? 20),
+      limiter('ai-recommend', limits.ai),
     ),
   );
   app.use('/api/recommendations', requireUser, recommendations);
@@ -166,7 +181,7 @@ export function createApp({
           llm && new AnalyticsService(new AnalyticsInterpreterService(llm, clock), db, clock),
         insights: llm && new InsightsService(llm, db, clock),
       },
-      limiter(rateLimits.ai ?? 20),
+      limiter('ai-admin', limits.ai),
     ),
   );
   app.use('/api/admin', requireUser, requireAdmin, admin);
