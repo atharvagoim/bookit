@@ -107,6 +107,10 @@ describe('filters beside the events', () => {
   it('can be folded away on small screens', async () => {
     const { user, side } = await open();
     const toggle = side.getByRole('button', { name: 'Show filters' });
+    // An icon alone; its name is still there for screen readers and on hover.
+    expect(toggle.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(toggle).toHaveTextContent(/^$/);
+    expect(toggle).toHaveAttribute('title', 'Show filters');
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle);
     expect(side.getByRole('button', { name: 'Hide filters' })).toHaveAttribute(
