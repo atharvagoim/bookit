@@ -1,0 +1,279 @@
+import { readFileSync } from 'node:fs';
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { anEvent, mockApi, page, renderApp, signIn } from './utils';
+
+const search = 'GET /api/events/search';
+const events = { [search]: page([anEvent()]) };
+const lastSearch = (calls: { path: string }[]) =>
+  calls.filter((c) => c.path.startsWith('/api/events/search')).at(-1)!.path;
+const header = () => within(screen.getByRole('banner'));
+
+async function openMenu(user: ReturnType<typeof renderApp>) {
+  await user.click(await screen.findByRole('button', { name: 'Account menu' }));
+}
+
+describe('brand', () => {
+  it('is called Bookit everywhere the visitor can see it', async () => {
+    mockApi({});
+    renderApp('/');
+    expect(header().getByRole('link', { name: 'Bookit home' })).toHaveAttribute('href', '/');
+    expect(document.body.textContent).not.toMatch(/marquee/i);
+  });
+
+  it('is Bookit in the page title too', () => {
+    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    expect(html).toMatch(/<title>[^<]*Bookit[^<]*<\/title>/);
+    expect(html).not.toMatch(/marquee/i);
+  });
+});
+
+describe('top bar links', () => {
+  it('links to all events and to the main categories', async () => {
+    signIn();
+    mockApi(events);
+    renderApp('/events');
+    const bar = header();
+    expect(await bar.findByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events');
+    expect(bar.getByRole('link', { name: 'Concerts' })).toHaveAttribute(
+      'href',
+      '/events?category=concert',
+    );
+    expect(bar.getByRole('link', { name: 'Sports' })).toHaveAttribute(
+      'href',
+      '/events?category=sports',
+    );
+    expect(bar.getByRole('link', { name: 'Theatre' })).toHaveAttribute(
+      'href',
+      '/events?category=theatre',
+    );
+    expect(bar.queryByRole('link', { name: /movies/i })).not.toBeInTheDocument();
+  });
+
+  it('marks the link for the page you are on', async () => {
+    signIn();
+    mockApi(events);
+    renderApp('/events?category=sports');
+    const bar = header();
+    expect(await bar.findByRole('link', { name: 'Sports' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(bar.getByRole('link', { name: 'Events' })).not.toHaveAttribute('aria-current');
+    expect(bar.getByRole('link', { name: 'Concerts' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('marks Events when no category is chosen', async () => {
+    signIn();
+    mockApi(events);
+    renderApp('/events');
+    expect(await header().findByRole('link', { name: 'Events' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('opens the category when a link is used', async () => {
+    signIn();
+    const calls = mockApi(events);
+    const user = renderApp('/events');
+    await user.click(await header().findByRole('link', { name: 'Concerts' }));
+    await screen.findByRole('heading', { name: 'Upcoming events' });
+    expect(lastSearch(calls)).toContain('category=concert');
+  });
+});
+
+describe('search in the top bar', () => {
+  it('searches event names when Enter is pressed', async () => {
+    signIn();
+    const calls = mockApi({ ...events, 'GET /api/events': page([anEvent()]) });
+    const user = renderApp('/');
+    const box = header().getByRole('searchbox', { name: 'Search events' });
+    await user.type(box, 'jazz{Enter}');
+    expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
+    expect(lastSearch(calls)).toContain('name=jazz');
+  });
+
+  it('ignores blanks and shows everything', async () => {
+    signIn();
+    const calls = mockApi(events);
+    const user = renderApp('/events');
+    await user.type(
+      await header().findByRole('searchbox', { name: 'Search events' }),
+      '   {Enter}',
+    );
+    await screen.findByRole('heading', { name: 'Upcoming events' });
+    expect(lastSearch(calls)).not.toContain('name=');
+  });
+
+  it('is there for visitors who are not signed in, and asks them to sign in', async () => {
+    mockApi({});
+    const user = renderApp('/');
+    await user.type(header().getByRole('searchbox', { name: 'Search events' }), 'jazz{Enter}');
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+  });
+});
+
+describe('city selector', () => {
+  it('starts on all cities and lists the cities that have events', async () => {
+    signIn();
+    mockApi(events);
+    renderApp('/events');
+    const city = await header().findByRole('combobox', { name: 'City' });
+    expect(city).toHaveValue('');
+    const names = within(city)
+      .getAllByRole('option')
+      .map((o) => o.textContent);
+    expect(names[0]).toBe('All cities');
+    for (const name of [
+      'Mumbai',
+      'Delhi',
+      'Bengaluru',
+      'Pune',
+      'Hyderabad',
+      'Chennai',
+      'Kolkata',
+    ]) {
+      expect(names).toContain(name);
+    }
+  });
+
+  it('filters the events by the chosen city, keeping other filters', async () => {
+    signIn();
+    const calls = mockApi(events);
+    const user = renderApp('/events?category=sports');
+    await user.selectOptions(await header().findByRole('combobox', { name: 'City' }), 'Pune');
+    await screen.findByRole('heading', { name: 'Upcoming events' });
+    const path = lastSearch(calls);
+    expect(path).toContain('venue=Pune');
+    expect(path).toContain('category=sports');
+  });
+
+  it('remembers the city and carries it into the other links', async () => {
+    signIn();
+    mockApi(events);
+    const user = renderApp('/events');
+    await user.selectOptions(await header().findByRole('combobox', { name: 'City' }), 'Pune');
+    expect(header().getByRole('link', { name: 'Concerts' })).toHaveAttribute(
+      'href',
+      '/events?category=concert&venue=Pune',
+    );
+    expect(localStorage.getItem('bookit.city')).toBe('Pune');
+  });
+
+  it('starts on the remembered city', async () => {
+    localStorage.setItem('bookit.city', 'Chennai');
+    signIn();
+    mockApi(events);
+    renderApp('/events');
+    expect(await header().findByRole('combobox', { name: 'City' })).toHaveValue('Chennai');
+  });
+
+  it('includes the city in a search from the top bar', async () => {
+    localStorage.setItem('bookit.city', 'Mumbai');
+    signIn();
+    const calls = mockApi(events);
+    const user = renderApp('/events');
+    await user.type(
+      await header().findByRole('searchbox', { name: 'Search events' }),
+      'laugh{Enter}',
+    );
+    await screen.findByRole('heading', { name: 'Upcoming events' });
+    const path = lastSearch(calls);
+    expect(path).toContain('name=laugh');
+    expect(path).toContain('venue=Mumbai');
+  });
+
+  it('goes back to every city when All cities is chosen', async () => {
+    localStorage.setItem('bookit.city', 'Pune');
+    signIn();
+    const calls = mockApi(events);
+    const user = renderApp('/events?venue=Pune');
+    await user.selectOptions(await header().findByRole('combobox', { name: 'City' }), '');
+    await screen.findByRole('heading', { name: 'Upcoming events' });
+    expect(lastSearch(calls)).not.toContain('venue=');
+    expect(localStorage.getItem('bookit.city')).toBeNull();
+  });
+});
+
+describe('account menu', () => {
+  it('keeps the account links out of the bar until it is opened', async () => {
+    signIn();
+    mockApi(events);
+    renderApp('/events');
+    await screen.findByRole('button', { name: 'Account menu' });
+    for (const name of ['My bookings', 'For you', 'Help', 'Sign out']) {
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: 'Account menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+  });
+
+  it('shows who is signed in and the customer links', async () => {
+    signIn();
+    mockApi(events);
+    const user = renderApp('/events');
+    await openMenu(user);
+    expect(screen.getByRole('button', { name: 'Account menu' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByText('t@example.test')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'My bookings' })).toHaveAttribute('href', '/bookings');
+    expect(screen.getByRole('link', { name: 'For you' })).toHaveAttribute(
+      'href',
+      '/recommendations',
+    );
+    expect(screen.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/support');
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+  });
+
+  it('adds the Admin link for admins only', async () => {
+    signIn('admin');
+    mockApi({ ...events, 'GET /api/admin/events': page([anEvent()]) });
+    const user = renderApp('/events');
+    await openMenu(user);
+    expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
+  });
+
+  it('closes with Escape, with a click elsewhere, and after choosing a link', async () => {
+    signIn();
+    mockApi({ ...events, 'GET /api/bookings/me': { body: { data: [] } } });
+    const user = renderApp('/events');
+    const toggle = await screen.findByRole('button', { name: 'Account menu' });
+
+    await user.click(toggle);
+    await user.keyboard('{Escape}');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(toggle);
+    await user.click(screen.getByRole('heading', { name: 'Upcoming events' }));
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(toggle);
+    await user.click(screen.getByRole('link', { name: 'My bookings' }));
+    expect(await screen.findByRole('heading', { name: 'My bookings' })).toBeInTheDocument();
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('signs out from the menu', async () => {
+    signIn();
+    mockApi(events);
+    const user = renderApp('/events');
+    await openMenu(user);
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await header().findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
+  });
+
+  it('shows Sign in and Join us instead of a menu to visitors', async () => {
+    mockApi({});
+    renderApp('/');
+    const bar = header();
+    expect(bar.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(bar.getByRole('link', { name: 'Join us' })).toHaveAttribute('href', '/register');
+    expect(bar.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
+  });
+});

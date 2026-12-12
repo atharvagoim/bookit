@@ -42,10 +42,11 @@ describe('admin access', () => {
   it('notices a promotion made after sign-in and lets the user in', async () => {
     signIn('customer'); // the tab still holds the role from sign-in time
     mockApi({ [me]: user('admin'), ...adminEvents });
-    renderApp('/admin');
+    const ui = renderApp('/admin');
 
     expect(await screen.findByRole('heading', { name: 'Admin dashboard' })).toBeInTheDocument();
     expect(sessionStore.get()?.user.role).toBe('admin');
+    await ui.click(screen.getByRole('button', { name: 'Account menu' }));
     expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
   });
 

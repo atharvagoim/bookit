@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import { sessionStore } from '../api/session-store';
 
 configure({ asyncUtilTimeout: 5000 });
@@ -9,6 +9,36 @@ configure({ asyncUtilTimeout: 5000 });
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true;
 };
+
+/**
+ * Newer Node versions ship an experimental `localStorage` that hides jsdom's, so tests would see
+ * none. A fresh in-memory one per test also stops a remembered setting leaking between tests.
+ */
+class MemoryStorage implements Storage {
+  private readonly items = new Map<string, string>();
+  get length() {
+    return this.items.size;
+  }
+  clear() {
+    this.items.clear();
+  }
+  getItem(key: string) {
+    return this.items.get(key) ?? null;
+  }
+  key(index: number) {
+    return [...this.items.keys()][index] ?? null;
+  }
+  removeItem(key: string) {
+    this.items.delete(key);
+  }
+  setItem(key: string, value: string) {
+    this.items.set(key, String(value));
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal('localStorage', new MemoryStorage());
+});
 
 afterEach(() => {
   cleanup();

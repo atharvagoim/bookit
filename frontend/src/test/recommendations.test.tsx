@@ -28,7 +28,8 @@ describe('recommendations page', () => {
     signIn();
     mockApi({ 'GET /api/events/search': page([anEvent()]) });
     const user = renderApp('/events');
-    await user.click(await screen.findByRole('link', { name: 'For you' }));
+    await user.click(await screen.findByRole('button', { name: 'Account menu' }));
+    await user.click(screen.getByRole('link', { name: 'For you' }));
     expect(await screen.findByRole('heading', { name: 'Recommended for you' })).toBeInTheDocument();
   });
 
