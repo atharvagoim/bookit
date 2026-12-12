@@ -112,6 +112,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Chat scroll crash                         | 1         | `80e290d` | `f1f83e7` | Found by a browser screenshot run; jsdom has no scrollIntoView.                                                            |
 | No chat introduction                      | 2         | `cf455ec` | `25352dc` | Both failed first.                                                                                                         |
 | Glass Send button                         | 1         | `2978c5f` | `5e432e6` | Failed first.                                                                                                              |
+| Liquid glass Ask AI button                | 1         | `48e19e5` | `e493737` | Failed first. An older test now looks for the new glass class.                                                             |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
