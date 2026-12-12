@@ -18,6 +18,20 @@ export const SPORTS_POSTERS = {
 } as const;
 export const SPORTS_BANNER = '/sports/banner.jpg';
 
+export const CONCERT_POSTERS = {
+  lollapalooza: '/concerts/lollapalooza.jpg',
+  karanAujla: '/concerts/karan-aujla.jpg',
+  rollingLoud: '/concerts/rolling-loud.jpg',
+  sunburn: '/concerts/sunburn.jpg',
+} as const;
+
+/** Events a poster is actually about, whichever category they are filed under. */
+const NAMED_SHOWS: [RegExp, keyof typeof CONCERT_POSTERS][] = [
+  [/sunburn/i, 'sunburn'],
+  [/lollapalooza/i, 'lollapalooza'],
+  [/hip[- ]?hop/i, 'rollingLoud'],
+];
+
 /** Which sport an event is, read from its code and name. Checked in order: first match wins. */
 const SPORTS: [RegExp, keyof typeof SPORTS_POSTERS][] = [
   [/\b(ipl|t20)\b/i, 'ipl'],
@@ -26,9 +40,9 @@ const SPORTS: [RegExp, keyof typeof SPORTS_POSTERS][] = [
   [/marathon/i, 'marathon'],
 ];
 
-/** FNV-1a. The starting value was picked so the sample events share the three posters evenly. */
-function hash(text: string) {
-  let value = (2166136261 ^ 3) >>> 0;
+/** FNV-1a. Starting values are picked so the sample events share each set of posters evenly. */
+function hash(text: string, start = 3) {
+  let value = (2166136261 ^ start) >>> 0;
   for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619) >>> 0;
   return (value ^ (value >>> 15)) >>> 0;
 }
@@ -45,6 +59,12 @@ export function imageFor(
 ): string {
   if (category === 'comedy') {
     return shape === 'wide' ? COMEDY_BANNER : COMEDY_POSTERS[hash(seed) % COMEDY_POSTERS.length]!;
+  }
+  if (shape === 'portrait' && (category === 'concert' || category === 'festival')) {
+    const named = NAMED_SHOWS.find(([pattern]) => pattern.test(name))?.[1];
+    if (named) return CONCERT_POSTERS[named];
+    const posters = Object.values(CONCERT_POSTERS);
+    if (category === 'concert') return posters[hash(seed, 0) % posters.length]!;
   }
   if (category === 'sports') {
     if (shape === 'wide') return SPORTS_BANNER;
