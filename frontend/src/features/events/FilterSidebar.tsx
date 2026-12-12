@@ -79,6 +79,7 @@ export function FilterSidebar({
   const [shown, setShown] = useState(false);
   const bodyId = useId();
   const shared = { filters, onChange };
+  const toggleName = shown ? 'Hide filters' : 'Show filters';
 
   return (
     <aside aria-label="Filters" className="h-fit lg:sticky lg:top-6">
@@ -89,9 +90,21 @@ export function FilterSidebar({
           aria-expanded={shown}
           aria-controls={bodyId}
           onClick={() => setShown(!shown)}
-          className="btn-secondary min-h-9 px-4 lg:hidden"
+          aria-label={toggleName}
+          title={toggleName}
+          className={`grid size-11 cursor-pointer place-items-center rounded-full border lg:hidden ${
+            shown ? 'border-brand bg-brand text-white' : 'border-line text-brand hover:border-brand'
+          }`}
         >
-          {shown ? 'Hide filters' : 'Show filters'}
+          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+            <path
+              d="M4 5h16l-6 7.5V19l-4 2v-8.5z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
       </div>
       <div id={bodyId} className={`space-y-3 lg:block ${shown ? 'block' : 'hidden'}`}>
