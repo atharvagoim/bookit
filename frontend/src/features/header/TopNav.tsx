@@ -1,4 +1,6 @@
+import { Fragment } from 'react';
 import { Link, useLocation } from 'react-router';
+import { CategoryMenu } from './CategoryMenu';
 import { eventsUrl, useCity } from './useCity';
 
 const LINKS = [
@@ -15,20 +17,22 @@ export function TopNav({ className = '' }: { className?: string }) {
   const chosen = new URLSearchParams(location.search).get('category') ?? '';
 
   return (
-    <nav aria-label="Browse" className={`flex items-center gap-6 overflow-x-auto ${className}`}>
+    <nav aria-label="Browse" className={`flex flex-wrap items-center gap-x-6 gap-y-1 ${className}`}>
       {LINKS.map(({ label, category }) => {
         const active = location.pathname === '/events' && chosen === (category ?? '');
         return (
-          <Link
-            key={label}
-            to={eventsUrl(city, { category })}
-            aria-current={active ? 'page' : undefined}
-            className={`border-b-2 py-1 text-sm font-semibold whitespace-nowrap ${
-              active ? 'border-brand text-ink' : 'text-ink/70 hover:text-ink border-transparent'
-            }`}
-          >
-            {label}
-          </Link>
+          <Fragment key={label}>
+            <Link
+              to={eventsUrl(city, { category })}
+              aria-current={active ? 'page' : undefined}
+              className={`border-b-2 py-1 text-sm font-semibold whitespace-nowrap ${
+                active ? 'border-brand text-ink' : 'text-ink/70 hover:text-ink border-transparent'
+              }`}
+            >
+              {label}
+            </Link>
+            {label === 'Events' && <CategoryMenu />}
+          </Fragment>
         );
       })}
     </nav>
