@@ -102,6 +102,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Floating Ask AI button                    | 9         | `1ea420c` | `5b60ef7` | 3 of the 9 passed before the button existed (they check it is absent).                                     |
 | Concert posters                           | 5         | `fc9946c` | `d86c514` | The photo and comedy tests moved their ordinary-photo example from a concert to a workshop.                |
 | Banners removed                           | 9         | `f87fd82` | `f0ee573` | The banner tests, and the home "Book" regression test that depended on the banner, were deleted with them. |
+| Movie posters                             | 3         | `a97da48` | `ac8ce8a` |                                                                                                            |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
