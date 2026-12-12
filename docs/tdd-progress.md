@@ -64,6 +64,7 @@ Hashes are abbreviated commit ids. "Tests" is the number in the new file(s).
 | Admin access explanation and role re-check               | 9      | `6b0c52e` | `6297ce1` | none     | Three existing tests were rewritten because they encoded the old silent redirect.                              |
 | Bookit top bar (logo, links, search, city, account menu) | 22     | `87eb9d9` | `776c1f4` | none     | Three existing tests now open the account menu first.                                                          |
 | Supplied logo artwork and tab icon                       | 4      | `d820b6e` | `1d69057` | none     | One test was corrected in the GREEN commit: an image with an empty alt has no `img` role.                      |
+| Categories dropdown under Events                         | 6      | `b483740` | `b03da39` | none     |                                                                                                                |
 
 Not test-first: the black-and-white visual redesign (`ce24fd9`, verified from screenshots with the
 existing tests unchanged), the e2e port settings and journey fixes for the larger catalogue
