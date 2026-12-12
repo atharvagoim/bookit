@@ -88,6 +88,15 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Rate limits with local fallback | 12    | `b40d37a` | `3c5726d` |                                                                                             |
 | Upstash configuration           | 17    | `6ea5785` | `8176a74` | 6 failed first.                                                                             |
 
+### Scaling
+
+| Feature                                   | Tests | RED       | GREEN     | Notes                                                                 |
+| ----------------------------------------- | ----- | --------- | --------- | --------------------------------------------------------------------- |
+| Busy responses, identity cache, readiness | 7     | `ad7850f` | `c0d233c` | 5 failed first; the two admin and `/me` safety checks already passed. |
+| Lock time limit per connection            | 0 new | none      | `7b91167` | The test edit ran green before the change; not a true RED.            |
+
+The atomic seat reservation is a refactor under the existing booking tests.
+
 ## Corrections made along the way
 
 These are honest fix-ups, not extra TDD cycles. Nothing was amended; each is its own commit.

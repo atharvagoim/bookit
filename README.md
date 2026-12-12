@@ -159,6 +159,12 @@ Upstash Redis caches event reads and shares rate limits between servers. Set
 `npm run redis:check -w backend`. Without them the app runs as before. Details, TTLs, invalidation,
 limits and failure behaviour: [docs/redis.md](docs/redis.md).
 
+## 11c. Scaling
+
+Seats are reserved atomically under a row lock, a busy system answers `503 BUSY` quickly, and
+`npm run load-test -w backend` runs a 10,000-user rush against the local database. Design, settings
+and measured results, including what has not been proven: [docs/scaling.md](docs/scaling.md).
+
 ## 12. Testing
 
 ```bash
