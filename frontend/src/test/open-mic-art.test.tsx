@@ -13,10 +13,13 @@ describe('open mic poster', () => {
 
   it.each([
     ['COM-OPEN-HYD', 'Hyderabad Open Mic'],
-    ['COM-OPENMIC', 'Friday Night Stand-up'],
     ['X-1', 'Tuesday open-mic night'],
   ])('is used for the comedy open mic %s (%s)', (code, name) => {
     expect(imageFor(code, 'comedy', name)).toBe(OPEN_MIC_POSTER);
+  });
+
+  it('goes by the name only: a stand-up show is not an open mic, whatever its code', () => {
+    expect(COMEDY_POSTERS).toContain(imageFor('COM-OPENMIC', 'comedy', 'Friday Night Stand-up'));
   });
 
   it('leaves other comedy shows, and other kinds of open mic, as they were', () => {

@@ -47,8 +47,9 @@ describe('comedy artwork', () => {
 });
 
 describe('spreading the posters', () => {
-  // The comedy events in the sample catalogue, without the two open mics.
+  // The comedy events in the sample catalogue, without the one show named an open mic.
   const codes = [
+    'COM-OPENMIC',
     'COM-CANVAS',
     'COM-HABITAT-DELHI',
     'COM-CHENNAI',
@@ -68,7 +69,7 @@ describe('spreading the posters', () => {
   });
 
   it('does not give the first four listed events the same poster three times', () => {
-    const first = ['COM-CANVAS', 'COM-HABITAT-DELHI', 'COM-CHENNAI', 'COM-IMPROV-BLR'].map((code) =>
+    const first = ['COM-CANVAS', 'COM-OPENMIC', 'COM-HABITAT-DELHI', 'COM-CHENNAI'].map((code) =>
       imageFor(code, 'comedy'),
     );
     expect(new Set(first).size).toBe(3);
