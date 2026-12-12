@@ -14,6 +14,10 @@ One booking can include 1 to 10 tickets. To get more, make another booking while
 
 You can only book as many tickets as there are available seats. A sold out event cannot be booked. Seats are confirmed at the moment your booking succeeds; viewing an event does not hold a seat.
 
+## Seats for films and stands for matches
+
+For films you choose your seats on the seat map. For cricket and football matches you choose a stand, and seat numbers in it are assigned when you book; each stand has its own price, with the cheapest matching the price shown on the event. A seat can only be booked by one person, and cancelling a booking puts its seats back on sale.
+
 ## Ticket prices
 
 Prices are shown in Indian rupees (₹). The price is fixed at the time you book. A later price change by the organiser does not change the price on your booking.

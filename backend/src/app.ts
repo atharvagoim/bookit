@@ -36,6 +36,7 @@ import {
   bookEventHandler,
   bookingRoutes,
   seatMapHandler,
+  standsHandler,
 } from './modules/bookings/bookings.routes.js';
 import { BookingsService } from './modules/bookings/bookings.service.js';
 import { cachedUserLookup } from './modules/users/user-cache.js';
@@ -187,6 +188,7 @@ export function createApp({
   );
   eventsRouter.post('/:id/book', limiter('book', limits.book, MINUTE), bookEventHandler(bookings));
   eventsRouter.get('/:id/seats', seatMapHandler(bookings));
+  eventsRouter.get('/:id/stands', standsHandler(bookings));
   eventsRouter.use(eventRoutes(events));
   app.use('/api/events', requireUser, eventsRouter);
   app.use('/api/bookings', requireUser, bookingRoutes(bookings));

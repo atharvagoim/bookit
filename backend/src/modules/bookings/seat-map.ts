@@ -17,7 +17,7 @@ export const rowsFor = (totalSeats: number) =>
   }));
 
 const parts = (seat: string) => {
-  const [, row = '', number = ''] = /^([A-Z]+)(\d+)$/.exec(seat) ?? [];
+  const [, row = '', number = ''] = /^([A-Z]+)-?(\d+)$/.exec(seat) ?? [];
   return { row, number: Number(number) };
 };
 

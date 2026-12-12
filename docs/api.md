@@ -20,6 +20,8 @@ Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 | `POST /api/events/:id/add-seats`    | Admin         | `{ "seats": 50 }`                                                                |
 | `POST /api/events/:id/book`         | User          | `{ "tickets": 2 }`, optional `Idempotency-Key`                                   |
 | `GET /api/events/:id/seats`         | User          | Films only. The hall and taken seats; book them with `{ seats: ["A1"] }`         |
+| `GET /api/events/:id/stands`        | User          | Cricket and football. Book with `{ stand: "PAV", tickets: 2 }`                   |
+| `GET /api/events/:id/stands`        | User          | Cricket and football. Book with `{ stand: "PAV", tickets: 2 }`                   |
 | `GET /api/bookings/me`              | User          |                                                                                  |
 | `POST /api/bookings/:id/cancel`     | Booking owner |                                                                                  |
 | `GET /api/admin/events`             | Admin         | Includes past events                                                             |

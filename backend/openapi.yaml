@@ -813,6 +813,17 @@ paths:
         '200': { description: 'rows (label and seat count) and taken seat names' }
         '401': { description: Missing, invalid or expired token }
         '404': { description: No such film }
+  /api/events/{id}/stands:
+    get:
+      tags:
+        - Bookings
+      summary: The stands of a cricket or football match, with prices and room left
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: 'ground and stands (code, name, price, capacity, available)' }
+        '401': { description: Missing, invalid or expired token }
+        '404': { description: No such match }
   /api/assistant/ask:
     post:
       tags:

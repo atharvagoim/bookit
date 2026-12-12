@@ -7,7 +7,7 @@ import { bookSchema, idempotencyKeySchema } from './bookings.validators.js';
 /** POST /api/events/:id/book lives under /events but belongs to this module. */
 export function bookEventHandler(service: BookingsService): RequestHandler {
   return async (req, res) => {
-    const { tickets, seats } = parse(bookSchema, req.body);
+    const { tickets, seats, stand } = parse(bookSchema, req.body);
     const header = req.get('Idempotency-Key');
     const idempotencyKey = header === undefined ? undefined : parse(idempotencyKeySchema, header);
     const { booking, replayed } = await service.book({
@@ -15,6 +15,7 @@ export function bookEventHandler(service: BookingsService): RequestHandler {
       eventId: parseId(req.params.id, 'Event'),
       tickets,
       seats,
+      stand,
       idempotencyKey,
     });
     if (replayed) res.set('Idempotent-Replayed', 'true');
@@ -26,6 +27,13 @@ export function bookEventHandler(service: BookingsService): RequestHandler {
 export function seatMapHandler(service: BookingsService): RequestHandler {
   return async (req, res) => {
     res.json({ data: await service.seatMap(parseId(req.params.id, 'Event')) });
+  };
+}
+
+/** GET /api/events/:id/stands. The stands of a cricket or football match. */
+export function standsHandler(service: BookingsService): RequestHandler {
+  return async (req, res) => {
+    res.json({ data: await service.stands(parseId(req.params.id, 'Event')) });
   };
 }
 

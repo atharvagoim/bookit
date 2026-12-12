@@ -18,7 +18,14 @@ const seats = z
 
 /** Films are booked by seat, everything else by number of tickets. */
 export const bookSchema = z
-  .object({ tickets: tickets.optional(), seats: seats.optional() })
+  .object({
+    tickets: tickets.optional(),
+    seats: seats.optional(),
+    stand: z
+      .string()
+      .regex(/^[A-Z]{2,10}$/, 'Choose a stand')
+      .optional(),
+  })
   .superRefine((body, context) => {
     const wrong = (message: string) =>
       context.addIssue({ code: 'custom', path: ['tickets'], message });
@@ -30,6 +37,7 @@ export const bookSchema = z
   .transform((body) => ({
     tickets: body.seats?.length ?? body.tickets!,
     seats: body.seats && [...body.seats].sort(bySeat),
+    stand: body.stand,
   }));
 
 export const idempotencyKeySchema = z

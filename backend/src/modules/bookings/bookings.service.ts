@@ -15,6 +15,7 @@ import * as eventsRepository from '../events/events.repository.js';
 import { hasStarted, isCancellable } from './booking.rules.js';
 import { bySeat, hasSeatMap, isSeat, rowsFor } from './seat-map.js';
 import * as repository from './bookings.repository.js';
+import { capacities, groundOf, STANDS, standPrice, standSeats, type Ground } from './stands.js';
 
 interface BookCommand {
   userId: string;
@@ -22,6 +23,8 @@ interface BookCommand {
   tickets: number;
   /** Given for films, already in seat order. */
   seats?: string[];
+  /** Given for cricket and football. */
+  stand?: string;
   idempotencyKey?: string;
 }
 
@@ -47,7 +50,8 @@ export class BookingsService {
   }
 
   /** The booking itself never reads the cache: the locked database row decides. */
-  private async bookInDatabase({ userId, eventId, tickets, seats, idempotencyKey }: BookCommand) {
+  private async bookInDatabase(command: BookCommand) {
+    const { userId, eventId, tickets, seats, stand, idempotencyKey } = command;
     try {
       return await this.db.transaction(async (tx) => {
         const now = this.clock();
@@ -60,13 +64,22 @@ export class BookingsService {
           const message = seats ? 'This event has no seat map' : 'Choose your seats for this film';
           throw validationError([{ field: 'seats', message }]);
         }
+        const ground = groundOf(event);
+        const chosenStand = ground ? STANDS[ground].find((s) => s.code === stand) : undefined;
+        if (ground ? !chosenStand : stand) {
+          const message = ground ? 'Choose a stand at this ground' : 'This event has no stands';
+          throw validationError([{ field: 'stand', message }]);
+        }
 
         if (idempotencyKey) {
           const previous = await repository.findByIdempotencyKey(tx, userId, idempotencyKey);
           if (previous) {
             if (previous.eventId !== eventId || previous.tickets !== tickets) throw keyReused();
             const held = await this.seatsFor(tx, previous.id);
-            if (held.join() !== (seats ?? []).join()) throw keyReused();
+            const same = stand
+              ? held.every((seat) => seat.startsWith(`${stand}-`))
+              : held.join() === (seats ?? []).join();
+            if (!same) throw keyReused();
             // A retry: give back what this attempt just took.
             if (reserved) await eventsRepository.adjustAvailableSeats(tx, eventId, tickets);
             return { booking: this.toDto(previous, event, held), replayed: true };
@@ -99,17 +112,25 @@ export class BookingsService {
           }
         }
 
+        const assigned =
+          ground && chosenStand
+            ? await this.assignStandSeats(tx, ground, chosenStand.code, reserved, tickets)
+            : seats;
+        const price = chosenStand
+          ? standPrice(reserved.ticketPrice, chosenStand)
+          : reserved.ticketPrice;
+
         const booking = await repository.insert(tx, {
           userId,
           eventId,
           tickets,
-          unitPriceSnapshot: reserved.ticketPrice,
-          totalPrice: multiplyMoney(reserved.ticketPrice, tickets),
+          unitPriceSnapshot: price,
+          totalPrice: multiplyMoney(price, tickets),
           idempotencyKey,
           bookedAt: now,
         });
-        if (seats) await repository.insertSeats(tx, booking.id, eventId, seats);
-        return { booking: this.toDto(booking, reserved, seats ?? []), replayed: false };
+        if (assigned) await repository.insertSeats(tx, booking.id, eventId, assigned);
+        return { booking: this.toDto(booking, reserved, assigned ?? []), replayed: false };
       });
     } catch (error) {
       // Same key raced across two different events: the unique index rejected the second.
@@ -168,6 +189,52 @@ export class BookingsService {
     return { rows: rowsFor(event.totalSeats), taken: taken.sort(bySeat) };
   }
 
+  /** The lowest free numbers in the stand. Safe: the event row is locked until commit. */
+  private async assignStandSeats(
+    tx: Parameters<typeof repository.takenSeats>[0],
+    ground: Ground,
+    code: string,
+    event: EventRow,
+    tickets: number,
+  ) {
+    const capacity = capacities(ground, event.totalSeats).get(code)!;
+    const used = standSeats(code, await repository.takenSeats(tx, event.id));
+    const free: string[] = [];
+    for (let n = 1; n <= capacity && free.length < tickets; n++) {
+      if (!used.has(n)) free.push(`${code}-${n}`);
+    }
+    if (free.length < tickets) {
+      const available = Math.max(0, capacity - used.size);
+      throw conflict('STAND_FULL', `Only ${available} seat(s) are left in that stand`, {
+        available,
+      });
+    }
+    return free;
+  }
+
+  /** The stands of a match, their prices and how much room each has. */
+  async stands(eventId: string) {
+    const event = await eventsRepository.findById(this.db, eventId);
+    const ground = event && groundOf(event);
+    if (!event || !ground) throw notFound('Stand map');
+    const taken = await repository.takenSeats(this.db, eventId);
+    const room = capacities(ground, event.totalSeats);
+    return {
+      ground,
+      stands: STANDS[ground].map((stand) => {
+        const capacity = room.get(stand.code)!;
+        const free = capacity - standSeats(stand.code, taken).size;
+        return {
+          code: stand.code,
+          name: stand.name,
+          price: standPrice(event.ticketPrice, stand),
+          capacity,
+          available: Math.max(0, Math.min(free, event.availableSeats)),
+        };
+      }),
+    };
+  }
+
   private async seatsFor(db: Parameters<typeof repository.seatsOf>[0], bookingId: string) {
     return (await repository.seatsOf(db, [bookingId])).get(bookingId) ?? [];
   }
@@ -188,7 +255,10 @@ export class BookingsService {
   }
 
   private toDto(booking: BookingRow, event: EventRow, seats: string[] = []) {
+    const ground = groundOf(event);
+    const code = seats[0]?.split('-')[0];
     return {
+      stand: (ground && STANDS[ground].find((s) => s.code === code)?.name) || null,
       seats: [...seats].sort(bySeat),
       id: booking.id,
       eventId: booking.eventId,
