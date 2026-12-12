@@ -65,13 +65,14 @@ describe('help page', () => {
     expect(document.querySelector('img[src="x"]')).toBeNull();
   });
 
-  it('is honest about what it can and cannot do', async () => {
+  it('points to My bookings for cancelling, without an introduction in the chat', async () => {
     signIn();
     mockApi({});
     renderApp('/support');
-    expect(await screen.findByText(/cannot change or cancel/i)).toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Help' });
     const content = within(screen.getByRole('main'));
     expect(content.getByRole('link', { name: 'My bookings' })).toBeInTheDocument();
+    expect(content.queryByText(/I can find events/i)).not.toBeInTheDocument();
   });
 
   it('asks for a question first and makes no request', async () => {

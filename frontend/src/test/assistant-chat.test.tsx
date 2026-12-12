@@ -25,6 +25,13 @@ async function open(routes: Parameters<typeof mockApi>[0] = {}) {
 }
 
 describe('the assistant chat', () => {
+  it('opens on the starting questions, with no introduction above them', async () => {
+    const { panel } = await open();
+    expect(panel().getByRole('button', { name: 'Events under ₹500' })).toBeInTheDocument();
+    expect(panel().queryByText(/I can find events/i)).not.toBeInTheDocument();
+    expect(panel().queryByText(/cannot change or cancel/i)).not.toBeInTheDocument();
+  });
+
   it('offers starting questions and asks the one picked', async () => {
     const { user, panel, asked } = await open({ [ask]: reply({ answer: 'Yes, you can.' }) });
     await user.click(panel().getByRole('button', { name: 'Can I cancel my booking?' }));
