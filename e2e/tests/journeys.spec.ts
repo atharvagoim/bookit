@@ -102,8 +102,10 @@ test('sold-out events cannot be booked and admins can delete only unbooked event
   // The catalogue spans several pages, so find the event the way a visitor would.
   await searchFor(page, 'Eetha');
   await page.getByRole('link', { name: 'Eetha' }).click();
-  await page.getByRole('button', { name: 'One ticket more' }).click();
-  await page.getByRole('button', { name: 'Confirm booking' }).click();
+  // A film is booked by seat; this one has a hall of two.
+  await page.getByRole('button', { name: 'Seat A1' }).click();
+  await page.getByRole('button', { name: 'Seat A2' }).click();
+  await page.getByRole('button', { name: 'Book seats' }).click();
   await expect(page.getByText('You’re going!')).toBeVisible();
   await searchFor(page, 'Eetha');
   await expect(card(page, 'Eetha')).toContainText('Sold out');
