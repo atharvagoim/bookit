@@ -32,7 +32,9 @@ import type { TokenVerifier } from './modules/auth/token-verifier.js';
 import { bookEventHandler, bookingRoutes } from './modules/bookings/bookings.routes.js';
 import { BookingsService } from './modules/bookings/bookings.service.js';
 import { eventRoutes } from './modules/events/events.routes.js';
+import { EventCache, type EventCacheTtls } from './modules/events/events.cache.js';
 import { EventsService } from './modules/events/events.service.js';
+import type { ReadCache } from './shared/cache.js';
 import { paginationSchema, parse, type Clock } from './shared/validation.js';
 
 export interface AppDependencies {
@@ -46,6 +48,9 @@ export interface AppDependencies {
   /** Absent when no Groq key is configured; AI endpoints then answer 503. */
   llm?: LlmProvider;
   rateLimits?: { general: number; auth: number; ai?: number };
+  /** Absent when Redis is not configured; reads then always go to the database. */
+  cache?: ReadCache;
+  cacheTtls?: EventCacheTtls;
 }
 
 export const openApiDocument = (): Record<string, unknown> =>
@@ -70,6 +75,8 @@ export function createApp({
   clock = () => new Date(),
   llm,
   rateLimits = { general: 600, auth: 20 },
+  cache,
+  cacheTtls,
 }: AppDependencies) {
   const app = express();
   app.set('trust proxy', trustProxy);
@@ -104,8 +111,9 @@ export function createApp({
   app.use(express.json({ limit: '10kb' }));
 
   const requireUser = authenticate(tokenVerifier, db);
-  const events = new EventsService(db, clock);
-  const bookings = new BookingsService(db, clock);
+  const eventCache = new EventCache(cache, cacheTtls);
+  const events = new EventsService(db, clock, eventCache);
+  const bookings = new BookingsService(db, clock, eventCache);
 
   app.use(
     '/api/auth',

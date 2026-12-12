@@ -9,6 +9,7 @@ import {
   validationError,
 } from '../../shared/errors.js';
 import type { Clock, Pagination } from '../../shared/validation.js';
+import { EventCache } from './events.cache.js';
 import * as repository from './events.repository.js';
 import type { CreateEventInput, SearchQuery, UpdateEventInput } from './events.validators.js';
 
@@ -27,11 +28,14 @@ export class EventsService {
   constructor(
     private readonly db: Database,
     private readonly clock: Clock,
+    private readonly cache: EventCache = new EventCache(),
   ) {}
 
-  async search(query: SearchQuery) {
-    const { rows, total } = await repository.searchUpcoming(this.db, query, this.clock());
-    return { data: rows.map(toEventDto), meta: { page: query.page, limit: query.limit, total } };
+  search(query: SearchQuery) {
+    return this.cache.list(query, async () => {
+      const { rows, total } = await repository.searchUpcoming(this.db, query, this.clock());
+      return { data: rows.map(toEventDto), meta: { page: query.page, limit: query.limit, total } };
+    });
   }
 
   async listAll(pagination: Pagination) {
@@ -39,10 +43,12 @@ export class EventsService {
     return { data: rows.map(toEventDto), meta: { ...pagination, total } };
   }
 
-  async get(id: string) {
-    const row = await repository.findById(this.db, id);
-    if (!row) throw notFound('Event');
-    return toEventDto(row);
+  get(id: string) {
+    return this.cache.detail(id, async () => {
+      const row = await repository.findById(this.db, id);
+      if (!row) throw notFound('Event');
+      return toEventDto(row);
+    });
   }
 
   async create(input: CreateEventInput) {
@@ -51,6 +57,7 @@ export class EventsService {
     const row = await this.guardUniqueCode(input.eventCode, () =>
       repository.insert(this.db, { ...input, availableSeats: input.totalSeats }),
     );
+    await this.cache.changed();
     return toEventDto(row);
   }
 
@@ -71,6 +78,7 @@ export class EventsService {
       repository.update(this.db, id, input),
     );
     if (!row) throw notFound('Event');
+    await this.cache.changed(id);
     return toEventDto(row);
   }
 
@@ -84,11 +92,15 @@ export class EventsService {
       }
       throw error;
     }
+    await this.cache.changed(id);
   }
 
   async addSeats(id: string, seats: number) {
     const row = await repository.addSeats(this.db, id, seats);
-    if (row) return toEventDto(row);
+    if (row) {
+      await this.cache.changed(id);
+      return toEventDto(row);
+    }
     if (!(await repository.findById(this.db, id))) throw notFound('Event');
     throw conflict('SEAT_LIMIT_EXCEEDED', 'That would exceed the maximum seats for one event');
   }
