@@ -4,6 +4,8 @@ import { api } from '../api/endpoints';
 import { ErrorState, Loading } from '../components/states';
 import { BookingForm } from '../features/bookings/BookingForm';
 import { SeatBooking } from '../features/bookings/SeatBooking';
+import { StandBooking } from '../features/bookings/StandBooking';
+import { groundOf } from '../lib/ground';
 import { Availability } from '../features/events/Availability';
 import { categoryLabel, formatDate, formatMoney } from '../lib/format';
 
@@ -28,6 +30,15 @@ export function EventDetailPage() {
       <article>
         {back}
         <SeatBooking key={data.id} event={data} />
+      </article>
+    );
+  }
+
+  if (groundOf(data)) {
+    return (
+      <article>
+        {back}
+        <StandBooking key={data.id} event={data} />
       </article>
     );
   }

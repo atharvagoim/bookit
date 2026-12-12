@@ -1,3 +1,4 @@
+import { seatSummary } from '../lib/ground';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -64,7 +65,7 @@ export function MyBookingsPage() {
                 </p>
                 <p className="mt-2 text-sm">
                   {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''} ·{' '}
-                  {booking.seats?.length ? `Seats ${booking.seats.join(', ')} · ` : ''}
+                  {booking.seats?.length ? `${seatSummary(booking)} · ` : ''}
                   <strong>{formatMoney(booking.totalPrice)}</strong>
                 </p>
                 <p className="text-muted text-xs">Booked {formatDate(booking.bookedAt)}</p>

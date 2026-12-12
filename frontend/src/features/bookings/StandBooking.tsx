@@ -1,0 +1,170 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { api } from '../../api/endpoints';
+import { ErrorState, Loading, Notice } from '../../components/states';
+import { formatDate, formatMoney, formatPrice, hasStarted, multiplyMoney } from '../../lib/format';
+import { seatSummary } from '../../lib/ground';
+import type { EventDetails } from '../../lib/types';
+import { EventImage } from '../events/EventImage';
+import { GroundMap, STAND_COLOURS } from './GroundMap';
+
+// Mirrors the API limit in bookings.validators.ts.
+const MAX_TICKETS = 10;
+
+/** Pick a stand from the list or the map, say how many, and seats in it are assigned. */
+export function StandBooking({ event }: { event: EventDetails }) {
+  const queryClient = useQueryClient();
+  const [code, setCode] = useState<string>();
+  const [wanted, setWanted] = useState(1);
+  const map = useQuery({ queryKey: ['stands', event.id], queryFn: () => api.stands(event.id) });
+  // One key per intended order, so retrying after a lost response cannot book twice.
+  const attempt = useRef<{ order: string; key: string } | null>(null);
+
+  const booking = useMutation({
+    mutationFn: (order: { stand: string; tickets: number }) => {
+      const id = `${order.stand}:${order.tickets}`;
+      if (attempt.current?.order !== id) attempt.current = { order: id, key: crypto.randomUUID() };
+      return api.bookStand(event.id, order.stand, order.tickets, attempt.current.key);
+    },
+    onSettled: () =>
+      Promise.all(
+        ['events', 'event', 'bookings', 'stands'].map((key) =>
+          queryClient.invalidateQueries({ queryKey: [key] }),
+        ),
+      ),
+  });
+
+  const stand = map.data?.stands.find((s) => s.code === code && s.available > 0);
+  const most = stand ? Math.min(stand.available, MAX_TICKETS) : 0;
+  const tickets = Math.min(wanted, most);
+  const total = stand ? formatMoney(multiplyMoney(stand.price, tickets)) : '—';
+  const confirmed = booking.data;
+
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_1fr_17rem]">
+      <section aria-label="Match" className="panel h-fit p-5">
+        <EventImage
+          seed={event.eventCode}
+          name={event.name}
+          category={event.category}
+          className="mx-auto w-32 rounded-xl"
+        />
+        <h1 className="mt-4 text-3xl">{event.name}</h1>
+        <p className="mt-2 text-sm">{formatDate(event.eventDate)}</p>
+        <p className="text-sm">{event.venue}</p>
+        {map.data && (
+          <div
+            role="group"
+            aria-label="Select a stand"
+            className="border-line mt-4 space-y-1 border-t pt-4"
+          >
+            <p className="mb-2 font-bold">Select a stand</p>
+            {map.data.stands.map((s) => (
+              <button
+                key={s.code}
+                type="button"
+                aria-pressed={s.code === code}
+                disabled={s.available === 0}
+                onClick={() => setCode(s.code)}
+                className="aria-pressed:bg-brand/15 enabled:hover:bg-brand/10 flex w-full cursor-pointer items-center gap-3 rounded-xl px-2 py-2 text-left text-sm disabled:cursor-default disabled:opacity-50"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-4 shrink-0 rounded"
+                  style={{ background: STAND_COLOURS[s.code] }}
+                />
+                <span className="flex-1 font-semibold">{s.name}</span>
+                <span>{s.available ? formatPrice(s.price) : 'Sold out'}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section aria-label="Ground" className="panel min-w-0 self-start p-4">
+        {map.isPending ? (
+          <Loading label="Loading the ground" />
+        ) : map.isError ? (
+          <ErrorState error={map.error} onRetry={() => void map.refetch()} />
+        ) : (
+          <GroundMap
+            ground={map.data.ground}
+            stands={map.data.stands}
+            chosen={code}
+            onChoose={setCode}
+          />
+        )}
+        {event.description && <p className="text-muted mt-3 text-sm">{event.description}</p>}
+      </section>
+
+      <aside aria-label="Your selection" className="panel h-fit p-5">
+        {confirmed ? (
+          <div role="status" className="space-y-3">
+            <h3 className="text-moss text-3xl font-extrabold">You’re going!</h3>
+            <p className="font-semibold">{seatSummary(confirmed)}</p>
+            <p className="text-sm">
+              Reference <span className="font-mono">{confirmed.id.slice(0, 8).toUpperCase()}</span>
+            </p>
+            <p className="font-bold">{formatMoney(confirmed.totalPrice)}</p>
+            <Link to="/bookings" className="btn-secondary w-full">
+              View my bookings
+            </Link>
+          </div>
+        ) : hasStarted(event.eventDate) ? (
+          <Notice tone="error">This event has started.</Notice>
+        ) : (
+          <>
+            <h2 className="mb-3 text-2xl">Your selection</h2>
+            {!stand ? (
+              <p className="text-muted text-sm">Choose a stand from the list or the map.</p>
+            ) : (
+              <>
+                <p className="border-line flex justify-between rounded-xl border p-3 font-bold">
+                  <span>{stand.name}</span>
+                  <span>{formatPrice(stand.price)}</span>
+                </p>
+                <div role="group" aria-label="Number of tickets" className="mt-4">
+                  <p className="mb-2 text-sm font-bold">No. of tickets</p>
+                  <div className="flex flex-wrap gap-2">
+                    {Array.from({ length: most }, (_, i) => i + 1).map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={n === tickets}
+                        onClick={() => setWanted(n)}
+                        className="border-line aria-pressed:border-brand aria-pressed:bg-brand size-10 cursor-pointer rounded-lg border text-sm font-semibold aria-pressed:text-white"
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="border-line mt-4 border-t pt-4">
+                  <p className="flex justify-between text-sm">
+                    <span>Tickets ({tickets})</span>
+                    <span>{total}</span>
+                  </p>
+                  <p className="mt-2 flex justify-between text-lg font-bold">
+                    <span>Total</span>
+                    <output aria-label="Total price">{total}</output>
+                  </p>
+                </div>
+              </>
+            )}
+            {booking.isError && <Notice tone="error">{booking.error.message}</Notice>}
+            <button
+              type="button"
+              className="btn bg-brand hover:bg-brand/90 mt-4 w-full text-white"
+              disabled={!stand || booking.isPending}
+              onClick={() => stand && booking.mutate({ stand: stand.code, tickets })}
+            >
+              {booking.isPending ? 'Booking…' : 'Book tickets'}
+            </button>
+            <p className="text-muted mt-2 text-xs">Seat numbers are assigned when you book.</p>
+          </>
+        )}
+      </aside>
+    </div>
+  );
+}

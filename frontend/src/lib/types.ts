@@ -44,7 +44,21 @@ export interface SeatMap {
   taken: string[];
 }
 
+export interface StandInfo {
+  code: string;
+  name: string;
+  price: string;
+  capacity: number;
+  available: number;
+}
+export interface StandMap {
+  ground: 'cricket' | 'football';
+  stands: StandInfo[];
+}
+
 export interface Booking {
+  /** The stand's name, for cricket and football. */
+  stand?: string | null;
   /** Chosen seats, for films. */
   seats?: string[];
   id: string;
