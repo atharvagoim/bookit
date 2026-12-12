@@ -7,7 +7,7 @@ import { ApiError } from '../../api/client';
 import { api, type EventDraft } from '../../api/endpoints';
 import { Field } from '../../components/Field';
 import { Notice } from '../../components/states';
-import { capitalise, toLocalInput } from '../../lib/format';
+import { categoryLabel, toLocalInput } from '../../lib/format';
 import { CATEGORIES, type EventDetails } from '../../lib/types';
 import { createFormSchema, eventFormSchema, type EventFormValues } from './event-form.schema';
 
@@ -29,7 +29,8 @@ export function EventForm({
       eventCode: event?.eventCode ?? '',
       name: event?.name ?? '',
       venue: event?.venue ?? '',
-      category: event?.category ?? 'concert',
+      // A saved category the site no longer offers fails validation, so the admin picks another.
+      category: (event?.category ?? 'concert') as EventFormValues['category'],
       description: event?.description ?? '',
       eventDate: event ? toLocalInput(event.eventDate) : '',
       ticketPrice: event?.ticketPrice ?? '',
@@ -83,7 +84,7 @@ export function EventForm({
           <select className="input" {...form.register('category')}>
             {CATEGORIES.map((category) => (
               <option key={category} value={category}>
-                {capitalise(category)}
+                {categoryLabel(category)}
               </option>
             ))}
           </select>

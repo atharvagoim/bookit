@@ -1,4 +1,4 @@
-import type { Booking, EventDetails, Page, Session } from '../lib/types';
+import type { Booking, EventDetails, Page, Session, User } from '../lib/types';
 import { request } from './client';
 
 export type EventPayload = Omit<EventDetails, 'id' | 'totalSeats' | 'availableSeats'>;
@@ -19,6 +19,26 @@ interface ReportFigures {
 interface Comparison {
   current: ReportFigures;
   previous: ReportFigures;
+}
+
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+export interface AssistantReply {
+  answer: string;
+  events: EventDetails[];
+  total: number;
+  /** The search that was run, in the events page's own query parameters. */
+  filters: Record<string, string> | null;
+  sources: { slug: string; title: string; section: string }[];
+}
+
+export interface PolicySummary {
+  slug: string;
+  title: string;
+  summary: string;
 }
 
 export interface InsightsAnswer {
@@ -54,10 +74,14 @@ export type RegisterResult =
   { requiresEmailConfirmation: true } | ({ requiresEmailConfirmation: false } & Session);
 
 export const api = {
+  logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   register: (body: { name: string; email: string; password: string }) =>
     unwrap(request<Data<RegisterResult>>('/api/auth/register', { method: 'POST', body })),
   login: (body: { email: string; password: string }) =>
     unwrap(request<Data<Session>>('/api/auth/login', { method: 'POST', body })),
+
+  /** The current account as the server sees it, including its role right now. */
+  me: () => unwrap(request<Data<User>>('/api/auth/me')),
 
   searchEvents: (params: Record<string, string | number>) =>
     request<Page<EventDetails>>(`/api/events/search?${query(params)}`),
@@ -90,13 +114,6 @@ export const api = {
 
   adminEvents: (page: number) =>
     request<Page<EventDetails>>(`/api/admin/events?page=${page}&limit=20`),
-  interpretSearch: (query: string) =>
-    unwrap(
-      request<Data<{ filters: Partial<Record<string, string>> }>>('/api/events/interpret-search', {
-        method: 'POST',
-        body: { query },
-      }),
-    ),
   recommendEvents: (body: { budget?: number; notes?: string }) =>
     unwrap(request<Data<Recommendations>>('/api/recommendations', { method: 'POST', body })),
   generateInsights: (days: number) =>
@@ -113,6 +130,15 @@ export const api = {
   askSupport: (question: string) =>
     unwrap(
       request<Data<{ answer: string }>>('/api/support/ask', { method: 'POST', body: { question } }),
+    ),
+  askAssistant: (body: { question: string; history: ChatTurn[] }) =>
+    unwrap(request<Data<AssistantReply>>('/api/assistant/ask', { method: 'POST', body })),
+  policies: () => unwrap(request<Data<PolicySummary[]>>('/api/policies')),
+  policy: (slug: string) =>
+    unwrap(
+      request<Data<PolicySummary & { markdown: string }>>(
+        `/api/policies/${encodeURIComponent(slug)}`,
+      ),
     ),
   draftEventContent: (body: {
     name: string;

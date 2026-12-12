@@ -18,31 +18,36 @@ export function EventArt({
   seed,
   category,
   className,
+  shape = 'wide',
 }: {
   seed: string;
   category: Category;
   className?: string;
+  /** "portrait" draws for a tall poster instead of cropping the wide drawing. */
+  shape?: 'wide' | 'portrait';
 }) {
   const [base, accent, highlight] = PALETTES[category];
   const h = hash(seed);
-  const x = 60 + (h % 280);
-  const y = 40 + ((h >>> 8) % 140);
+  const tall = shape === 'portrait';
+  const [width, height] = tall ? [200, 300] : [400, 220];
+  const x = tall ? 55 + (h % 90) : 60 + (h % 280);
+  const y = tall ? 80 + ((h >>> 8) % 100) : 40 + ((h >>> 8) % 140);
   const tilt = ((h >>> 16) % 50) - 25;
 
   return (
     <svg
-      viewBox="0 0 400 220"
+      viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="xMidYMid slice"
       className={className}
       aria-hidden="true"
     >
-      <rect width="400" height="220" fill={base} />
-      <g transform={`rotate(${tilt} 200 110)`}>
+      <rect width={width} height={height} fill={base} />
+      <g transform={`rotate(${tilt} ${width / 2} ${height / 2})`}>
         {[0, 1, 2, 3, 4].map((i) => (
           <rect
             key={i}
             x={-80}
-            y={20 + i * 52}
+            y={20 + i * (tall ? 64 : 52)}
             width={560}
             height={6 + ((h >>> (i * 3)) % 14)}
             fill={highlight}
@@ -50,9 +55,16 @@ export function EventArt({
           />
         ))}
       </g>
-      <circle cx={x} cy={y} r={72 + (h % 30)} fill={accent} />
-      <circle cx={x} cy={y} r={38 + (h % 16)} fill="none" stroke={base} strokeWidth="10" />
-      <circle cx={400 - x} cy={220 - y} r={26} fill={highlight} />
+      <circle cx={x} cy={y} r={(tall ? 56 : 72) + (h % 30)} fill={accent} />
+      <circle
+        cx={x}
+        cy={y}
+        r={(tall ? 30 : 38) + (h % 16)}
+        fill="none"
+        stroke={base}
+        strokeWidth="10"
+      />
+      <circle cx={width - x} cy={height - y} r={tall ? 22 : 26} fill={highlight} />
     </svg>
   );
 }

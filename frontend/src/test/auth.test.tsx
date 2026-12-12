@@ -96,8 +96,14 @@ describe('session', () => {
 
   it('keeps customers out of the admin area', async () => {
     signIn('customer');
-    mockApi({ 'GET /api/events/search': page([]) });
+    mockApi({
+      'GET /api/auth/me': {
+        body: { data: { id: 'u1', name: 'Test', email: 't@example.test', role: 'customer' } },
+      },
+    });
     renderApp('/admin');
-    expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Admin access required' }),
+    ).toBeInTheDocument();
   });
 });

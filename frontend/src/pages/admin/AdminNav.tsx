@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router';
 
 const tab = ({ isActive }: { isActive: boolean }) =>
-  `border-b-2 px-1 pb-2 font-semibold ${isActive ? 'border-flame' : 'text-muted border-transparent'}`;
+  `border-b-2 px-1 pb-2 font-semibold ${isActive ? 'border-ink' : 'text-muted hover:text-ink border-transparent'}`;
 
 export function AdminNav() {
   return (

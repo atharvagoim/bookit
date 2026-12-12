@@ -9,6 +9,7 @@ import {
 } from '../../shared/errors.js';
 import { multiplyMoney } from '../../shared/money.js';
 import type { Clock, Pagination } from '../../shared/validation.js';
+import { EventCache } from '../events/events.cache.js';
 import * as eventsRepository from '../events/events.repository.js';
 import { hasStarted, isCancellable } from './booking.rules.js';
 import * as repository from './bookings.repository.js';
@@ -27,32 +28,46 @@ export class BookingsService {
   constructor(
     private readonly db: Database,
     private readonly clock: Clock,
+    private readonly cache: EventCache = new EventCache(),
   ) {}
 
   /**
    * Books tickets atomically. The event row lock makes concurrent requests queue, so each
    * one sees the seat count left by the previous commit and a retry sees the original booking.
    */
-  async book({ userId, eventId, tickets, idempotencyKey }: BookCommand) {
+  async book(command: BookCommand) {
+    const result = await this.bookInDatabase(command);
+    // After the commit: the seat count that listings show has changed.
+    if (!result.replayed) await this.cache.changed(command.eventId);
+    return result;
+  }
+
+  /** The booking itself never reads the cache: the locked database row decides. */
+  private async bookInDatabase({ userId, eventId, tickets, idempotencyKey }: BookCommand) {
     try {
       return await this.db.transaction(async (tx) => {
-        const event = await eventsRepository.lockById(tx, eventId);
+        const now = this.clock();
+        // One statement checks and takes the seats. It locks the event row until commit, so
+        // concurrent requests queue here and each sees what the one before it left.
+        const reserved = await eventsRepository.reserveSeats(tx, eventId, tickets, now);
+        const event = reserved ?? (await eventsRepository.findById(tx, eventId));
         if (!event) throw notFound('Event');
 
         if (idempotencyKey) {
           const previous = await repository.findByIdempotencyKey(tx, userId, idempotencyKey);
           if (previous) {
             if (previous.eventId !== eventId || previous.tickets !== tickets) throw keyReused();
+            // A retry: give back what this attempt just took.
+            if (reserved) await eventsRepository.adjustAvailableSeats(tx, eventId, tickets);
             return { booking: this.toDto(previous, event), replayed: true };
           }
         }
 
-        const now = this.clock();
-        if (hasStarted(event.eventDate, now)) {
-          throw conflict('EVENT_STARTED', 'This event has already started and cannot be booked');
-        }
-        if (event.availableSeats === 0) throw conflict('SOLD_OUT', 'This event is sold out');
-        if (tickets > event.availableSeats) {
+        if (!reserved) {
+          if (hasStarted(event.eventDate, now)) {
+            throw conflict('EVENT_STARTED', 'This event has already started and cannot be booked');
+          }
+          if (event.availableSeats === 0) throw conflict('SOLD_OUT', 'This event is sold out');
           throw conflict(
             'INSUFFICIENT_SEATS',
             `Only ${event.availableSeats} seat(s) are still available`,
@@ -60,17 +75,16 @@ export class BookingsService {
           );
         }
 
-        await eventsRepository.adjustAvailableSeats(tx, eventId, -tickets);
         const booking = await repository.insert(tx, {
           userId,
           eventId,
           tickets,
-          unitPriceSnapshot: event.ticketPrice,
-          totalPrice: multiplyMoney(event.ticketPrice, tickets),
+          unitPriceSnapshot: reserved.ticketPrice,
+          totalPrice: multiplyMoney(reserved.ticketPrice, tickets),
           idempotencyKey,
           bookedAt: now,
         });
-        return { booking: this.toDto(booking, event), replayed: false };
+        return { booking: this.toDto(booking, reserved), replayed: false };
       });
     } catch (error) {
       // Same key raced across two different events: the unique index rejected the second.
@@ -80,6 +94,12 @@ export class BookingsService {
   }
 
   async cancel(userId: string, bookingId: string) {
+    const cancelled = await this.cancelInDatabase(userId, bookingId);
+    await this.cache.changed(cancelled.eventId);
+    return cancelled;
+  }
+
+  private cancelInDatabase(userId: string, bookingId: string) {
     return this.db.transaction(async (tx) => {
       // Unlocked read to find the event, then lock event before booking: the same order
       // as book(), which rules out deadlocks between the two.

@@ -1,8 +1,12 @@
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
-import { SignJWT } from 'jose';
+import { jwtVerify, SignJWT } from 'jose';
 import type pg from 'pg';
 import type { AuthProvider, Session } from '../../src/modules/auth/auth.provider.js';
-import { emailTaken, invalidCredentials } from '../../src/modules/auth/supabase-auth.provider.js';
+import {
+  emailTaken,
+  invalidCredentials,
+  sessionExpired,
+} from '../../src/modules/auth/supabase-auth.provider.js';
 
 export const TEST_SUPABASE_URL = 'http://supabase.test';
 export const TEST_JWT_SECRET = 'local-test-secret-which-is-not-used-anywhere-else';
@@ -24,6 +28,8 @@ export function signToken(
     .setExpirationTime(Math.floor(Date.now() / 1000) + expiresIn)
     .sign(new TextEncoder().encode(secret));
 }
+
+const REFRESH_KEY = new TextEncoder().encode('local-test-refresh-key-not-used-anywhere-else');
 
 const hash = (password: string, salt = randomBytes(16).toString('hex')) =>
   `${salt}:${scryptSync(password, salt, 32).toString('hex')}`;
@@ -59,11 +65,33 @@ export class LocalAuthProvider implements AuthProvider {
     return this.session(user.id);
   }
 
+  async refresh(refreshToken: string) {
+    try {
+      const { payload } = await jwtVerify(refreshToken, REFRESH_KEY, { algorithms: ['HS256'] });
+      if (this.signedOut.has(refreshToken)) throw new Error('signed out');
+      return await this.session(payload.sub!);
+    } catch {
+      throw sessionExpired();
+    }
+  }
+
+  async signOut(refreshToken: string) {
+    this.signedOut.add(refreshToken);
+  }
+
+  private readonly signedOut = new Set<string>();
+
   private async session(userId: string): Promise<Session> {
     return {
       userId,
       accessToken: await signToken(userId),
       expiresAt: Math.floor(Date.now() / 1000) + 3600,
+      refreshToken: await new SignJWT({})
+        .setProtectedHeader({ alg: 'HS256' })
+        .setSubject(userId)
+        .setJti(randomUUID())
+        .setExpirationTime('30d')
+        .sign(REFRESH_KEY),
     };
   }
 }

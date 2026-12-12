@@ -1,7 +1,8 @@
 import { pino } from 'pino';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
-import { createDatabase, sslOptions } from './db/client.js';
+import { createRedis } from './config/redis.js';
+import { createDatabase, poolOverloaded, sslOptions } from './db/client.js';
 import { GroqProvider } from './modules/ai/groq.provider.js';
 import { SupabaseAuthProvider } from './modules/auth/supabase-auth.provider.js';
 import { createSupabaseTokenVerifier } from './modules/auth/token-verifier.js';
@@ -11,6 +12,11 @@ const logger = pino({ level: env.LOG_LEVEL });
 const { db, pool } = createDatabase(
   env.DATABASE_URL,
   sslOptions(env.DATABASE_SSL, env.DATABASE_CA_CERT),
+  {
+    max: env.DB_POOL_MAX,
+    connectTimeoutMs: env.DB_CONNECT_TIMEOUT_MS,
+    lockTimeoutMs: env.DB_LOCK_TIMEOUT_MS,
+  },
 );
 pool.on('error', () => logger.error('Idle database connection failed'));
 
@@ -19,6 +25,20 @@ const app = createApp({
   logger,
   corsOrigins: env.CORS_ORIGINS,
   trustProxy: env.TRUST_PROXY,
+  authCacheSeconds: env.AUTH_CACHE_SECONDS,
+  isOverloaded: poolOverloaded(pool, env.DB_MAX_WAITING),
+  ...createRedis(env, logger),
+  cacheTtls: {
+    listSeconds: env.CACHE_TTL_LIST_SECONDS,
+    detailSeconds: env.CACHE_TTL_DETAIL_SECONDS,
+  },
+  rateLimits: {
+    general: env.RATE_LIMIT_GENERAL,
+    auth: env.RATE_LIMIT_AUTH,
+    ai: env.RATE_LIMIT_AI,
+    search: env.RATE_LIMIT_SEARCH,
+    book: env.RATE_LIMIT_BOOK,
+  },
   llm: env.GROQ_API_KEY
     ? new GroqProvider({
         apiKey: env.GROQ_API_KEY,
@@ -34,7 +54,9 @@ const app = createApp({
   }),
 });
 
-const server = app.listen(env.PORT, () => logger.info({ port: env.PORT }, 'API listening'));
+const server = app.listen({ port: env.PORT, backlog: env.LISTEN_BACKLOG }, () =>
+  logger.info({ port: env.PORT }, 'API listening'),
+);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {

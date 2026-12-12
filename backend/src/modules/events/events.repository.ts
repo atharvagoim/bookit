@@ -11,21 +11,28 @@ async function paginate(
   db: Executor,
   where: SQL | undefined,
   { page, limit }: Pagination,
-  newestFirst = false,
+  order: SQL[] = [asc(events.eventDate)],
 ) {
-  const order = newestFirst ? desc(events.eventDate) : asc(events.eventDate);
   const [rows, [totals]] = await Promise.all([
     db
       .select()
       .from(events)
       .where(where)
-      .orderBy(order, asc(events.id))
+      .orderBy(...order, asc(events.id))
       .limit(limit)
       .offset((page - 1) * limit),
     db.select({ total: count() }).from(events).where(where),
   ]);
   return { rows, total: totals?.total ?? 0 };
 }
+
+/** Equal prices stay in date order. */
+const SEARCH_ORDERS = {
+  soonest: [asc(events.eventDate)],
+  latest: [desc(events.eventDate)],
+  price_asc: [asc(events.ticketPrice), asc(events.eventDate)],
+  price_desc: [desc(events.ticketPrice), asc(events.eventDate)],
+};
 
 export function searchUpcoming(db: Executor, query: SearchQuery, now: Date) {
   const filters = [
@@ -38,11 +45,11 @@ export function searchUpcoming(db: Executor, query: SearchQuery, now: Date) {
     query.minPrice ? gte(events.ticketPrice, query.minPrice) : undefined,
     query.maxPrice ? lte(events.ticketPrice, query.maxPrice) : undefined,
   ];
-  return paginate(db, and(...filters), query);
+  return paginate(db, and(...filters), query, SEARCH_ORDERS[query.sort ?? 'soonest']);
 }
 
 export const listAll = (db: Executor, pagination: Pagination) =>
-  paginate(db, undefined, pagination, true);
+  paginate(db, undefined, pagination, [desc(events.eventDate)]);
 
 export async function findById(db: Executor, id: string): Promise<EventRow | undefined> {
   const [row] = await db.select().from(events).where(eq(events.id, id)).limit(1);
@@ -97,6 +104,24 @@ export async function addSeats(
       updatedAt: sql`now()`,
     })
     .where(and(eq(events.id, id), lte(events.totalSeats, MAX_SEATS - seats)))
+    .returning();
+  return row;
+}
+
+/**
+ * Takes seats only if enough are left and the event has not started, in a single statement.
+ * Returns the event as it is afterwards, or undefined if nothing was taken.
+ */
+export async function reserveSeats(
+  tx: Transaction,
+  id: string,
+  seats: number,
+  now: Date,
+): Promise<EventRow | undefined> {
+  const [row] = await tx
+    .update(events)
+    .set({ availableSeats: sql`${events.availableSeats} - ${seats}`, updatedAt: sql`now()` })
+    .where(and(eq(events.id, id), gte(events.availableSeats, seats), gt(events.eventDate, now)))
     .returning();
   return row;
 }

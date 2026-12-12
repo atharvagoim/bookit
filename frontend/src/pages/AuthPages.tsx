@@ -42,7 +42,10 @@ export function LoginPage() {
   });
   const login = useMutation({
     mutationFn: api.login,
-    onSuccess: (result) => sessionStore.set(result),
+    onSuccess: (result) => {
+      sessionStore.set(result);
+      sessionStore.remember();
+    },
   });
   const { errors } = form.formState;
 
@@ -91,7 +94,10 @@ export function RegisterPage() {
   const register = useMutation({
     mutationFn: api.register,
     onSuccess: (result) => {
-      if (!result.requiresEmailConfirmation) sessionStore.set(result);
+      if (!result.requiresEmailConfirmation) {
+        sessionStore.set(result);
+        sessionStore.remember();
+      }
     },
   });
   const { errors } = form.formState;

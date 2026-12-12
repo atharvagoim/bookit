@@ -256,3 +256,42 @@ describe('updating, deleting and adding seats', () => {
     }
   });
 });
+
+describe('sorting search results', () => {
+  const names = async (query: Record<string, string>) => {
+    const user = await h.createUser();
+    const res = await h.api().get('/api/events/search').query(query).set(user.auth);
+    expect(res.status).toBe(200);
+    return res.body.data.map((e: { name: string }) => e.name);
+  };
+
+  beforeEach(async () => {
+    for (const [name, ticketPrice, days] of [
+      ['Middle', 500, 1],
+      ['Dear', 900, 2],
+      ['Cheap', 100, 3],
+    ] as const) {
+      await h.createEvent({ name, ticketPrice, eventDate: inDays(days) });
+    }
+  });
+
+  it.each([
+    [{}, ['Middle', 'Dear', 'Cheap']],
+    [{ sort: 'soonest' }, ['Middle', 'Dear', 'Cheap']],
+    [{ sort: 'latest' }, ['Cheap', 'Dear', 'Middle']],
+    [{ sort: 'price_asc' }, ['Cheap', 'Middle', 'Dear']],
+    [{ sort: 'price_desc' }, ['Dear', 'Middle', 'Cheap']],
+  ] as [Record<string, string>, string[]][])('orders %j', async (query, expected) => {
+    expect(await names(query)).toEqual(expected);
+  });
+
+  it('sorts across pages, not just within one', async () => {
+    expect(await names({ sort: 'price_asc', limit: '1', page: '3' })).toEqual(['Dear']);
+  });
+
+  it('rejects an order it does not know', async () => {
+    const user = await h.createUser();
+    const res = await h.api().get('/api/events/search').query({ sort: 'random' }).set(user.auth);
+    expect(res.status).toBe(400);
+  });
+});

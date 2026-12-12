@@ -2,14 +2,15 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi, page, anEvent, renderApp, signIn } from './utils';
 
-const ask = 'POST /api/support/ask';
+const ask = 'POST /api/assistant/ask';
 
 describe('help page', () => {
   it('is reachable from the navigation for signed-in users', async () => {
     signIn();
     mockApi({ 'GET /api/events/search': page([anEvent()]) });
     const user = renderApp('/events');
-    await user.click(await screen.findByRole('link', { name: 'Help' }));
+    await user.click(await screen.findByRole('button', { name: 'Account menu' }));
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Help' }));
     expect(await screen.findByRole('heading', { name: 'Help' })).toBeInTheDocument();
   });
 
@@ -20,18 +21,42 @@ describe('help page', () => {
 
   it('shows the answer to a question', async () => {
     signIn();
-    const calls = mockApi({ [ask]: { body: { data: { answer: 'You can cancel it any time.' } } } });
+    const calls = mockApi({
+      [ask]: {
+        body: {
+          data: {
+            answer: 'You can cancel it any time.',
+            events: [],
+            total: 0,
+            filters: null,
+            sources: [],
+          },
+        },
+      },
+    });
     const user = renderApp('/support');
     await user.type(await screen.findByLabelText('Your question'), 'Can I cancel?');
     await user.click(screen.getByRole('button', { name: 'Ask' }));
 
     expect(await screen.findByText('You can cancel it any time.')).toBeInTheDocument();
-    expect(calls[0]!.body).toEqual({ question: 'Can I cancel?' });
+    expect(calls[0]!.body).toEqual({ question: 'Can I cancel?', history: [] });
   });
 
   it('shows the answer as plain text, never as HTML', async () => {
     signIn();
-    mockApi({ [ask]: { body: { data: { answer: '<img src=x onerror=alert(1)> hello' } } } });
+    mockApi({
+      [ask]: {
+        body: {
+          data: {
+            answer: '<img src=x onerror=alert(1)> hello',
+            events: [],
+            total: 0,
+            filters: null,
+            sources: [],
+          },
+        },
+      },
+    });
     const user = renderApp('/support');
     await user.type(await screen.findByLabelText('Your question'), 'Hi there');
     await user.click(screen.getByRole('button', { name: 'Ask' }));
@@ -40,13 +65,14 @@ describe('help page', () => {
     expect(document.querySelector('img[src="x"]')).toBeNull();
   });
 
-  it('is honest about what it can and cannot do', async () => {
+  it('points to My bookings for cancelling, without an introduction in the chat', async () => {
     signIn();
     mockApi({});
     renderApp('/support');
-    expect(await screen.findByText(/cannot change or cancel/i)).toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Help' });
     const content = within(screen.getByRole('main'));
     expect(content.getByRole('link', { name: 'My bookings' })).toBeInTheDocument();
+    expect(content.queryByText(/I can find events/i)).not.toBeInTheDocument();
   });
 
   it('asks for a question first and makes no request', async () => {

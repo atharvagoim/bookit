@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { api, type Recommendations } from '../api/endpoints';
 import { Field } from '../components/Field';
 import { Notice } from '../components/states';
-import { capitalise, formatDate, formatMoney } from '../lib/format';
+import { categoryLabel, formatDate, formatMoney } from '../lib/format';
 
 function Results({ result }: { result: Recommendations }) {
   const { categories, averagePrice } = result.basedOn;
@@ -29,7 +29,7 @@ function Results({ result }: { result: Recommendations }) {
                 </Link>
               </h2>
               <p className="text-muted text-sm">
-                {capitalise(event.category)} · {event.venue} · {formatDate(event.eventDate)} ·{' '}
+                {categoryLabel(event.category)} · {event.venue} · {formatDate(event.eventDate)} ·{' '}
                 {formatMoney(event.ticketPrice)}
               </p>
               <p className="mt-2">{reason}</p>

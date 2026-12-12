@@ -5,12 +5,14 @@ const shot = async (page: Page, name: string, fullPage = true) => {
   await page.screenshot({ path: `../docs/screenshots/${name}.png`, fullPage });
 };
 
+const openAccountMenu = (page: Page) => page.getByRole('button', { name: 'Account menu' }).click();
+
 async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
 }
 
 test('capture application screens', async ({ page }) => {
@@ -27,10 +29,13 @@ test('capture application screens', async ({ page }) => {
   await expect(page.getByRole('article').first()).toBeVisible();
   await shot(page, '02-events');
 
-  await page.getByRole('link', { name: /Marquee/ }).click();
-  await expect(page.getByText('Coming soon')).toBeVisible();
+  await page.getByRole('link', { name: 'Bookit home' }).click();
+  await expect(page.getByText('What’s happening across India?')).toBeVisible();
   await shot(page, '03-home');
 
+  const search = page.getByRole('searchbox', { name: 'Search events' });
+  await search.fill('Monsoon Sessions');
+  await search.press('Enter');
   await page.getByRole('link', { name: 'Monsoon Sessions Live' }).click();
   await page.getByRole('button', { name: 'One ticket more' }).click();
   await shot(page, '04-event-detail');
@@ -52,8 +57,10 @@ test('capture application screens', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 
   await page.setViewportSize({ width: 1280, height: 850 });
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await signIn(page, 'admin@example.test', 'e2e-admin-pass');
+  await openAccountMenu(page);
   await page.getByRole('link', { name: 'Admin' }).click();
   await expect(page.getByText('events in total')).toBeVisible();
   await shot(page, '07-admin-inventory');

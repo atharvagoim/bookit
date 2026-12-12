@@ -31,9 +31,15 @@ describe('admin analytics page', () => {
 
   it('keeps customers out', async () => {
     signIn('customer');
-    mockApi({ 'GET /api/events/search': page([anEvent()]) });
+    mockApi({
+      'GET /api/auth/me': {
+        body: { data: { id: 'u1', name: 'Test', email: 't@example.test', role: 'customer' } },
+      },
+    });
     renderApp('/admin/analytics');
-    expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Admin access required' }),
+    ).toBeInTheDocument();
     expect(screen.queryByLabelText('Ask about your business')).not.toBeInTheDocument();
   });
 

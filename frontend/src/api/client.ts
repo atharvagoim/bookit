@@ -1,6 +1,7 @@
+import { apiBase } from './base';
 import { sessionStore } from './session-store';
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+const BASE_URL = apiBase(import.meta.env.VITE_API_URL, window.location.hostname);
 
 interface FieldError {
   field: string;
@@ -22,15 +23,48 @@ export class ApiError extends Error {
   }
 }
 
+/** Renew this long before expiry, so a request never leaves with a token about to die. */
+const EARLY_SECONDS = 60;
+let renewing: Promise<boolean> | null = null;
+
+async function fetchSession(): Promise<boolean> {
+  try {
+    const response = await fetch(`${BASE_URL}/api/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    // Only a refusal ends the session. An outage keeps it for the next try.
+    if (response.status === 401) sessionStore.set(null);
+    if (!response.ok) return false;
+    sessionStore.set((await response.json()).data);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Asks for a new access token. Requests made together share one attempt. */
+export const renewSession = () =>
+  (renewing ??= fetchSession().finally(() => {
+    renewing = null;
+  }));
+
 export async function request<T>(
   path: string,
   options: { method?: string; body?: unknown; headers?: Record<string, string> } = {},
+  retried = false,
 ): Promise<T> {
+  const renewable = !path.startsWith('/api/auth/login') && sessionStore.remembered();
+  const expiresAt = sessionStore.get()?.expiresAt;
+  if (renewable && expiresAt && expiresAt - Date.now() / 1000 < EARLY_SECONDS) await renewSession();
+
   const token = sessionStore.get()?.accessToken;
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method: options.method ?? 'GET',
+      // Carries the refresh cookie on sign in and sign out.
+      credentials: 'include',
       headers: {
         ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -45,8 +79,11 @@ export async function request<T>(
   if (response.status === 204) return undefined as T;
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    // An authenticated call rejected as 401 means the session is no longer usable.
-    if (response.status === 401 && token) sessionStore.set(null);
+    // A rejected token is renewed once and the request repeated; otherwise the session is over.
+    if (response.status === 401 && token) {
+      if (!renewable || retried) sessionStore.set(null);
+      else if (await renewSession()) return request<T>(path, options, true);
+    }
     throw new ApiError(
       response.status,
       payload?.error?.code ?? 'UNKNOWN',

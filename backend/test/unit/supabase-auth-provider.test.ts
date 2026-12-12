@@ -2,7 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import { SupabaseAuthProvider } from '../../src/modules/auth/supabase-auth.provider.js';
 
-const session = { access_token: 'token', expires_at: 123, user: { id: 'user-1' } };
+const session = {
+  access_token: 'token',
+  expires_at: 123,
+  refresh_token: 'refresh',
+  user: { id: 'user-1' },
+};
 const input = { name: 'A', email: 'a@example.test', password: 'password-1' };
 
 const providerReturning = (response: unknown) =>
@@ -20,6 +25,7 @@ describe('SupabaseAuthProvider', () => {
       userId: 'user-1',
       accessToken: 'token',
       expiresAt: 123,
+      refreshToken: 'refresh',
     });
   });
 
@@ -52,5 +58,36 @@ describe('SupabaseAuthProvider', () => {
   ])('translates %j', async (error, status, code) => {
     const provider = providerReturning({ data: {}, error });
     await expect(provider.signIn(input)).rejects.toMatchObject({ status, code });
+  });
+});
+
+describe('SupabaseAuthProvider sessions', () => {
+  const withAuth = (auth: object) =>
+    new SupabaseAuthProvider(() => ({ auth }) as unknown as SupabaseClient);
+
+  it('trades a refresh token for a new session', async () => {
+    const provider = withAuth({
+      refreshSession: async () => ({ data: { session }, error: null }),
+    });
+    await expect(provider.refresh('old')).resolves.toMatchObject({ refreshToken: 'refresh' });
+  });
+
+  it.each([
+    [{ status: 400, code: 'refresh_token_not_found' }, 401, 'SESSION_EXPIRED'],
+    [{ status: 503 }, 502, 'AUTH_PROVIDER_ERROR'],
+    [{ status: 429 }, 429, 'RATE_LIMITED'],
+  ])('tells an ended session apart from an outage: %j', async (error, status, code) => {
+    const provider = withAuth({ refreshSession: async () => ({ data: {}, error }) });
+    await expect(provider.refresh('old')).rejects.toMatchObject({ status, code });
+  });
+
+  it('revokes the session at Supabase on sign out', async () => {
+    const calls: unknown[] = [];
+    const provider = withAuth({
+      refreshSession: async () => ({ data: { session }, error: null }),
+      signOut: async (options: unknown) => (calls.push(options), { error: null }),
+    });
+    await provider.signOut('old');
+    expect(calls).toEqual([{ scope: 'local' }]);
   });
 });

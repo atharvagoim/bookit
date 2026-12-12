@@ -52,6 +52,83 @@ Hashes are abbreviated commit ids. "Tests" is the number in the new file(s).
 | Recommendations endpoint          | 26    | `6c9a3a4` | `05f57d4` | none      | All failed first.                                                                                                                                                                                                        |
 | Recommendations page              | 11    | `3bdaaff` | `5bdf684` | none      |                                                                                                                                                                                                                          |
 
+### Catalogue, home page, admin and top bar
+
+| Feature                                                  | Tests     | RED       | GREEN     | REFACTOR  | Notes                                                                                                                  |
+| -------------------------------------------------------- | --------- | --------- | --------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 43-event sample catalogue                                | 11        | `e9d5fc9` | `b520a58` | none      | Every event is validated against the real event rules. The data is invented; see the notice in `seed-data.ts`.         |
+| Home page search                                         | 4         | `5610fd9` | `7c5c2c6` | none      |                                                                                                                        |
+| Weekday and city helpers                                 | 5         | `95f20f0` | `ed1aba3` | none      |                                                                                                                        |
+| Poster art: negative rectangle height                    | 1 of 5    | `28239a5` | `4c10dc0` | none      | A real bug found in the browser console; the test reproduced the exact `-5`.                                           |
+| Clear Groq setup errors and logging                      | 8         | `7fbbf54` | `6002742` | none      | Found when a live call returned a vague 502 for a retired model.                                                       |
+| Admin access explanation and role re-check               | 9         | `6b0c52e` | `6297ce1` | none      | Three existing tests were rewritten because they encoded the old silent redirect.                                      |
+| Bookit top bar (logo, links, search, city, account menu) | 22        | `87eb9d9` | `776c1f4` | none      | Three existing tests now open the account menu first.                                                                  |
+| Supplied logo artwork and tab icon                       | 4         | `d820b6e` | `1d69057` | none      | One test was corrected in the GREEN commit: an image with an empty alt has no `img` role.                              |
+| Categories dropdown under Events                         | 6         | `b483740` | `b03da39` | none      |                                                                                                                        |
+| Remove the search and filter panels                      | 8         | `9c577b1` | `216ece7` | none      | 6 of 8 failed first (the commit message says 7, which is wrong). The removed panels' own tests were deleted with them. |
+| Poster cards                                             | 12        | `d1dbd79` | `e1f8a07` | none      | 3 of 12 failed first; the rest already held.                                                                           |
+| Portrait poster art                                      | 2         | `b0118c3` | `e1f8a07` | none      | Green landed in the cards commit.                                                                                      |
+| Theatre shown as Movies, shorter dropdown                | 4         | `30cc858` | `bb4dd6d` | none      | Label only; the stored category is still `theatre`.                                                                    |
+| 87 events with film screenings                           | 12        | `9c6b576` | `f051113` | none      |                                                                                                                        |
+| Event photos and credits                                 | 7         | `c9fdc4a` | `d011449` | none      |                                                                                                                        |
+| Home page photo banner                                   | 5         | `e302601` | `41effbe` | none      |                                                                                                                        |
+| City selector as a dropdown                              | 8 failing | `3c754ed` | `fd6d9c9` | `781fdae` | Refactor moves both header menus onto one hook.                                                                        |
+| Filters beside the events                                | 9         | `487070f` | `5dd860c` | none      | Brings back date and price filtering on screen.                                                                        |
+
+Not test-first: the black-and-white visual redesign (`ce24fd9`, verified from screenshots with the
+existing tests unchanged), the e2e port settings and journey fixes for the larger catalogue
+(`a6a819c`, `d38ed1c`), and small style and docs commits (`e9041d5`, `864a29e`).
+
+### Redis
+
+| Feature                         | Tests | RED       | GREEN     | Notes                                                                                       |
+| ------------------------------- | ----- | --------- | --------- | ------------------------------------------------------------------------------------------- |
+| Cache-aside layer               | 13    | `e538ce2` | `2925df3` |                                                                                             |
+| Event caching and invalidation  | 13    | `535802a` | `b163d54` | 3 failed first; the other 10 assert fresh data, which an app without a cache already gives. |
+| Rate limits with local fallback | 12    | `b40d37a` | `3c5726d` |                                                                                             |
+| Upstash configuration           | 17    | `6ea5785` | `8176a74` | 6 failed first.                                                                             |
+
+### Scaling
+
+| Feature                                   | Tests     | RED                  | GREEN     | Notes                                                                                                                           |
+| ----------------------------------------- | --------- | -------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Busy responses, identity cache, readiness | 7         | `ad7850f`            | `c0d233c` | 5 failed first; the two admin and `/me` safety checks already passed.                                                           |
+| Lock time limit per connection            | 0 new     | none                 | `7b91167` | The test edit ran green before the change; not a true RED.                                                                      |
+| Refuse requests when the queue is long    | 4         | `5832f4b`            | `aeea902` | 3 failed first.                                                                                                                 |
+| Comedy posters and banner                 | 7         | `688d485`            | `0eff044` |                                                                                                                                 |
+| Posters shared fairly                     | 2         | `4d76b50`            | `0983969` | A real bug: one poster was never used.                                                                                          |
+| Sports posters and banner                 | 17        | `195e162`            | `78ed91b` |                                                                                                                                 |
+| "From" price in green on cards            | 3 failing | `41175c0`            | `48e5bcf` |                                                                                                                                 |
+| Floating Ask AI button                    | 9         | `1ea420c`            | `5b60ef7` | 3 of the 9 passed before the button existed (they check it is absent).                                                          |
+| Concert posters                           | 5         | `fc9946c`            | `d86c514` | The photo and comedy tests moved their ordinary-photo example from a concert to a workshop.                                     |
+| Banners removed                           | 9         | `f87fd82`            | `f0ee573` | The banner tests, and the home "Book" regression test that depended on the banner, were deleted with them.                      |
+| Movie posters                             | 3         | `a97da48`            | `ac8ce8a` |                                                                                                                                 |
+| Coffee workshop poster                    | 4         | `e812bfa`            | `e27e891` | 3 of 4 failed first.                                                                                                            |
+| Other workshop posters                    | 12        | `22ef391`            | `ccd9e83` | 12 failed first. Three older tests moved their ordinary-photo example from a workshop to a conference.                          |
+| Festival posters                          | 14        | `b991c57`            | `fe1b16a` | 12 of 14 failed first; the two for unchanged behaviour already passed.                                                          |
+| No conference section                     | 5         | `b3e6c04`            | `9286e8b` | The home page test first failed for a wrong mock; fixed with the feature, then checked to fail with the category restored.      |
+| Assistant backend (retrieval, search)     | 25        | `aaf16cc`            | `c485664` | The policy documents were written first, in their own commit.                                                                   |
+| Chat, policy pages and footer             | 10        | `03ae533`            | `f1f83e7` | Four older test files changed for the new endpoint and repeated footer links.                                                   |
+| Chat scroll crash                         | 1         | `80e290d`            | `f1f83e7` | Found by a browser screenshot run; jsdom has no scrollIntoView.                                                                 |
+| No chat introduction                      | 2         | `cf455ec`            | `25352dc` | Both failed first.                                                                                                              |
+| Glass Send button                         | 1         | `2978c5f`            | `5e432e6` | Failed first.                                                                                                                   |
+| Liquid glass Ask AI button                | 1         | `48e19e5`            | `e493737` | Failed first. An older test now looks for the new glass class.                                                                  |
+| Old Ask AI button on glass                | 1         | `40e131c`            | `f0c0daa` | Failed first. Replaces the orb and chevron design.                                                                              |
+| No drag handle in chat                    | 1         | `22adc3c`            | `cac784e` | Failed first.                                                                                                                   |
+| Filter icon button                        | 1         | `5557415`            | `7b4bdbb` | Failed first.                                                                                                                   |
+| Sorting the events list                   | 11        | `45892bb`            | `fc713b2` | Three of the four page tests first failed for a test mistake; fixed with the feature, then all four checked to fail without it. |
+| Filters button and phone layout           | 2         | `6d31517`            | `8d4cdf5` | Both failed first.                                                                                                              |
+| Sharing through ngrok                     | 5         | `84adc2a`            | `a407167` | The config check is read as text; importing Vite's config fails in jsdom.                                                       |
+| No zoom when typing on phones             | 2         | `09410c4`            | `4c09ff7` | One failed first; the other guards that pinch zoom stays on.                                                                    |
+| City from location                        | 18        | `b6036b1`            | `8277301` | The new test file could not load before the module existed.                                                                     |
+| Home page heading                         | 1         | `3426783`            | `47e0f91` | Failed first.                                                                                                                   |
+| Open mic poster                           | 5         | `b992351`            | `6450383` | 4 of 5 failed first.                                                                                                            |
+| Open mic by name only                     | 1         | `33c3d66`            | `0c46b0f` | Failed first; corrects the row above.                                                                                           |
+| Magnetic Fields, Ziro and NH7 posters     | 5         | `b8d53cc`            | `3bf6e0c` | All failed first. Two older tests moved off these three events.                                                                 |
+| Staying signed in                         | 21        | `caf9503`, `7b99d7a` | `e5719ee` | 13 backend and 7 browser tests failed first. The end-to-end journey was added with the fix, not before it.                      |
+
+The atomic seat reservation is a refactor under the existing booking tests.
+
 ## Corrections made along the way
 
 These are honest fix-ups, not extra TDD cycles. Nothing was amended; each is its own commit.
@@ -66,20 +143,21 @@ These are honest fix-ups, not extra TDD cycles. Nothing was amended; each is its
 | `201cb15`            | A lint error (type-only import).                                                                                                                                                |
 | `3e8c97a`            | A test file committed before it was formatted.                                                                                                                                  |
 | `d5188cb`            | Frontend test timeouts raised after intermittent failures under load; no assertion changed.                                                                                     |
+| `4beefb5`            | A test that matched an email appearing twice on the admin access page.                                                                                                          |
 
 `8d85481` (`npm run ai:check`) has no automated test; it was verified by running it against Groq.
 
 ## Merges
 
 Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`, `4a240ce`,
-`f99c8ee`, `d273e93`, `f3b3a8f`, `f4b589f`.
+`f99c8ee`, `d273e93`, `f3b3a8f`, `f4b589f`, `de2625a`, `5241963`, `e9287e2`.
 
 ## Verification status (12 December 2026, Windows 11, Node 26, local PostgreSQL 16)
 
 | Check                                     | Result                |
 | ----------------------------------------- | --------------------- |
-| Backend tests                             | 339 passed (25 files) |
-| Frontend tests                            | 68 passed (11 files)  |
+| Backend tests                             | 359 passed (26 files) |
+| Frontend tests                            | 147 passed (19 files) |
 | End-to-end (Playwright, Chromium)         | 3 passed              |
 | Type check, lint, format check            | Pass                  |
 | Production build                          | Pass                  |
@@ -93,6 +171,7 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
   run against it, so answer quality is unknown.
 - **A live Supabase project.** Tests use a local stand-in (see [testing.md](testing.md)).
 - **GitHub Actions.** The workflow has never been run on GitHub.
-- **End-to-end coverage of the AI pages.** No Playwright test covers them.
+- **End-to-end coverage of the AI pages.** No Playwright test covers them. The three journeys do
+  cover the new top bar, and were run three times in a row against it.
 - **The 10-ticket cycles.** Their RED and GREEN runs happened in an earlier session and were not
   re-observed here.

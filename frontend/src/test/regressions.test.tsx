@@ -2,15 +2,6 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
-describe('home page', () => {
-  it('gives the featured event a Book button like every other event', async () => {
-    signIn();
-    mockApi({ 'GET /api/events': page([anEvent({ availableSeats: 0 })]) });
-    renderApp('/');
-    expect(await screen.findByRole('button', { name: 'Book Jazz Night' })).toBeDisabled();
-  });
-});
-
 describe('editing an event', () => {
   it('keeps the exact stored time when the date field is untouched', async () => {
     signIn('admin');

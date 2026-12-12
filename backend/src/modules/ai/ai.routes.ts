@@ -4,12 +4,14 @@ import { parse } from '../../shared/validation.js';
 import { currentUser } from '../../middleware/authenticate.js';
 import {
   analyticsSchema,
+  assistantSchema,
   eventContentSchema,
   insightsSchema,
   interpretSearchSchema,
   recommendationsSchema,
   supportSchema,
 } from './ai.validators.js';
+import type { AssistantService } from './assistant.service.js';
 import type { AnalyticsService } from './analytics.service.js';
 import type { InsightsService } from './insights.service.js';
 import type { RecommendationsService } from './recommendations.service.js';
@@ -98,6 +100,21 @@ export function recommendHandler(
       if (!service) throw notConfigured();
       const preferences = parse(recommendationsSchema, req.body);
       res.json({ data: await service.recommend(currentUser(req).id, preferences) });
+    },
+  ];
+}
+
+/** POST /api/assistant/ask. Searches events and answers from the policies and own bookings. */
+export function assistantAskHandler(
+  assistant: AssistantService | undefined,
+  limiter: RequestHandler,
+): RequestHandler[] {
+  return [
+    limiter,
+    async (req, res) => {
+      if (!assistant) throw notConfigured();
+      const { question, history } = parse(assistantSchema, req.body);
+      res.json({ data: await assistant.ask(currentUser(req).id, question, history) });
     },
   ];
 }

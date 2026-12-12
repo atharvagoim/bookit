@@ -54,6 +54,8 @@ const bound = (time: string) =>
     .union([isoDateTime, isoDate.transform((day) => `${day}T${time}Z`)])
     .transform((v) => new Date(v));
 
+export const SORT_ORDERS = ['soonest', 'latest', 'price_asc', 'price_desc'] as const;
+
 export const searchSchema = paginationSchema
   .extend({
     name: z.string().trim().max(150).optional(),
@@ -63,6 +65,7 @@ export const searchSchema = paginationSchema
     to: bound('23:59:59.999').optional(),
     minPrice: money.optional(),
     maxPrice: money.optional(),
+    sort: z.enum(SORT_ORDERS).optional(),
   })
   .refine((q) => !q.from || !q.to || q.from <= q.to, {
     path: ['to'],

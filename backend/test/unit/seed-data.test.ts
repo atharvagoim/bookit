@@ -8,8 +8,8 @@ const events = seedEvents(now);
 const cityOf = (venue: string) => venue.split(',').pop()!.trim();
 
 describe('sample events', () => {
-  it('is a rich catalogue: at least 40 events', () => {
-    expect(events.length).toBeGreaterThanOrEqual(40);
+  it('is a rich catalogue: at least 75 events', () => {
+    expect(events.length).toBeGreaterThanOrEqual(75);
   });
 
   it('has a unique event code on every event', () => {
@@ -35,11 +35,15 @@ describe('sample events', () => {
     }
   });
 
-  it('covers every category with at least four events each', () => {
-    for (const category of eventCategory.enumValues) {
+  it('covers every offered category with at least ten events each', () => {
+    for (const category of eventCategory.enumValues.filter((c) => c !== 'conference')) {
       const count = events.filter((e) => e.category === category).length;
-      expect(count, category).toBeGreaterThanOrEqual(4);
+      expect(count, category).toBeGreaterThanOrEqual(10);
     }
+  });
+
+  it('has no conference events, a section the site no longer offers', () => {
+    expect(events.filter((e) => e.category === 'conference')).toEqual([]);
   });
 
   it('spreads across at least twelve cities, each venue written as "venue, city"', () => {
@@ -71,9 +75,16 @@ describe('sample events', () => {
     expect(events.filter((e) => Number(e.ticketPrice) === 0).length).toBeGreaterThanOrEqual(1);
   });
 
+  it('has film screenings under the category shown as Movies', () => {
+    const films = events.filter(
+      (e) => e.category === 'theatre' && /film|cinema|movie|screening/i.test(e.name),
+    );
+    expect(films.length).toBeGreaterThanOrEqual(6);
+  });
+
   it('keeps the original sample events the screenshots and journeys rely on', () => {
     const codes = events.map((e) => e.eventCode);
-    for (const code of ['CON-MONSOON', 'CNF-CRAFT', 'SPT-DERBY', 'THR-LANTERN', 'COM-OPENMIC']) {
+    for (const code of ['CON-MONSOON', 'SPT-DERBY', 'THR-LANTERN', 'COM-OPENMIC']) {
       expect(codes).toContain(code);
     }
   });

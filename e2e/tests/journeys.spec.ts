@@ -8,12 +8,22 @@ const customer = {
 };
 const eventName = `Rooftop Sessions ${unique}`;
 
+/** The account links (My bookings, Help, Admin, Sign out) live in the avatar menu. */
+const openAccountMenu = (page: Page) => page.getByRole('button', { name: 'Account menu' }).click();
+
+/** The one search box is in the top bar; Enter runs it. */
+async function searchFor(page: Page, text: string) {
+  const box = page.getByRole('searchbox', { name: 'Search events' });
+  await box.fill(text);
+  await box.press('Enter');
+}
+
 async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
 }
 
 const signInAdmin = (page: Page) => signIn(page, 'admin@example.test', 'e2e-admin-pass');
@@ -24,10 +34,13 @@ test.describe.configure({ mode: 'serial' });
 
 test('admin creates an event, adds seats and edits it', async ({ page }) => {
   await signInAdmin(page);
+  await openAccountMenu(page);
   await page.getByRole('link', { name: 'Admin' }).click();
   await page.getByRole('link', { name: 'New event' }).click();
 
-  const later = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+  // The inventory lists the latest events first, 20 per page. A date beyond every sample event
+  // keeps the new event on the first page however large the sample catalogue grows.
+  const later = new Date(Date.now() + 800 * 86_400_000).toISOString().slice(0, 10);
   await page.getByLabel('Event name').fill(eventName);
   await page.getByLabel('Event code').fill(`ROOF-${unique}`);
   await page.getByLabel('Venue').fill('Skyline Terrace');
@@ -54,14 +67,15 @@ test('customer registers, searches, books and cancels', async ({ page }) => {
   await page.getByLabel('Password').fill(customer.password);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
+  await openAccountMenu(page);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'My bookings' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Admin' })).toHaveCount(0);
 
-  await page.getByLabel('Event name').fill('rooftop');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await searchFor(page, 'rooftop');
   await expect(card(page, eventName)).toContainText('5 left');
 
-  await page.getByRole('button', { name: `Book ${eventName}` }).click();
-  const dialog = page.getByRole('dialog');
+  await card(page, eventName).getByRole('link', { name: eventName }).click();
+  const dialog = page.getByRole('article');
   await dialog.getByRole('button', { name: 'One ticket more' }).click();
   await expect(dialog.getByLabel('Total price')).toHaveText('₹901.00');
   await dialog.getByRole('button', { name: 'Confirm booking' }).click();
@@ -76,8 +90,7 @@ test('customer registers, searches, books and cancels', async ({ page }) => {
   );
 
   await page.getByRole('link', { name: 'Events', exact: true }).click();
-  await page.getByLabel('Event name').fill('rooftop');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await searchFor(page, 'rooftop');
   await expect(card(page, eventName)).toContainText('5 left');
 });
 
@@ -86,23 +99,55 @@ test('sold-out events cannot be booked and admins can delete only unbooked event
 }) => {
   await signIn(page, customer.email, customer.password);
   await page.getByRole('link', { name: 'Events', exact: true }).click();
-  const soldOut = page.getByRole('button', { name: 'Book The Lantern Keeper' });
-  await soldOut.click();
-  await page.getByRole('dialog').getByRole('button', { name: 'One ticket more' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Confirm booking' }).click();
-  await expect(page.getByRole('dialog').getByText('You’re going!')).toBeVisible();
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
-  await expect(soldOut).toBeDisabled();
+  // The catalogue spans several pages, so find the event the way a visitor would.
+  await searchFor(page, 'Lantern Keeper');
+  await page.getByRole('link', { name: 'The Lantern Keeper' }).click();
+  await page.getByRole('button', { name: 'One ticket more' }).click();
+  await page.getByRole('button', { name: 'Confirm booking' }).click();
+  await expect(page.getByText('You’re going!')).toBeVisible();
+  await searchFor(page, 'Lantern Keeper');
+  await expect(card(page, 'The Lantern Keeper')).toContainText('Sold out');
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
 
   await signInAdmin(page);
+  await openAccountMenu(page);
   await page.getByRole('link', { name: 'Admin' }).click();
   await page.getByRole('button', { name: `Delete ${eventName}` }).click();
   await page.getByRole('button', { name: 'Delete event' }).click();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('has bookings');
   await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).last().click();
 
-  await page.getByRole('button', { name: 'Delete Friday Night Stand-up' }).click();
+  // Sample events are on later pages of the inventory (newest first). Wait for each page to render
+  // before looking, so a page that is still loading is never mistaken for one without the event.
+  const unbooked = page.getByRole('button', { name: 'Delete Friday Night Stand-up' });
+  await expect(page.getByText('events in total')).toBeVisible();
+  for (let n = 1; n < 10 && (await unbooked.count()) === 0; n++) {
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByText(`Page ${n + 1} of`)).toBeVisible();
+  }
+  await unbooked.click();
   await page.getByRole('button', { name: 'Delete event' }).click();
   await expect(page.getByText('Friday Night Stand-up deleted.')).toBeVisible();
+});
+
+test('a signed-in visitor stays signed in in a new tab until signing out', async ({
+  context,
+  page,
+}) => {
+  await signIn(page, customer.email, customer.password);
+
+  // A new tab has no access token of its own: only the refresh cookie can sign it in.
+  const other = await context.newPage();
+  await other.goto('/bookings');
+  await expect(other.getByRole('button', { name: 'Account menu' })).toBeVisible();
+
+  await openAccountMenu(other);
+  await other.getByRole('button', { name: 'Sign out' }).click();
+  // The first tab hears about it.
+  await expect(page.getByRole('button', { name: 'Account menu' })).toHaveCount(0);
+
+  const third = await context.newPage();
+  await third.goto('/bookings');
+  await expect(third.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
