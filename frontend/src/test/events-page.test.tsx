@@ -94,9 +94,9 @@ describe('one search, in the top bar', () => {
 
     await screen.findByText('Jazz Night');
     expect(lastQuery(calls)).toEqual({ page: '1' });
-    expect(within(screen.getByRole('banner')).getByRole('combobox', { name: 'City' })).toHaveValue(
-      '',
-    );
+    expect(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'City: All cities' }),
+    ).toBeInTheDocument();
   });
 
   it('suggests another search when nothing matches', async () => {

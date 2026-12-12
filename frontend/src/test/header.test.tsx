@@ -10,6 +10,12 @@ const lastSearch = (calls: { path: string }[]) =>
   calls.filter((c) => c.path.startsWith('/api/events/search')).at(-1)!.path;
 const header = () => within(screen.getByRole('banner'));
 
+/** Opens the city menu and picks one. */
+async function chooseCity(user: ReturnType<typeof renderApp>, name: string) {
+  await user.click(await header().findByRole('button', { name: /^City: / }));
+  await user.click(header().getByRole('button', { name }));
+}
+
 async function openMenu(user: ReturnType<typeof renderApp>) {
   await user.click(await screen.findByRole('button', { name: 'Account menu' }));
 }
@@ -119,12 +125,13 @@ describe('city selector', () => {
   it('starts on all cities and lists the cities that have events', async () => {
     signIn();
     mockApi(events);
-    renderApp('/events');
-    const city = await header().findByRole('combobox', { name: 'City' });
-    expect(city).toHaveValue('');
-    const names = within(city)
-      .getAllByRole('option')
-      .map((o) => o.textContent);
+    const user = renderApp('/events');
+    const toggle = await header().findByRole('button', { name: 'City: All cities' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+
+    const list = within(header().getByRole('list', { name: 'Cities' }));
+    const names = list.getAllByRole('button').map((b) => b.textContent);
     expect(names[0]).toBe('All cities');
     for (const name of [
       'Mumbai',
@@ -137,13 +144,45 @@ describe('city selector', () => {
     ]) {
       expect(names).toContain(name);
     }
+    expect(list.getByRole('button', { name: 'All cities' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+  });
+
+  it('opens on hover, and closes with Escape or a click elsewhere', async () => {
+    signIn();
+    mockApi(events);
+    const user = renderApp('/events');
+    const toggle = await header().findByRole('button', { name: 'City: All cities' });
+    await user.hover(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.unhover(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(toggle);
+    await user.keyboard('{Escape}');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(toggle);
+    await user.click(screen.getByRole('heading', { name: 'Upcoming events' }));
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes once a city is chosen and shows it on the button', async () => {
+    signIn();
+    mockApi(events);
+    const user = renderApp('/events');
+    await chooseCity(user, 'Delhi');
+    const toggle = header().getByRole('button', { name: 'City: Delhi' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('filters the events by the chosen city, keeping other filters', async () => {
     signIn();
     const calls = mockApi(events);
     const user = renderApp('/events?category=sports');
-    await user.selectOptions(await header().findByRole('combobox', { name: 'City' }), 'Pune');
+    await chooseCity(user, 'Pune');
     await screen.findByRole('heading', { name: 'Upcoming events' });
     const path = lastSearch(calls);
     expect(path).toContain('venue=Pune');
@@ -154,7 +193,7 @@ describe('city selector', () => {
     signIn();
     mockApi(events);
     const user = renderApp('/events');
-    await user.selectOptions(await header().findByRole('combobox', { name: 'City' }), 'Pune');
+    await chooseCity(user, 'Pune');
     expect(header().getByRole('link', { name: 'Concerts' })).toHaveAttribute(
       'href',
       '/events?category=concert&venue=Pune',
@@ -167,7 +206,7 @@ describe('city selector', () => {
     signIn();
     mockApi(events);
     renderApp('/events');
-    expect(await header().findByRole('combobox', { name: 'City' })).toHaveValue('Chennai');
+    expect(await header().findByRole('button', { name: 'City: Chennai' })).toBeInTheDocument();
   });
 
   it('includes the city in a search from the top bar', async () => {
@@ -190,7 +229,7 @@ describe('city selector', () => {
     signIn();
     const calls = mockApi(events);
     const user = renderApp('/events?venue=Pune');
-    await user.selectOptions(await header().findByRole('combobox', { name: 'City' }), '');
+    await chooseCity(user, 'All cities');
     await screen.findByRole('heading', { name: 'Upcoming events' });
     expect(lastSearch(calls)).not.toContain('venue=');
     expect(localStorage.getItem('bookit.city')).toBeNull();
