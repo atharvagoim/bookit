@@ -16,6 +16,13 @@ export const MOVIE_POSTERS = [
   '/movies/poster-4.jpg',
 ] as const;
 
+export const WORKSHOP_POSTERS = {
+  coffee: '/workshops/coffee.jpg',
+} as const;
+
+/** Which workshop a poster is for, read from the event's name. */
+const WORKSHOPS: [RegExp, keyof typeof WORKSHOP_POSTERS][] = [[/coffee/i, 'coffee']];
+
 export const SPORTS_POSTERS = {
   football: '/sports/football.jpg',
   cricket: '/sports/cricket.jpg',
@@ -59,6 +66,10 @@ function hash(text: string, start = 3) {
  */
 export function imageFor(seed: string, category: Category, name = ''): string {
   if (category === 'theatre') return MOVIE_POSTERS[hash(seed, 10) % MOVIE_POSTERS.length]!;
+  if (category === 'workshop') {
+    const kind = WORKSHOPS.find(([pattern]) => pattern.test(name))?.[1];
+    if (kind) return WORKSHOP_POSTERS[kind];
+  }
   if (category === 'comedy') return COMEDY_POSTERS[hash(seed) % COMEDY_POSTERS.length]!;
   if (category === 'concert' || category === 'festival') {
     const named = NAMED_SHOWS.find(([pattern]) => pattern.test(name))?.[1];
