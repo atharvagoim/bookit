@@ -9,7 +9,10 @@ async function open(path = '/events') {
   const calls = mockApi({ [search]: page([anEvent()]) });
   const user = renderApp(path);
   await screen.findByText('Jazz Night');
-  const lastQuery = () => calls.filter((c) => c.path === '/api/events/search').at(-1)!.query;
+  const lastQuery = () => {
+    const searches = calls.filter((c) => c.path.startsWith('/api/events/search'));
+    return Object.fromEntries(new URLSearchParams(searches.at(-1)!.path.split('?')[1]));
+  };
   return { user, lastQuery };
 }
 const toggle = () => screen.getByRole('button', { name: /^Sort by/ });

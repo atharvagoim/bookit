@@ -11,7 +11,7 @@ Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 | `GET /api/events`                | User          | Upcoming, `page`, `limit`                                                        |
 | `POST /api/assistant/ask`        | User          | `{ question, history? }`. Returns the answer, matching events and policy sources |
 | `GET /api/policies`, `/:slug`    | Public        | The customer policies                                                            |
-| `GET /api/events/search`         | User          | `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`                |
+| `GET /api/events/search`         | User          | `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `sort`        |
 | `GET /api/events/:id`            | User          |                                                                                  |
 | `POST /api/events`               | Admin         |                                                                                  |
 | `PUT /api/events/:id`            | Admin         | Any subset of details                                                            |

@@ -232,6 +232,12 @@ paths:
           in: query
           schema:
             type: string
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [soonest, latest, price_asc, price_desc]
+            default: soonest
         - name: page
           in: query
           schema:

@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, Loading } from '../components/states';
 import { EventGrid } from '../features/events/EventGrid';
 import { FilterSidebar } from '../features/events/FilterSidebar';
 import { readFilters, toSearchParams, type Filters } from '../features/events/filters';
+import { SortMenu } from '../features/events/SortMenu';
 import { categoryLabel } from '../lib/format';
 
 /** The filters in words, so a narrowed list never looks like the whole list. */
@@ -20,7 +21,10 @@ export function EventsPage() {
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
   const page = Number(params.get('page')) || 1;
-  const search = { ...toSearchParams(filters), page: String(page) };
+  // Ordering is not a filter: it stays when filters change or are cleared.
+  const sort = params.get('sort') ?? '';
+  const sorted: Record<string, string> = sort ? { sort } : {};
+  const search = { ...toSearchParams(filters), ...sorted, page: String(page) };
   const filtered = Object.values(filters).some(Boolean);
 
   const events = useQuery({
@@ -32,13 +36,23 @@ export function EventsPage() {
   // Searching happens in the top bar; this only returns to the full list.
   function showAll() {
     cityStore.set('');
-    setParams({});
+    setParams(sorted);
   }
 
   function change(values: Partial<Filters>) {
     const next = { ...filters, ...values };
     // A new choice starts again from the first page.
-    setParams(Object.fromEntries(Object.entries(next).filter(([, value]) => value)));
+    const chosen = Object.entries(next).filter(([, value]) => value);
+    setParams({ ...Object.fromEntries(chosen), ...sorted });
+  }
+
+  function changeSort(next: string) {
+    setParams((current) => {
+      if (next) current.set('sort', next);
+      else current.delete('sort');
+      current.delete('page');
+      return current;
+    });
   }
 
   const showAllButton = (
@@ -49,7 +63,7 @@ export function EventsPage() {
 
   return (
     <>
-      <h1 className="mb-6 text-3xl font-extrabold">Upcoming events</h1>
+      <h1 className="sr-only">Upcoming events</h1>
       <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
         <FilterSidebar filters={filters} onChange={change} />
         <div className="min-w-0">
@@ -73,9 +87,12 @@ export function EventsPage() {
             </EmptyState>
           ) : (
             <>
-              <p className="text-muted mb-4 text-sm" aria-live="polite">
-                {events.data.meta.total} event{events.data.meta.total === 1 ? '' : 's'}
-              </p>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-muted text-sm" aria-live="polite">
+                  {events.data.meta.total} event{events.data.meta.total === 1 ? '' : 's'}
+                </p>
+                <SortMenu value={sort} onChange={changeSort} />
+              </div>
               <EventGrid events={events.data.data} />
               <Pagination
                 meta={events.data.meta}

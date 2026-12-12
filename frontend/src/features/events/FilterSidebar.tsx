@@ -83,8 +83,7 @@ export function FilterSidebar({
 
   return (
     <aside aria-label="Filters" className="h-fit lg:sticky lg:top-6">
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-xl font-bold">Filters</p>
+      <div className="mb-3 lg:hidden">
         <button
           type="button"
           aria-expanded={shown}
