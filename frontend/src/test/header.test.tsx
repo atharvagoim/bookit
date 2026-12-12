@@ -243,7 +243,7 @@ describe('account menu', () => {
     renderApp('/events');
     await screen.findByRole('button', { name: 'Account menu' });
     for (const name of ['My bookings', 'For you', 'Help', 'Sign out']) {
-      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
+      expect(header().queryByRole('link', { name })).not.toBeInTheDocument();
     }
     expect(screen.getByRole('button', { name: 'Account menu' })).toHaveAttribute(
       'aria-expanded',
@@ -261,13 +261,16 @@ describe('account menu', () => {
       'true',
     );
     expect(screen.getByText('t@example.test')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'My bookings' })).toHaveAttribute('href', '/bookings');
-    expect(screen.getByRole('link', { name: 'For you' })).toHaveAttribute(
+    expect(header().getByRole('link', { name: 'My bookings' })).toHaveAttribute(
+      'href',
+      '/bookings',
+    );
+    expect(header().getByRole('link', { name: 'For you' })).toHaveAttribute(
       'href',
       '/recommendations',
     );
-    expect(screen.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/support');
-    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+    expect(header().getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/support');
+    expect(header().queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
   });
 
   it('adds the Admin link for admins only', async () => {
@@ -275,7 +278,7 @@ describe('account menu', () => {
     mockApi({ ...events, 'GET /api/admin/events': page([anEvent()]) });
     const user = renderApp('/events');
     await openMenu(user);
-    expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
+    expect(header().getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
   });
 
   it('closes with Escape, with a click elsewhere, and after choosing a link', async () => {
@@ -293,7 +296,7 @@ describe('account menu', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
     await user.click(toggle);
-    await user.click(screen.getByRole('link', { name: 'My bookings' }));
+    await user.click(header().getByRole('link', { name: 'My bookings' }));
     expect(await screen.findByRole('heading', { name: 'My bookings' })).toBeInTheDocument();
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });

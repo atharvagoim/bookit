@@ -3,10 +3,11 @@ import { Link, Outlet, useNavigate } from 'react-router';
 import { sessionStore } from '../api/session-store';
 import { useSession } from '../features/auth/useSession';
 import { AskAiButton } from '../features/support/AskAiButton';
+import { Footer } from '../features/footer/Footer';
 import { AccountMenu } from '../features/header/AccountMenu';
 import { CitySelect } from '../features/header/CitySelect';
 import { HeaderSearch } from '../features/header/HeaderSearch';
-import { Logo, LogoImage } from '../features/header/Logo';
+import { Logo } from '../features/header/Logo';
 import { TopNav } from '../features/header/TopNav';
 
 export function AppLayout() {
@@ -55,18 +56,8 @@ export function AppLayout() {
       <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
         <Outlet />
       </main>
-      <footer className="dark-surface bg-ink mt-10 text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 pt-8 pb-24">
-          <LogoImage alt="Bookit" className="h-14" />
-          <p className="text-sm text-white/70">
-            Event ticket booking · Concerts, festivals, movies, comedy and sport ·{' '}
-            <Link to="/credits" className="underline">
-              Photo credits
-            </Link>
-          </p>
-        </div>
-      </footer>
-      <AskAiButton />
+      <Footer />
+      <AskAiButton key={session?.user.id ?? 'guest'} />
     </div>
   );
 }

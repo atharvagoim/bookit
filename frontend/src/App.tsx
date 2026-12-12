@@ -13,6 +13,7 @@ import { EventDetailPage } from './pages/EventDetailPage';
 import { EventsPage } from './pages/EventsPage';
 import { HomePage } from './pages/HomePage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
+import { PoliciesPage, PolicyPage } from './pages/PolicyPages';
 import { RecommendationsPage } from './pages/RecommendationsPage';
 import { SupportPage } from './pages/SupportPage';
 
@@ -34,6 +35,8 @@ export function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="credits" element={<CreditsPage />} />
+        <Route path="policies" element={<PoliciesPage />} />
+        <Route path="policies/:slug" element={<PolicyPage />} />
         <Route element={<RequireUser />}>
           <Route path="events" element={<EventsPage />} />
           <Route path="events/:id" element={<EventDetailPage />} />

@@ -21,6 +21,26 @@ interface Comparison {
   previous: ReportFigures;
 }
 
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+export interface AssistantReply {
+  answer: string;
+  events: EventDetails[];
+  total: number;
+  /** The search that was run, in the events page's own query parameters. */
+  filters: Record<string, string> | null;
+  sources: { slug: string; title: string; section: string }[];
+}
+
+export interface PolicySummary {
+  slug: string;
+  title: string;
+  summary: string;
+}
+
 export interface InsightsAnswer {
   period: { days: number; from: string; to: string; previousFrom: string; previousTo: string };
   figures: {
@@ -109,6 +129,15 @@ export const api = {
   askSupport: (question: string) =>
     unwrap(
       request<Data<{ answer: string }>>('/api/support/ask', { method: 'POST', body: { question } }),
+    ),
+  askAssistant: (body: { question: string; history: ChatTurn[] }) =>
+    unwrap(request<Data<AssistantReply>>('/api/assistant/ask', { method: 'POST', body })),
+  policies: () => unwrap(request<Data<PolicySummary[]>>('/api/policies')),
+  policy: (slug: string) =>
+    unwrap(
+      request<Data<PolicySummary & { markdown: string }>>(
+        `/api/policies/${encodeURIComponent(slug)}`,
+      ),
     ),
   draftEventContent: (body: {
     name: string;

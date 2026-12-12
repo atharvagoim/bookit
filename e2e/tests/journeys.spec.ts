@@ -68,8 +68,8 @@ test('customer registers, searches, books and cancels', async ({ page }) => {
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
   await openAccountMenu(page);
-  await expect(page.getByRole('link', { name: 'My bookings' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'My bookings' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Admin' })).toHaveCount(0);
 
   await searchFor(page, 'rooftop');
   await expect(card(page, eventName)).toContainText('5 left');

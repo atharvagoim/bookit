@@ -10,7 +10,7 @@ describe('help page', () => {
     mockApi({ 'GET /api/events/search': page([anEvent()]) });
     const user = renderApp('/events');
     await user.click(await screen.findByRole('button', { name: 'Account menu' }));
-    await user.click(screen.getByRole('link', { name: 'Help' }));
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Help' }));
     expect(await screen.findByRole('heading', { name: 'Help' })).toBeInTheDocument();
   });
 

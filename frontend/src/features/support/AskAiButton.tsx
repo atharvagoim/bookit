@@ -1,9 +1,7 @@
-import { useMutation } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { api } from '../../api/endpoints';
-import { Notice } from '../../components/states';
 import { useSession } from '../auth/useSession';
+import { AssistantChat, useAssistantChat } from './AssistantChat';
 
 /** Pages where the button would be in the way or would repeat what is already there. */
 const HIDDEN_ON = new Set(['/support', '/login', '/register']);
@@ -18,31 +16,20 @@ const Sparkle = () => (
   </svg>
 );
 
-function Panel({ onClose }: { onClose: () => void }) {
-  const [question, setQuestion] = useState('');
-  const [problem, setProblem] = useState<string | null>(null);
-  const support = useMutation({ mutationFn: api.askSupport });
-  const box = useRef<HTMLTextAreaElement>(null);
+function Panel({
+  chat,
+  onClose,
+}: {
+  chat: ReturnType<typeof useAssistantChat>;
+  onClose: () => void;
+}) {
   const titleId = useId();
-  const boxId = useId();
-
-  useEffect(() => box.current?.focus(), []);
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!question.trim()) {
-      setProblem('Type a question first, for example “Can I cancel my booking?”.');
-      return;
-    }
-    setProblem(null);
-    support.mutate(question.trim());
-  }
 
   return (
     <div
       role="dialog"
       aria-labelledby={titleId}
-      className="text-ink mb-3 flex max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] flex-col rounded-3xl border border-white/60 bg-white/70 p-4 shadow-2xl ring-1 ring-black/10 backdrop-blur-2xl"
+      className="text-ink mb-3 flex max-h-[75vh] w-[min(25rem,calc(100vw-2rem))] flex-col rounded-3xl border border-white/60 bg-white/80 p-4 shadow-2xl ring-1 ring-black/10 backdrop-blur-2xl"
     >
       <div className="mb-2 flex items-center justify-between">
         <p id={titleId} className="text-brand flex items-center gap-2 font-bold">
@@ -57,44 +44,13 @@ function Panel({ onClose }: { onClose: () => void }) {
           ×
         </button>
       </div>
-
-      <div className="min-h-0 overflow-y-auto" aria-live="polite">
-        {support.isSuccess ? (
-          <p className="rounded-2xl bg-white/80 p-3 text-sm whitespace-pre-line">
-            {support.data.answer}
-          </p>
-        ) : (
-          <p className="text-muted text-sm">
-            Ask about your bookings or the booking rules. I cannot change or cancel anything.
-          </p>
-        )}
-      </div>
-
-      <form onSubmit={submit} className="mt-3 space-y-2">
-        <label htmlFor={boxId} className="sr-only">
-          Ask about your bookings
-        </label>
-        <textarea
-          ref={box}
-          id={boxId}
-          rows={2}
-          maxLength={500}
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask about your bookings"
-          className="focus:border-brand w-full rounded-2xl border border-black/10 bg-white/80 px-3 py-2 text-sm outline-none"
-        />
-        {(problem || support.isError) && (
-          <Notice tone="error">{problem ?? support.error?.message}</Notice>
-        )}
-        <button
-          type="submit"
-          disabled={support.isPending}
-          className="btn bg-brand hover:bg-brand/90 w-full text-white"
-        >
-          {support.isPending ? 'Thinking…' : 'Send'}
-        </button>
-      </form>
+      <AssistantChat
+        chat={chat}
+        label="Ask Bookit"
+        submitLabel="Send"
+        autoFocus
+        onNavigate={onClose}
+      />
     </div>
   );
 }
@@ -105,6 +61,7 @@ export function AskAiButton() {
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const chat = useAssistantChat();
   const button = useRef<HTMLButtonElement>(null);
   const shown = open && Boolean(session);
 
@@ -129,7 +86,7 @@ export function AskAiButton() {
 
   return (
     <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end sm:right-6 sm:bottom-6">
-      {shown && <Panel onClose={() => setOpen(false)} />}
+      {shown && <Panel chat={chat} onClose={() => setOpen(false)} />}
       <button
         ref={button}
         type="button"

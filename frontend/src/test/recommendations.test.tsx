@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
@@ -29,7 +29,7 @@ describe('recommendations page', () => {
     mockApi({ 'GET /api/events/search': page([anEvent()]) });
     const user = renderApp('/events');
     await user.click(await screen.findByRole('button', { name: 'Account menu' }));
-    await user.click(screen.getByRole('link', { name: 'For you' }));
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'For you' }));
     expect(await screen.findByRole('heading', { name: 'Recommended for you' })).toBeInTheDocument();
   });
 
