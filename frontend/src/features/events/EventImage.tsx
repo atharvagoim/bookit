@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { photoFor } from '../../lib/photos';
+import { imageFor } from '../../lib/artwork';
 import type { Category } from '../../lib/types';
 import { EventArt } from './EventArt';
 
@@ -21,7 +21,7 @@ export function EventImage({
   }
   return (
     <img
-      src={photoFor(seed, category).src}
+      src={imageFor(seed, category, shape)}
       alt=""
       loading="lazy"
       onError={() => setFailed(true)}
