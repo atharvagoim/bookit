@@ -41,6 +41,19 @@ export const FESTIVAL_POSTERS = {
   general: '/festivals/general.jpg',
 } as const;
 
+/** Posters made for one festival, so no other event is given them. */
+export const HEADLINE_POSTERS = {
+  magneticFields: '/festivals/magnetic-fields.jpg',
+  ziro: '/festivals/ziro.jpg',
+  nh7: '/festivals/nh7.jpg',
+} as const;
+
+const HEADLINERS: [RegExp, keyof typeof HEADLINE_POSTERS][] = [
+  [/magnetic fields/i, 'magneticFields'],
+  [/\bziro\b/i, 'ziro'],
+  [/\bnh7\b/i, 'nh7'],
+];
+
 /** Music festivals keep their concert poster or photo. */
 const MUSIC_FESTIVALS = /music|nh7|magnetic fields/i;
 
@@ -94,6 +107,8 @@ export function imageFor(seed: string, category: Category, name = ''): string {
   if (category === 'comedy' && /open[- ]?mic/i.test(name)) return OPEN_MIC_POSTER;
   if (category === 'comedy') return COMEDY_POSTERS[hash(seed) % COMEDY_POSTERS.length]!;
   if (category === 'concert' || category === 'festival') {
+    const headliner = HEADLINERS.find(([pattern]) => pattern.test(name))?.[1];
+    if (headliner) return HEADLINE_POSTERS[headliner];
     const named = NAMED_SHOWS.find(([pattern]) => pattern.test(name))?.[1];
     if (named) return CONCERT_POSTERS[named];
     const posters = Object.values(CONCERT_POSTERS);
