@@ -34,8 +34,8 @@ describe('comedy artwork', () => {
   });
 
   it('leaves the other categories with their photos', () => {
-    expect(imageFor('CON-1', 'concert', 'portrait')).toBe(photoFor('CON-1', 'concert').src);
-    expect(imageFor('CON-1', 'concert', 'wide')).toBe(photoFor('CON-1', 'concert').src);
+    expect(imageFor('WRK-1', 'workshop', 'portrait')).toBe(photoFor('WRK-1', 'workshop').src);
+    expect(imageFor('WRK-1', 'workshop', 'wide')).toBe(photoFor('WRK-1', 'workshop').src);
   });
 
   it('shows the poster on the card, uncropped in a 3:4 frame', async () => {
