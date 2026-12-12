@@ -97,4 +97,38 @@ describe('on a phone', () => {
     const tabs = await screen.findByRole('navigation', { name: 'Admin sections' });
     expect(tabs.className).toContain('overflow-x-auto');
   });
+
+  it('does not call an empty order free', async () => {
+    await openHall();
+    const total = screen.getByRole('status', { name: 'Total price' });
+    expect(total).toHaveTextContent('—');
+    expect(total).not.toHaveTextContent('Free');
+  });
+
+  it('leaves the summary to the bar under the hall', async () => {
+    await openHall();
+    const summary = screen.getByRole('heading', { name: 'Booking summary' }).parentElement!;
+    expect(summary.className).toContain('hidden');
+    expect(summary.className).toContain('lg:block');
+  });
+
+  it('fits the logo, city and account on one header row', async () => {
+    signIn();
+    mockApi({ 'GET /api/events': { body: { data: [], meta: { page: 1, limit: 12, total: 0 } } } });
+    renderApp('/');
+    const row = screen.getByRole('banner').firstElementChild!;
+    expect(row.className).toContain('gap-x-2');
+    expect(row.className).toContain('sm:gap-x-6');
+  });
+
+  it('puts “Browse all events” under the home heading when there is no room beside it', async () => {
+    signIn();
+    mockApi({
+      'GET /api/events': { body: { data: [anEvent()], meta: { page: 1, limit: 12, total: 1 } } },
+    });
+    renderApp('/');
+    const heading = await screen.findByRole('heading', { level: 1 });
+    expect(heading.className).toContain('text-4xl');
+    expect(heading.parentElement!.className).toContain('flex-wrap');
+  });
 });
