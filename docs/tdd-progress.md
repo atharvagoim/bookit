@@ -126,6 +126,10 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Open mic by name only                     | 1         | `33c3d66`            | `0c46b0f` | Failed first; corrects the row above.                                                                                           |
 | Magnetic Fields, Ziro and NH7 posters     | 5         | `b8d53cc`            | `3bf6e0c` | All failed first. Two older tests moved off these three events.                                                                 |
 | Staying signed in                         | 21        | `caf9503`, `7b99d7a` | `e5719ee` | 13 backend and 7 browser tests failed first. The end-to-end journey was added with the fix, not before it.                      |
+| Top bar spacing                           | 1         | `3d53ad7`            | `341cd17` | Failed first.                                                                                                                   |
+| Frontend Docker build                     | 1         | `607dfee`            | `9010be9` | Found by CI. The image build was also checked locally.                                                                          |
+| Book fair poster                          | 4         | `669c5cd`            | `78b3eaf` | 3 of 4 failed first.                                                                                                            |
+| Fourteen films                            | 1         | `e962007`            | `c10c24c` | Failed first. The browser journey's event was renamed with the test.                                                            |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
