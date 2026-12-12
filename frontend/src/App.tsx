@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router';
 import { EmptyState } from './components/states';
 import { RequireAdmin, RequireUser } from './features/auth/guards';
+import { SessionGate } from './features/auth/SessionGate';
 import { AppLayout } from './layouts/AppLayout';
 import { AnalyticsPage } from './pages/admin/AnalyticsPage';
 import { CreditsPage } from './pages/CreditsPage';
@@ -29,31 +30,33 @@ function NotFound() {
 
 export function App() {
   return (
-    <Routes>
-      <Route element={<AppLayout />}>
-        <Route index element={<HomePage />} />
-        <Route path="login" element={<LoginPage />} />
-        <Route path="register" element={<RegisterPage />} />
-        <Route path="credits" element={<CreditsPage />} />
-        <Route path="policies" element={<PoliciesPage />} />
-        <Route path="policies/:slug" element={<PolicyPage />} />
-        <Route element={<RequireUser />}>
-          <Route path="events" element={<EventsPage />} />
-          <Route path="events/:id" element={<EventDetailPage />} />
-          <Route path="bookings" element={<MyBookingsPage />} />
-          <Route path="recommendations" element={<RecommendationsPage />} />
-          <Route path="support" element={<SupportPage />} />
-          <Route element={<RequireAdmin />}>
-            <Route path="admin" element={<InventoryPage />} />
-            <Route path="admin/analytics" element={<AnalyticsPage />} />
-            <Route path="admin/insights" element={<InsightsPage />} />
-            <Route path="admin/bookings" element={<BookingsOverviewPage />} />
-            <Route path="admin/events/new" element={<EventEditorPage />} />
-            <Route path="admin/events/:id/edit" element={<EventEditorPage />} />
+    <SessionGate>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
+          <Route path="credits" element={<CreditsPage />} />
+          <Route path="policies" element={<PoliciesPage />} />
+          <Route path="policies/:slug" element={<PolicyPage />} />
+          <Route element={<RequireUser />}>
+            <Route path="events" element={<EventsPage />} />
+            <Route path="events/:id" element={<EventDetailPage />} />
+            <Route path="bookings" element={<MyBookingsPage />} />
+            <Route path="recommendations" element={<RecommendationsPage />} />
+            <Route path="support" element={<SupportPage />} />
+            <Route element={<RequireAdmin />}>
+              <Route path="admin" element={<InventoryPage />} />
+              <Route path="admin/analytics" element={<AnalyticsPage />} />
+              <Route path="admin/insights" element={<InsightsPage />} />
+              <Route path="admin/bookings" element={<BookingsOverviewPage />} />
+              <Route path="admin/events/new" element={<EventEditorPage />} />
+              <Route path="admin/events/:id/edit" element={<EventEditorPage />} />
+            </Route>
           </Route>
+          <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+      </Routes>
+    </SessionGate>
   );
 }

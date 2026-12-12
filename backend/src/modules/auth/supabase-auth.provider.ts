@@ -2,17 +2,26 @@ import { createClient, type AuthError, type SupabaseClient } from '@supabase/sup
 import { AppError, conflict, unauthorized } from '../../shared/errors.js';
 import type { AuthProvider, Credentials, Session } from './auth.provider.js';
 
-type SupabaseSession = { access_token: string; expires_at?: number; user: { id: string } };
+type SupabaseSession = {
+  access_token: string;
+  expires_at?: number;
+  refresh_token: string;
+  user: { id: string };
+};
 
 export const emailTaken = () =>
   conflict('EMAIL_TAKEN', 'An account with this email already exists');
 export const invalidCredentials = () =>
   unauthorized('INVALID_CREDENTIALS', 'Invalid email or password');
 
+export const sessionExpired = () =>
+  unauthorized('SESSION_EXPIRED', 'Your session has ended. Sign in again');
+
 const toSession = (session: SupabaseSession): Session => ({
   userId: session.user.id,
   accessToken: session.access_token,
   expiresAt: session.expires_at ?? Math.floor(Date.now() / 1000) + 3600,
+  refreshToken: session.refresh_token,
 });
 
 function translate(error: AuthError): AppError {
@@ -62,5 +71,25 @@ export class SupabaseAuthProvider implements AuthProvider {
     });
     if (error) throw translate(error);
     return toSession(data.session);
+  }
+
+  async refresh(refreshToken: string) {
+    const { data, error } = await this.createAuthClient().auth.refreshSession({
+      refresh_token: refreshToken,
+    });
+    if (error) {
+      // A refused token means the session is over; an outage or rate limit does not.
+      const refused = error.status !== undefined && error.status < 500 && error.status !== 429;
+      throw refused ? sessionExpired() : translate(error);
+    }
+    if (!data.session) throw sessionExpired();
+    return toSession(data.session);
+  }
+
+  async signOut(refreshToken: string) {
+    // The client holds no session between calls, so load it before revoking it.
+    const client = this.createAuthClient();
+    const { error } = await client.auth.refreshSession({ refresh_token: refreshToken });
+    if (!error) await client.auth.signOut({ scope: 'local' });
   }
 }

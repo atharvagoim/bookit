@@ -130,3 +130,24 @@ test('sold-out events cannot be booked and admins can delete only unbooked event
   await page.getByRole('button', { name: 'Delete event' }).click();
   await expect(page.getByText('Friday Night Stand-up deleted.')).toBeVisible();
 });
+
+test('a signed-in visitor stays signed in in a new tab until signing out', async ({
+  context,
+  page,
+}) => {
+  await signIn(page, customer.email, customer.password);
+
+  // A new tab has no access token of its own: only the refresh cookie can sign it in.
+  const other = await context.newPage();
+  await other.goto('/bookings');
+  await expect(other.getByRole('button', { name: 'Account menu' })).toBeVisible();
+
+  await openAccountMenu(other);
+  await other.getByRole('button', { name: 'Sign out' }).click();
+  // The first tab hears about it.
+  await expect(page.getByRole('button', { name: 'Account menu' })).toHaveCount(0);
+
+  const third = await context.newPage();
+  await third.goto('/bookings');
+  await expect(third.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+});

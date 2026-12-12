@@ -74,6 +74,7 @@ export type RegisterResult =
   { requiresEmailConfirmation: true } | ({ requiresEmailConfirmation: false } & Session);
 
 export const api = {
+  logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   register: (body: { name: string; email: string; password: string }) =>
     unwrap(request<Data<RegisterResult>>('/api/auth/register', { method: 'POST', body })),
   login: (body: { email: string; password: string }) =>

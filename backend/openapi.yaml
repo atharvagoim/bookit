@@ -783,6 +783,25 @@ paths:
         '429': { description: Too many AI requests }
         '502': { description: The AI returned an unusable response }
         '503': { description: AI not configured or temporarily unavailable }
+  /api/auth/refresh:
+    post:
+      tags:
+        - Auth
+      summary: Renew the access token using the refresh cookie
+      security: []
+      responses:
+        '200': { description: 'New access token and user; sets a new httpOnly cookie' }
+        '401': { description: The session has ended }
+        '429': { description: Too many requests }
+        '502': { description: The authentication service is unavailable }
+  /api/auth/logout:
+    post:
+      tags:
+        - Auth
+      summary: End the session and clear the refresh cookie
+      security: []
+      responses:
+        '204': { description: Signed out }
   /api/assistant/ask:
     post:
       tags:

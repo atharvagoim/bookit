@@ -19,9 +19,17 @@ export class AuthService {
     return this.withProfile(await this.provider.signIn(input));
   }
 
-  private async withProfile({ userId, accessToken, expiresAt }: Session) {
+  async refresh(refreshToken: string) {
+    return this.withProfile(await this.provider.refresh(refreshToken));
+  }
+
+  logout(refreshToken: string) {
+    return this.provider.signOut(refreshToken);
+  }
+
+  private async withProfile({ userId, accessToken, expiresAt, refreshToken }: Session) {
     const user = await findUserById(this.db, userId);
     if (!user) throw new AppError(500, 'PROFILE_MISSING', 'Your account is not fully set up');
-    return { accessToken, expiresAt, user };
+    return { accessToken, expiresAt, refreshToken, user };
   }
 }

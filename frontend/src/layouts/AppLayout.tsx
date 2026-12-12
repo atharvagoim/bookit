@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useNavigate } from 'react-router';
+import { api } from '../api/endpoints';
 import { sessionStore } from '../api/session-store';
 import { useSession } from '../features/auth/useSession';
 import { AskAiButton } from '../features/support/AskAiButton';
@@ -17,6 +18,8 @@ export function AppLayout() {
 
   async function signOut() {
     await navigate('/');
+    // Signed out here even if the server cannot be told; its cookie then expires on its own.
+    if (sessionStore.remembered()) void api.logout().catch(() => {});
     sessionStore.set(null);
     queryClient.clear();
   }

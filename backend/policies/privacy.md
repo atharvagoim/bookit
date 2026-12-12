@@ -8,7 +8,7 @@ Bookit stores your name, your email address, your role and your bookings. Sign-i
 
 ## Data kept in your browser
 
-Your sign-in session and the city you chose are kept in your browser's local storage. Signing out removes the session. If you choose "Use my location", your browser asks your permission and Bookit works out the nearest city on your device; your coordinates are not sent to Bookit or stored.
+To keep you signed in, a cookie that page scripts cannot read holds a sign-in token for up to 30 days. The city you chose and a note that you are signed in are kept in your browser's local storage, and your short-lived access token in the tab. Signing out removes the session. If you choose "Use my location", your browser asks your permission and Bookit works out the nearest city on your device; your coordinates are not sent to Bookit or stored.
 
 ## AI features
 

@@ -115,6 +115,8 @@ export function createApp({
   app.use(
     cors({
       origin: corsOrigins,
+      // Lets the browser send the refresh cookie; only the listed origins are allowed.
+      credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE'],
       allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key'],
       exposedHeaders: ['Idempotent-Replayed'],
@@ -157,7 +159,13 @@ export function createApp({
 
   app.use(
     '/api/auth',
-    authRoutes(new AuthService(authProvider, db), requireFreshUser, limiter('auth', limits.auth)),
+    authRoutes(
+      new AuthService(authProvider, db),
+      requireFreshUser,
+      limiter('auth', limits.auth),
+      // Looser than sign-in: every opened tab asks once.
+      limiter('auth-refresh', limits.auth * 6),
+    ),
   );
 
   const eventsRouter = Router();
