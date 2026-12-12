@@ -16,7 +16,7 @@ export function CategoryMenu() {
   const { open, close, boxProps, toggleProps } = useDropdown();
 
   return (
-    <div {...boxProps} className="relative -ml-5">
+    <div {...boxProps} className="relative -mr-1.5">
       <button
         {...toggleProps}
         type="button"
