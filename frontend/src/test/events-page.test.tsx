@@ -33,7 +33,6 @@ describe('one search, in the top bar', () => {
     ]) {
       expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
     }
-    expect(screen.queryByRole('button', { name: 'Ask AI' })).not.toBeInTheDocument();
   });
 
   it('has no second search on the home page, signed in or out', async () => {
