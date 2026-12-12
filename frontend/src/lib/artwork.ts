@@ -18,10 +18,19 @@ export const MOVIE_POSTERS = [
 
 export const WORKSHOP_POSTERS = {
   coffee: '/workshops/coffee.jpg',
+  photography: '/workshops/photography.jpg',
+  cooking: '/workshops/cooking.jpg',
+  pottery: '/workshops/pottery.jpg',
+  art: '/workshops/art.jpg',
 } as const;
 
 /** Which workshop a poster is for, read from the event's name. */
-const WORKSHOPS: [RegExp, keyof typeof WORKSHOP_POSTERS][] = [[/coffee/i, 'coffee']];
+const WORKSHOPS: [RegExp, keyof typeof WORKSHOP_POSTERS][] = [
+  [/coffee/i, 'coffee'],
+  [/photo/i, 'photography'],
+  [/bak(e|ing)|cook|salsa/i, 'cooking'],
+  [/pottery|wheel throwing|\bclay\b|terracotta/i, 'pottery'],
+];
 
 export const SPORTS_POSTERS = {
   football: '/sports/football.jpg',
@@ -61,14 +70,14 @@ function hash(text: string, start = 3) {
 }
 
 /**
- * The poster for an event. Concerts, movies, comedy and sports have supplied artwork (Sunburn and
- * Lollapalooza events too); other categories use the credited photos.
+ * The poster for an event. Concerts, movies, comedy, sports and workshops have supplied artwork
+ * (Sunburn and Lollapalooza events too); other categories use the credited photos.
  */
 export function imageFor(seed: string, category: Category, name = ''): string {
   if (category === 'theatre') return MOVIE_POSTERS[hash(seed, 10) % MOVIE_POSTERS.length]!;
   if (category === 'workshop') {
     const kind = WORKSHOPS.find(([pattern]) => pattern.test(name))?.[1];
-    if (kind) return WORKSHOP_POSTERS[kind];
+    return WORKSHOP_POSTERS[kind ?? 'art'];
   }
   if (category === 'comedy') return COMEDY_POSTERS[hash(seed) % COMEDY_POSTERS.length]!;
   if (category === 'concert' || category === 'festival') {
