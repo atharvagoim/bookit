@@ -36,6 +36,7 @@ import { eventRoutes } from './modules/events/events.routes.js';
 import { EventCache, type EventCacheTtls } from './modules/events/events.cache.js';
 import { EventsService } from './modules/events/events.service.js';
 import type { ReadCache } from './shared/cache.js';
+import { AppError } from './shared/errors.js';
 import { rateLimiter, type LimiterFactory } from './shared/rate-limit.js';
 import { paginationSchema, parse, type Clock } from './shared/validation.js';
 
@@ -58,6 +59,8 @@ export interface AppDependencies {
   cacheTtls?: EventCacheTtls;
   /** How long a customer's account is remembered between requests; 0 reads it every time. */
   authCacheSeconds?: number;
+  /** True while the server has too much queued to take on more. */
+  isOverloaded?: () => boolean;
 }
 
 export const openApiDocument = (): Record<string, unknown> =>
@@ -80,6 +83,7 @@ export function createApp({
   cache,
   cacheTtls,
   authCacheSeconds = 0,
+  isOverloaded,
 }: AppDependencies) {
   const app = express();
   const limits = { ...DEFAULT_LIMITS, ...rateLimits };
@@ -125,6 +129,13 @@ export function createApp({
     } catch {
       res.status(503).json({ status: 'unavailable' });
     }
+  });
+  // Refusing at once is kinder than queueing: the caller can retry and the queue can drain.
+  // Health checks above are not affected.
+  app.use('/api', (_req, res, next) => {
+    if (!isOverloaded?.()) return next();
+    res.set('Retry-After', '2');
+    next(new AppError(503, 'BUSY', 'We are very busy right now. Please try again'));
   });
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument()));
 

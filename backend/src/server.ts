@@ -2,7 +2,7 @@ import { pino } from 'pino';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { createRedis } from './config/redis.js';
-import { createDatabase, sslOptions } from './db/client.js';
+import { createDatabase, poolOverloaded, sslOptions } from './db/client.js';
 import { GroqProvider } from './modules/ai/groq.provider.js';
 import { SupabaseAuthProvider } from './modules/auth/supabase-auth.provider.js';
 import { createSupabaseTokenVerifier } from './modules/auth/token-verifier.js';
@@ -26,6 +26,7 @@ const app = createApp({
   corsOrigins: env.CORS_ORIGINS,
   trustProxy: env.TRUST_PROXY,
   authCacheSeconds: env.AUTH_CACHE_SECONDS,
+  isOverloaded: poolOverloaded(pool, env.DB_MAX_WAITING),
   ...createRedis(env, logger),
   cacheTtls: {
     listSeconds: env.CACHE_TTL_LIST_SECONDS,

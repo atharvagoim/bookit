@@ -30,6 +30,10 @@ export interface PoolOptions {
   lockTimeoutMs?: number;
 }
 
+/** True when `maxWaiting` or more requests are already queueing for a connection. */
+export const poolOverloaded = (pool: pg.Pool, maxWaiting: number) => () =>
+  pool.waitingCount >= maxWaiting;
+
 export function createDatabase(
   connectionString: string,
   ssl: pg.PoolConfig['ssl'] = false,

@@ -31,7 +31,9 @@ available_seats >= n AND event_date > now`, checks and takes the seats. It locks
 3. A sold-out event takes no lock at all: the statement matches nothing.
 4. A request that waits longer than `DB_LOCK_TIMEOUT_MS`, or finds no free connection, gets
    `503 BUSY` with `Retry-After` instead of piling up.
-5. `Idempotency-Key` makes a retry safe: it returns the first booking.
+5. Once `DB_MAX_WAITING` requests are already waiting for a connection, new API requests get
+   `503 BUSY` at once. Health checks still answer.
+6. `Idempotency-Key` makes a retry safe: it returns the first booking.
 
 There are no seat holds, because there is no payment step to hold seats for.
 
@@ -44,6 +46,13 @@ There are no seat holds, because there is no payment step to hold seats for.
 | `DB_POOL_MAX`                                                | Instances × this must stay within the pooler's connection limit (see the Supabase dashboard).                  |
 | `TRUST_PROXY=1`                                              | **Essential behind a load balancer.** Without it everyone shares one address and hits the rate limit together. |
 | `AUTH_CACHE_SECONDS`, `DB_LOCK_TIMEOUT_MS`, `LISTEN_BACKLOG` | See `.env.example`.                                                                                            |
+
+## What was test-first
+
+Test-first: the busy responses, identity cache, readiness check and early refusal. **Not** test-first:
+the atomic seat reservation (a refactor under the existing booking tests), the listen backlog and the
+load test itself, and the move of the lock limit to the connection (its test passed before the
+change).
 
 ## Measured
 

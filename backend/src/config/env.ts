@@ -41,6 +41,8 @@ const fields = z.object({
   DB_POOL_MAX: count(10),
   DB_CONNECT_TIMEOUT_MS: count(3000),
   DB_LOCK_TIMEOUT_MS: count(2000),
+  /** Requests queueing for a connection before new ones are refused. */
+  DB_MAX_WAITING: count(100),
   AUTH_CACHE_SECONDS: z.coerce.number().int().min(0).max(60).default(10),
   /** Connections the operating system may hold waiting to be accepted during a burst. */
   LISTEN_BACKLOG: count(2048),
