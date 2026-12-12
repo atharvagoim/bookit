@@ -135,7 +135,7 @@ export function AskAiButton() {
         type="button"
         aria-expanded={shown}
         onClick={toggle}
-        className="text-brand from-brand/25 flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-white/70 bg-linear-to-br to-white/30 px-5 font-bold shadow-xl ring-1 shadow-black/20 ring-black/10 backdrop-blur-xl backdrop-saturate-200 transition-transform hover:scale-105"
+        className="text-brand from-white/85 via-white/70 to-brand/30 flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-white/70 bg-linear-to-br px-5 font-bold shadow-xl ring-1 shadow-black/20 ring-black/10 backdrop-blur-xl backdrop-saturate-200 transition-transform hover:scale-105"
       >
         <Sparkle />
         Ask AI
