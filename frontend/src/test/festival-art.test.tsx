@@ -29,7 +29,7 @@ describe('festival posters', () => {
     ['FST-KALAGHODA', 'Kala Ghoda Arts Festival', 'general'],
     ['FST-RANN', 'Rann Utsav', 'general'],
     ['FST-KITE-AHD', 'International Kite Festival', 'general'],
-    ['FST-LITFEST-HYD', 'Hyderabad Books Carnival', 'general'],
+    ['FST-LITFEST-HYD', 'Hyderabad Books Carnival', 'books'],
   ] as const)('gives %s (%s) the %s poster', (code, name, kind) => {
     expect(festival(code, name)).toBe(FESTIVAL_POSTERS[kind]);
   });
