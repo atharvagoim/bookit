@@ -27,7 +27,9 @@ test('admin creates an event, adds seats and edits it', async ({ page }) => {
   await page.getByRole('link', { name: 'Admin' }).click();
   await page.getByRole('link', { name: 'New event' }).click();
 
-  const later = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+  // The inventory lists the latest events first, 20 per page. A date beyond every sample event
+  // keeps the new event on the first page however large the sample catalogue grows.
+  const later = new Date(Date.now() + 800 * 86_400_000).toISOString().slice(0, 10);
   await page.getByLabel('Event name').fill(eventName);
   await page.getByLabel('Event code').fill(`ROOF-${unique}`);
   await page.getByLabel('Venue').fill('Skyline Terrace');
@@ -86,6 +88,9 @@ test('sold-out events cannot be booked and admins can delete only unbooked event
 }) => {
   await signIn(page, customer.email, customer.password);
   await page.getByRole('link', { name: 'Events', exact: true }).click();
+  // The catalogue spans several pages, so find the event the way a visitor would.
+  await page.getByLabel('Event name').fill('Lantern Keeper');
+  await page.getByRole('button', { name: 'Search' }).click();
   const soldOut = page.getByRole('button', { name: 'Book The Lantern Keeper' });
   await soldOut.click();
   await page.getByRole('dialog').getByRole('button', { name: 'One ticket more' }).click();
@@ -102,7 +107,12 @@ test('sold-out events cannot be booked and admins can delete only unbooked event
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('has bookings');
   await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).last().click();
 
-  await page.getByRole('button', { name: 'Delete Friday Night Stand-up' }).click();
+  // Sample events are on later pages of the inventory (newest first), so page until it shows.
+  const unbooked = page.getByRole('button', { name: 'Delete Friday Night Stand-up' });
+  for (let i = 0; i < 10 && !(await unbooked.isVisible()); i++) {
+    await page.getByRole('button', { name: 'Next' }).click();
+  }
+  await unbooked.click();
   await page.getByRole('button', { name: 'Delete event' }).click();
   await expect(page.getByText('Friday Night Stand-up deleted.')).toBeVisible();
 });

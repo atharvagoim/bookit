@@ -12,6 +12,10 @@ import { createSupabaseTokenVerifier } from '../../src/modules/auth/token-verifi
 import { appUrl, resetDatabase } from './database.js';
 import { LocalAuthProvider, TEST_JWT_SECRET, TEST_SUPABASE_URL } from './local-auth-provider.js';
 
+// Ports can be moved (E2E_API_PORT, E2E_WEB_PORT) so the suite can run next to a dev server.
+const apiPort = Number(process.env.E2E_API_PORT ?? 4000);
+const webPort = Number(process.env.E2E_WEB_PORT ?? 5173);
+
 const url =
   process.env.E2E_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/tickets_e2e';
 await resetDatabase(url);
@@ -37,6 +41,6 @@ createApp({
     jwtSecret: TEST_JWT_SECRET,
   }),
   logger: pino({ level: 'warn' }),
-  corsOrigins: ['http://localhost:5173'],
+  corsOrigins: [`http://localhost:${webPort}`],
   rateLimits: { general: 100_000, auth: 100_000 },
-}).listen(4000, () => console.log('E2E API on http://localhost:4000'));
+}).listen(apiPort, () => console.log(`E2E API on http://localhost:${apiPort}`));
