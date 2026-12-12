@@ -364,7 +364,7 @@ describe('Bookit logo artwork', () => {
 
 describe('categories dropdown under Events', () => {
   const toggle = () => header().getByRole('button', { name: 'Browse categories' });
-  const others = ['Comedy', 'Conference', 'Festival', 'Workshop'];
+  const others = ['Comedy', 'Festival', 'Workshop'];
 
   async function open(path = '/events') {
     signIn();

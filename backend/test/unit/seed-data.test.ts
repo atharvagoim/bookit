@@ -8,8 +8,8 @@ const events = seedEvents(now);
 const cityOf = (venue: string) => venue.split(',').pop()!.trim();
 
 describe('sample events', () => {
-  it('is a rich catalogue: at least 85 events', () => {
-    expect(events.length).toBeGreaterThanOrEqual(85);
+  it('is a rich catalogue: at least 75 events', () => {
+    expect(events.length).toBeGreaterThanOrEqual(75);
   });
 
   it('has a unique event code on every event', () => {
@@ -35,11 +35,15 @@ describe('sample events', () => {
     }
   });
 
-  it('covers every category with at least ten events each', () => {
-    for (const category of eventCategory.enumValues) {
+  it('covers every offered category with at least ten events each', () => {
+    for (const category of eventCategory.enumValues.filter((c) => c !== 'conference')) {
       const count = events.filter((e) => e.category === category).length;
       expect(count, category).toBeGreaterThanOrEqual(10);
     }
+  });
+
+  it('has no conference events, a section the site no longer offers', () => {
+    expect(events.filter((e) => e.category === 'conference')).toEqual([]);
   });
 
   it('spreads across at least twelve cities, each venue written as "venue, city"', () => {
@@ -80,7 +84,7 @@ describe('sample events', () => {
 
   it('keeps the original sample events the screenshots and journeys rely on', () => {
     const codes = events.map((e) => e.eventCode);
-    for (const code of ['CON-MONSOON', 'CNF-CRAFT', 'SPT-DERBY', 'THR-LANTERN', 'COM-OPENMIC']) {
+    for (const code of ['CON-MONSOON', 'SPT-DERBY', 'THR-LANTERN', 'COM-OPENMIC']) {
       expect(codes).toContain(code);
     }
   });
