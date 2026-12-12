@@ -32,6 +32,14 @@ describe('the assistant chat', () => {
     expect(panel().queryByText(/cannot change or cancel/i)).not.toBeInTheDocument();
   });
 
+  it('has a glass Send button, like the Ask AI button', async () => {
+    const { panel } = await open();
+    const send = panel().getByRole('button', { name: 'Send' });
+    expect(send.className).toContain('backdrop-blur');
+    expect(send.className).toContain('bg-linear-to-br');
+    expect(send.className).not.toMatch(/(^| )bg-brand( |$)/);
+  });
+
   it('offers starting questions and asks the one picked', async () => {
     const { user, panel, asked } = await open({ [ask]: reply({ answer: 'Yes, you can.' }) });
     await user.click(panel().getByRole('button', { name: 'Can I cancel my booking?' }));
