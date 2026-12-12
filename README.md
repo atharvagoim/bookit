@@ -166,6 +166,12 @@ are rate-limited. The features are not tested against real model quality; see
 `/api/support/ask`, the earlier support endpoint, is still available but the app no longer uses it.
 To change what the assistant knows, edit the Markdown files and restart the backend.
 
+### Sharing a local run
+
+With both dev servers running, `ngrok http 5173` gives a public address for the app. The dev server
+passes `/api` to the local API, so no second tunnel or CORS change is needed. Anyone with the
+address can use the app and your database, so stop the tunnel when you are done.
+
 ## 11b. Redis (optional)
 
 Upstash Redis caches event reads and shares rate limits between servers. Set

@@ -117,6 +117,8 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | No drag handle in chat                    | 1         | `22adc3c` | `cac784e` | Failed first.                                                                                                                   |
 | Filter icon button                        | 1         | `5557415` | `7b4bdbb` | Failed first.                                                                                                                   |
 | Sorting the events list                   | 11        | `45892bb` | `fc713b2` | Three of the four page tests first failed for a test mistake; fixed with the feature, then all four checked to fail without it. |
+| Filters button and phone layout           | 2         | `6d31517` | `8d4cdf5` | Both failed first.                                                                                                              |
+| Sharing through ngrok                     | 5         | `84adc2a` | `a407167` | The config check is read as text; importing Vite's config fails in jsdom.                                                       |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
