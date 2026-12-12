@@ -322,3 +322,81 @@ describe('Bookit logo artwork', () => {
     expect(width).toBeGreaterThanOrEqual(64);
   });
 });
+
+describe('categories dropdown under Events', () => {
+  const toggle = () => header().getByRole('button', { name: 'Browse categories' });
+  const others = ['Comedy', 'Conference', 'Festival', 'Workshop'];
+
+  async function open(path = '/events') {
+    signIn();
+    const calls = mockApi(events);
+    const user = renderApp(path);
+    await screen.findByRole('heading', { name: 'Upcoming events' });
+    return { calls, user };
+  }
+
+  it('stays closed until asked', async () => {
+    await open();
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+    for (const name of others) {
+      expect(header().queryByRole('link', { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it('lists all events and every category', async () => {
+    const { user } = await open();
+    await user.click(toggle());
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true');
+
+    const menu = within(header().getByRole('list', { name: 'Categories' }));
+    expect(menu.getByRole('link', { name: 'All events' })).toHaveAttribute('href', '/events');
+    for (const name of ['Concert', 'Sports', 'Theatre', ...others]) {
+      expect(menu.getByRole('link', { name })).toHaveAttribute(
+        'href',
+        `/events?category=${name.toLowerCase()}`,
+      );
+    }
+  });
+
+  it('carries the chosen city into the categories', async () => {
+    localStorage.setItem('bookit.city', 'Pune');
+    const { user } = await open();
+    await user.click(toggle());
+    expect(header().getByRole('link', { name: 'Comedy' })).toHaveAttribute(
+      'href',
+      '/events?category=comedy&venue=Pune',
+    );
+  });
+
+  it('opens on hover and closes when the pointer leaves', async () => {
+    const { user } = await open();
+    await user.hover(toggle());
+    expect(header().getByRole('link', { name: 'Festival' })).toBeInTheDocument();
+    await user.unhover(toggle());
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('shows the category that is chosen and then closes', async () => {
+    const { calls, user } = await open();
+    await user.click(toggle());
+    await user.click(header().getByRole('link', { name: 'Comedy' }));
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+    await screen.findByRole('heading', { name: 'Upcoming events' });
+    expect(lastSearch(calls)).toContain('category=comedy');
+  });
+
+  it('closes with a second click, with Escape and with a click elsewhere', async () => {
+    const { user } = await open();
+    await user.click(toggle());
+    await user.click(toggle());
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(toggle());
+    await user.keyboard('{Escape}');
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(toggle());
+    await user.click(screen.getByRole('heading', { name: 'Upcoming events' }));
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+  });
+});
