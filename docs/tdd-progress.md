@@ -110,6 +110,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Assistant backend (retrieval, search)     | 25        | `aaf16cc` | `c485664` | The policy documents were written first, in their own commit.                                                              |
 | Chat, policy pages and footer             | 10        | `03ae533` | `f1f83e7` | Four older test files changed for the new endpoint and repeated footer links.                                              |
 | Chat scroll crash                         | 1         | `80e290d` | `f1f83e7` | Found by a browser screenshot run; jsdom has no scrollIntoView.                                                            |
+| No chat introduction                      | 2         | `cf455ec` | `25352dc` | Both failed first.                                                                                                         |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
