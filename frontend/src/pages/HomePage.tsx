@@ -65,8 +65,6 @@ function Discover() {
 
   return (
     <>
-      <h1 className="mb-6 text-5xl">What’s happening across India?</h1>
-
       <nav aria-label="Categories" className="mb-8 flex gap-2 overflow-x-auto pb-1">
         {CATEGORIES.map((category) => (
           <Link key={category} to={`/events?category=${category}`} className="btn-secondary">
@@ -75,11 +73,11 @@ function Discover() {
         ))}
       </nav>
 
-      <section aria-labelledby="coming-soon">
+      <section aria-labelledby="happening">
         <div className="mb-6 flex items-end justify-between gap-4">
-          <h2 id="coming-soon" className="text-5xl">
-            Coming soon
-          </h2>
+          <h1 id="happening" className="text-5xl">
+            What’s happening across India?
+          </h1>
           <Link to="/events" className="font-semibold underline-offset-4 hover:underline">
             Browse all events
           </Link>
