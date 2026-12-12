@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { aBooking, anEvent, mockApi, page, renderApp, signIn } from './utils';
+import { aBooking, anEvent, mockApi, page, payByCard, renderApp, signIn } from './utils';
 
 const film = anEvent({
   id: 'f1',
@@ -79,11 +79,12 @@ describe('choosing seats for a film', () => {
     await user.click(seat('B8'));
     await user.click(seat('B7'));
     await user.click(screen.getByRole('button', { name: 'Book seats' }));
+    await payByCard(user);
 
     expect(await screen.findByRole('heading', { name: 'You’re going!' })).toBeInTheDocument();
     expect(screen.getByText('B7, B8')).toBeInTheDocument();
     const call = calls.find((c) => c.path === '/api/events/f1/book')!;
-    expect(call.body).toEqual({ seats: ['B7', 'B8'] });
+    expect(call.body).toEqual({ seats: ['B7', 'B8'], payment: expect.stringMatching(/^mock_ok_/) });
     expect(call.headers['Idempotency-Key']).toBeTruthy();
   });
 
@@ -109,8 +110,10 @@ describe('choosing seats for a film', () => {
     });
     await user.click(seat('B7'));
     await user.click(screen.getByRole('button', { name: 'Book seats' }));
+    await payByCard(user);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Already booked: B7');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Seat B7, taken' })).toBeDisabled(),
     );

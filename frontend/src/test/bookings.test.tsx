@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { aBooking, anEvent, mockApi, renderApp, signIn } from './utils';
+import { aBooking, anEvent, mockApi, payByCard, renderApp, signIn } from './utils';
 
 describe('booking flow', () => {
   it('updates the total live and confirms the booking', async () => {
@@ -18,9 +18,10 @@ describe('booking flow', () => {
     expect(screen.getByLabelText('Total price')).toHaveTextContent('₹59.97');
 
     await user.click(screen.getByRole('button', { name: 'Confirm booking' }));
+    await payByCard(user);
     expect(await screen.findByText('You’re going!')).toBeInTheDocument();
     const post = calls.find((c) => c.method === 'POST')!;
-    expect(post.body).toEqual({ tickets: 3 });
+    expect(post.body).toEqual({ tickets: 3, payment: expect.stringMatching(/^mock_ok_/) });
     expect(post.headers['Idempotency-Key']).toMatch(/^[\w-]{8,}$/);
   });
 
@@ -57,8 +58,10 @@ describe('booking flow', () => {
     });
     const user = renderApp('/events/e1');
     await user.click(await screen.findByRole('button', { name: 'Confirm booking' }));
+    await payByCard(user);
     expect(await screen.findByRole('alert')).toHaveTextContent('Try again');
-    await user.click(screen.getByRole('button', { name: 'Confirm booking' }));
+    // The checkout stays open on the failure; paying again is the retry.
+    await user.click(screen.getByRole('button', { name: /^Pay / }));
     await screen.findByText('You’re going!');
 
     const keys = calls.filter((c) => c.method === 'POST').map((c) => c.headers['Idempotency-Key']);

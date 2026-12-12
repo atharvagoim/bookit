@@ -18,6 +18,15 @@ async function searchFor(page: Page, text: string) {
   await box.press('Enter');
 }
 
+/** The mock checkout, with the card it approves. */
+async function pay(page: Page) {
+  const checkout = page.getByRole('dialog', { name: 'Payment' });
+  await checkout.getByLabel('Card number').fill('4111 1111 1111 1111');
+  await checkout.getByLabel('Expiry (MM/YY)').fill('12/39');
+  await checkout.getByLabel('CVV').fill('123');
+  await checkout.getByRole('button', { name: /^Pay / }).click();
+}
+
 async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
@@ -79,6 +88,7 @@ test('customer registers, searches, books and cancels', async ({ page }) => {
   await dialog.getByRole('button', { name: 'One ticket more' }).click();
   await expect(dialog.getByLabel('Total price')).toHaveText('₹901.00');
   await dialog.getByRole('button', { name: 'Confirm booking' }).click();
+  await pay(page);
   await expect(dialog.getByText('You’re going!')).toBeVisible();
   await dialog.getByRole('link', { name: 'View my bookings' }).click();
 
@@ -106,6 +116,7 @@ test('sold-out events cannot be booked and admins can delete only unbooked event
   await page.getByRole('button', { name: 'Seat A1' }).click();
   await page.getByRole('button', { name: 'Seat A2' }).click();
   await page.getByRole('button', { name: 'Book seats' }).click();
+  await pay(page);
   await expect(page.getByText('You’re going!')).toBeVisible();
   await searchFor(page, 'Eetha');
   await expect(card(page, 'Eetha')).toContainText('Sold out');

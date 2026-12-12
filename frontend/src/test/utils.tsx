@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
@@ -83,3 +83,15 @@ export const aBooking = (overrides: Partial<Booking> = {}): Booking => ({
 export const page = <T,>(data: T[]) => ({
   body: { data, meta: { page: 1, limit: 12, total: data.length } },
 });
+
+/** Completes the mock checkout with a test card; the default one is approved. */
+export async function payByCard(
+  user: ReturnType<typeof renderApp>,
+  number = '4111 1111 1111 1111',
+) {
+  const checkout = within(await screen.findByRole('dialog', { name: 'Payment' }));
+  await user.type(checkout.getByLabelText('Card number'), number);
+  await user.type(checkout.getByLabelText('Expiry (MM/YY)'), '12/39');
+  await user.type(checkout.getByLabelText('CVV'), '123');
+  await user.click(checkout.getByRole('button', { name: /^Pay / }));
+}

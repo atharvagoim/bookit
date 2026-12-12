@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { aBooking, anEvent, mockApi, renderApp, signIn } from './utils';
+import { aBooking, anEvent, mockApi, payByCard, renderApp, signIn } from './utils';
 
 const match = anEvent({
   id: 'm1',
@@ -80,11 +80,16 @@ describe('choosing a stand for a match', () => {
     await user.click(list.getByRole('button', { name: /Pavilion Stand/ }));
     await user.click(yours().getByRole('button', { name: '2' }));
     await user.click(yours().getByRole('button', { name: 'Book tickets' }));
+    await payByCard(user);
 
     expect(await screen.findByRole('heading', { name: 'You’re going!' })).toBeInTheDocument();
     expect(screen.getByText('Pavilion Stand, seats 1, 2')).toBeInTheDocument();
     const call = calls.find((c) => c.path === '/api/events/m1/book')!;
-    expect(call.body).toEqual({ stand: 'PAV', tickets: 2 });
+    expect(call.body).toEqual({
+      stand: 'PAV',
+      tickets: 2,
+      payment: expect.stringMatching(/^mock_ok_/),
+    });
     expect(call.headers['Idempotency-Key']).toBeTruthy();
   });
 
