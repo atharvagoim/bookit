@@ -1,18 +1,24 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { api } from '../api/endpoints';
+import { cityStore } from '../api/city-store';
 import { Pagination } from '../components/Pagination';
 import { EmptyState, ErrorState, Loading } from '../components/states';
-import { AskAi } from '../features/events/AskAi';
 import { EventGrid } from '../features/events/EventGrid';
 import { readFilters, toSearchParams, type Filters } from '../features/events/filters';
-import { SearchFilters } from '../features/events/SearchFilters';
+import { capitalise } from '../lib/format';
+
+/** The filters in words, so a narrowed list never looks like the whole list. */
+function describe({ category, venue, name }: Filters): string {
+  return [category && capitalise(category), venue, name && `“${name}”`].filter(Boolean).join(' · ');
+}
 
 export function EventsPage() {
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
   const page = Number(params.get('page')) || 1;
   const search = { ...toSearchParams(filters), page: String(page) };
+  const filtered = Object.values(filters).some(Boolean);
 
   const events = useQuery({
     queryKey: ['events', search],
@@ -20,15 +26,29 @@ export function EventsPage() {
     placeholderData: keepPreviousData,
   });
 
-  const apply = (next: Filters) =>
-    setParams(Object.fromEntries(Object.entries(next).filter(([, value]) => value)));
+  // Searching happens in the top bar; this only returns to the full list.
+  function showAll() {
+    cityStore.set('');
+    setParams({});
+  }
+
+  const showAllButton = (
+    <button type="button" className="btn-secondary min-h-9" onClick={showAll}>
+      Show all events
+    </button>
+  );
 
   return (
     <>
       <h1 className="mb-6 text-3xl font-extrabold">Upcoming events</h1>
-      <AskAi onFilters={apply} />
-      {/* Remount when the URL changes elsewhere (category links, back button). */}
-      <SearchFilters key={JSON.stringify(filters)} value={filters} onApply={apply} />
+      {filtered && !(events.data && events.data.data.length === 0) && (
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <p role="status" aria-label="Filters in use" className="text-sm font-semibold">
+            Showing: {describe(filters) || 'filtered events'}
+          </p>
+          {showAllButton}
+        </div>
+      )}
 
       {events.isPending ? (
         <Loading label="Searching" />
@@ -36,7 +56,8 @@ export function EventsPage() {
         <ErrorState error={events.error} onRetry={() => void events.refetch()} />
       ) : events.data.data.length === 0 ? (
         <EmptyState title="No events match">
-          <p>Try widening the dates or price range.</p>
+          <p>Try another search or city from the top bar.</p>
+          {filtered && showAllButton}
         </EmptyState>
       ) : (
         <>

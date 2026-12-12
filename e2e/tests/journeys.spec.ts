@@ -11,6 +11,13 @@ const eventName = `Rooftop Sessions ${unique}`;
 /** The account links (My bookings, Help, Admin, Sign out) live in the avatar menu. */
 const openAccountMenu = (page: Page) => page.getByRole('button', { name: 'Account menu' }).click();
 
+/** The one search box is in the top bar; Enter runs it. */
+async function searchFor(page: Page, text: string) {
+  const box = page.getByRole('searchbox', { name: 'Search events' });
+  await box.fill(text);
+  await box.press('Enter');
+}
+
 async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
@@ -64,8 +71,7 @@ test('customer registers, searches, books and cancels', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'My bookings' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
 
-  await page.getByLabel('Event name').fill('rooftop');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await searchFor(page, 'rooftop');
   await expect(card(page, eventName)).toContainText('5 left');
 
   await page.getByRole('button', { name: `Book ${eventName}` }).click();
@@ -84,8 +90,7 @@ test('customer registers, searches, books and cancels', async ({ page }) => {
   );
 
   await page.getByRole('link', { name: 'Events', exact: true }).click();
-  await page.getByLabel('Event name').fill('rooftop');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await searchFor(page, 'rooftop');
   await expect(card(page, eventName)).toContainText('5 left');
 });
 
@@ -95,8 +100,7 @@ test('sold-out events cannot be booked and admins can delete only unbooked event
   await signIn(page, customer.email, customer.password);
   await page.getByRole('link', { name: 'Events', exact: true }).click();
   // The catalogue spans several pages, so find the event the way a visitor would.
-  await page.getByLabel('Event name').fill('Lantern Keeper');
-  await page.getByRole('button', { name: 'Search' }).click();
+  await searchFor(page, 'Lantern Keeper');
   const soldOut = page.getByRole('button', { name: 'Book The Lantern Keeper' });
   await soldOut.click();
   await page.getByRole('dialog').getByRole('button', { name: 'One ticket more' }).click();

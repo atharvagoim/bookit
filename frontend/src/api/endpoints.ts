@@ -93,13 +93,6 @@ export const api = {
 
   adminEvents: (page: number) =>
     request<Page<EventDetails>>(`/api/admin/events?page=${page}&limit=20`),
-  interpretSearch: (query: string) =>
-    unwrap(
-      request<Data<{ filters: Partial<Record<string, string>> }>>('/api/events/interpret-search', {
-        method: 'POST',
-        body: { query },
-      }),
-    ),
   recommendEvents: (body: { budget?: number; notes?: string }) =>
     unwrap(request<Data<Recommendations>>('/api/recommendations', { method: 'POST', body })),
   generateInsights: (days: number) =>

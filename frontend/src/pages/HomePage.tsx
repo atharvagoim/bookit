@@ -10,7 +10,6 @@ import { Availability } from '../features/events/Availability';
 import { EventArt } from '../features/events/EventArt';
 import { EventRow } from '../features/events/EventRow';
 import { EventsPanel } from '../features/events/EventsPanel';
-import { HeroSearch } from '../features/home/HeroSearch';
 import { capitalise, cityOf, formatDate, formatMoney, hasStarted } from '../lib/format';
 import { CATEGORIES } from '../lib/types';
 
@@ -67,7 +66,6 @@ function Welcome() {
         Concerts, festivals, theatre, comedy and match days across India. Sign in to see what’s on
         and reserve your seats.
       </p>
-      <HeroSearch tone="dark" className="mt-6 max-w-3xl" />
       <div className="mt-6 flex flex-wrap gap-3">
         <Link to="/register" className="btn-light">
           Create an account
@@ -150,7 +148,6 @@ function Discover() {
         }
       >
         <h1 className="text-6xl sm:text-8xl">What’s happening across India?</h1>
-        <HeroSearch tone="dark" className="mt-6 max-w-3xl" />
       </Hero>
 
       <nav aria-label="Categories" className="my-8 flex gap-2 overflow-x-auto pb-1">
