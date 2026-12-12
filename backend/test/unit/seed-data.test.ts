@@ -75,11 +75,26 @@ describe('sample events', () => {
     expect(events.filter((e) => Number(e.ticketPrice) === 0).length).toBeGreaterThanOrEqual(1);
   });
 
-  it('has film screenings under the category shown as Movies', () => {
-    const films = events.filter(
-      (e) => e.category === 'theatre' && /film|cinema|movie|screening/i.test(e.name),
-    );
-    expect(films.length).toBeGreaterThanOrEqual(6);
+  it('lists the fourteen chosen films under the category shown as Movies', () => {
+    const films = events.filter((e) => e.category === 'theatre');
+    expect(films.map((e) => e.name)).toEqual([
+      'Eetha',
+      'Ramayana',
+      'Vrushakarma',
+      'Idupu Kayitham',
+      'Maatrubhumi: May War Rest in Peace',
+      'Yeh Prem Mol Liya',
+      'Mayan: Beyond the Shadows',
+      'The Hunger Games: Sunrise on the Reaping',
+      'Godzilla Minus Zero',
+      'Violent Night 2',
+      'Dune: Part Two',
+      'The Cat in the Hat',
+      'Focker In-Law',
+      'Above the Below',
+    ]);
+    // Nothing left over from the plays and screenings these replaced.
+    for (const film of films) expect(film.description).toContain(film.name);
   });
 
   it('keeps the original sample events the screenshots and journeys rely on', () => {
