@@ -130,6 +130,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Frontend Docker build                     | 1         | `607dfee`            | `9010be9` | Found by CI. The image build was also checked locally.                                                                          |
 | Book fair poster                          | 4         | `669c5cd`            | `78b3eaf` | 3 of 4 failed first.                                                                                                            |
 | Fourteen films                            | 1         | `e962007`            | `c10c24c` | Failed first. The browser journey's event was renamed with the test.                                                            |
+| A poster for each film                    | 16        | `034ac89`            | `874cbb7` | 15 of 16 failed first.                                                                                                          |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
