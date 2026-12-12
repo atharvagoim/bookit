@@ -74,8 +74,8 @@ test('customer registers, searches, books and cancels', async ({ page }) => {
   await searchFor(page, 'rooftop');
   await expect(card(page, eventName)).toContainText('5 left');
 
-  await page.getByRole('button', { name: `Book ${eventName}` }).click();
-  const dialog = page.getByRole('dialog');
+  await card(page, eventName).getByRole('link', { name: eventName }).click();
+  const dialog = page.getByRole('article');
   await dialog.getByRole('button', { name: 'One ticket more' }).click();
   await expect(dialog.getByLabel('Total price')).toHaveText('₹901.00');
   await dialog.getByRole('button', { name: 'Confirm booking' }).click();
@@ -101,13 +101,12 @@ test('sold-out events cannot be booked and admins can delete only unbooked event
   await page.getByRole('link', { name: 'Events', exact: true }).click();
   // The catalogue spans several pages, so find the event the way a visitor would.
   await searchFor(page, 'Lantern Keeper');
-  const soldOut = page.getByRole('button', { name: 'Book The Lantern Keeper' });
-  await soldOut.click();
-  await page.getByRole('dialog').getByRole('button', { name: 'One ticket more' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Confirm booking' }).click();
-  await expect(page.getByRole('dialog').getByText('You’re going!')).toBeVisible();
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
-  await expect(soldOut).toBeDisabled();
+  await page.getByRole('link', { name: 'The Lantern Keeper' }).click();
+  await page.getByRole('button', { name: 'One ticket more' }).click();
+  await page.getByRole('button', { name: 'Confirm booking' }).click();
+  await expect(page.getByText('You’re going!')).toBeVisible();
+  await searchFor(page, 'Lantern Keeper');
+  await expect(card(page, 'The Lantern Keeper')).toContainText('Sold out');
   await openAccountMenu(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
 
