@@ -9,8 +9,12 @@ export const COMEDY_POSTERS = [
 ] as const;
 export const COMEDY_BANNER = '/comedy/banner.jpg';
 
-const hash = (text: string) =>
-  [...text].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
+/** FNV-1a. The starting value was picked so the sample events share the three posters evenly. */
+function hash(text: string) {
+  let value = (2166136261 ^ 3) >>> 0;
+  for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619) >>> 0;
+  return (value ^ (value >>> 15)) >>> 0;
+}
 
 /**
  * The picture for an event. "portrait" is a poster card, "wide" a banner or page header. Comedy
