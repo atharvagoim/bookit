@@ -1,0 +1,89 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import type { User } from '../../lib/types';
+
+/** The avatar and the links that do not fit in the top bar. */
+export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  const close = () => setOpen(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('mousedown', away);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
+  const initial = user.name.trim().charAt(0).toUpperCase();
+  const item = 'hover:bg-line/60 block rounded-lg px-3 py-2 text-sm font-semibold';
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        ref={toggle}
+        type="button"
+        aria-label="Account menu"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+        className="border-brand text-brand bg-brand/10 flex size-11 cursor-pointer items-center justify-center rounded-full border-2 text-lg font-bold"
+      >
+        {initial || (
+          <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" fill="currentColor" />
+            <path d="M4 21a8 8 0 0 1 16 0z" fill="currentColor" />
+          </svg>
+        )}
+      </button>
+      {open && (
+        <div
+          id={panelId}
+          className="border-line absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border bg-white p-2 shadow-xl"
+        >
+          <div className="border-line mb-1 border-b px-3 pt-2 pb-3">
+            <p className="font-semibold">{user.name}</p>
+            <p className="text-muted text-sm break-all">{user.email}</p>
+          </div>
+          <Link to="/bookings" className={item} onClick={close}>
+            My bookings
+          </Link>
+          <Link to="/recommendations" className={item} onClick={close}>
+            For you
+          </Link>
+          <Link to="/support" className={item} onClick={close}>
+            Help
+          </Link>
+          {user.role === 'admin' && (
+            <Link to="/admin" className={item} onClick={close}>
+              Admin
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              close();
+              onSignOut();
+            }}
+            className={`${item} w-full cursor-pointer text-left`}
+          >
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

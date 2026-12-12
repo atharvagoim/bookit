@@ -1,6 +1,6 @@
 import type { Session } from '../lib/types';
 
-const KEY = 'marquee.session';
+const KEY = 'bookit.session';
 const listeners = new Set<() => void>();
 
 const isLive = (session: Session) => session.expiresAt * 1000 > Date.now();

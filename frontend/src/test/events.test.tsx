@@ -27,7 +27,7 @@ describe('event browsing', () => {
     signIn();
     const calls = mockApi({ 'GET /api/events/search': page([]) });
     const user = renderApp('/events');
-    const form = within(screen.getByRole('search'));
+    const form = within(screen.getByRole('search', { name: 'Filter events' }));
     await user.type(form.getByLabelText('Event name'), 'jazz');
     await user.type(form.getByLabelText('Venue'), 'blue');
     await user.selectOptions(form.getByLabelText('Category'), 'concert');

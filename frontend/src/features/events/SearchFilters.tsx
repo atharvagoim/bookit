@@ -38,7 +38,12 @@ export function SearchFilters({
   }
 
   return (
-    <form onSubmit={submit} role="search" className="panel mb-8 grid gap-4 p-5">
+    <form
+      onSubmit={submit}
+      role="search"
+      aria-label="Filter events"
+      className="panel mb-8 grid gap-4 p-5"
+    >
       <Field label="Event name">
         <input className="input" type="search" placeholder="Any name" {...bind('name')} />
       </Field>

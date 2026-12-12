@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
@@ -22,7 +23,7 @@ describe('brand', () => {
   });
 
   it('is Bookit in the page title too', () => {
-    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
     expect(html).toMatch(/<title>[^<]*Bookit[^<]*<\/title>/);
     expect(html).not.toMatch(/marquee/i);
   });
