@@ -17,13 +17,13 @@ export const STAND_COLOURS: Record<string, string> = {
 /** Cricket stands clockwise from the top. */
 const RING = ['NORTH', 'CLUB', 'ELITE', 'EAST', 'PAV', 'SOUTH', 'WEST', 'UPPER'];
 
-/** A slice of the ring between two angles, in degrees clockwise from the top. */
-function slice(from: number, to: number) {
+/** A slice of a ring between two angles, in degrees clockwise from the top. */
+function slice(from: number, to: number, outer = 195, inner = 112) {
   const at = (angle: number, radius: number) => {
     const radians = ((angle - 90) * Math.PI) / 180;
     return `${(200 + radius * Math.cos(radians)).toFixed(1)} ${(200 + radius * Math.sin(radians)).toFixed(1)}`;
   };
-  return `M${at(from, 195)} A195 195 0 0 1 ${at(to, 195)} L${at(to, 112)} A112 112 0 0 0 ${at(from, 112)}Z`;
+  return `M${at(from, outer)} A${outer} ${outer} 0 0 1 ${at(to, outer)} L${at(to, inner)} A${inner} ${inner} 0 0 0 ${at(from, inner)}Z`;
 }
 
 const slicePoint = (index: number) => {
@@ -85,15 +85,52 @@ export function GroundMap({
     >
       {ground === 'cricket' ? (
         <>
-          <circle cx="200" cy="200" r="105" fill="#5a9e2f" />
-          <circle cx="200" cy="200" r="92" fill="none" stroke="#fff" strokeOpacity="0.6" />
-          <rect x="192" y="168" width="16" height="64" rx="2" fill="#e8c88a" />
+          {/* Outfield mown in rings, the boundary rope, the thirty-yard circle and the pitch. */}
+          {[105, 88, 71, 54].map((r, i) => (
+            <circle key={r} cx="200" cy="200" r={r} fill={i % 2 ? '#64ab37' : '#569a2d'} />
+          ))}
+          <circle
+            data-part="rope"
+            cx="200"
+            cy="200"
+            r="99"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="2.5"
+          />
+          <ellipse
+            cx="200"
+            cy="200"
+            rx="46"
+            ry="58"
+            fill="none"
+            stroke="#fff"
+            strokeDasharray="3 4"
+          />
+          <rect x="190" y="166" width="20" height="68" rx="2" fill="#e8c88a" />
+          {[178, 222].map((y) => (
+            <g key={y} data-part="crease" stroke="#fff" strokeWidth="1.2">
+              <line x1="190" x2="210" y1={y} y2={y} />
+              <line x1="197" x2="203" y1={y < 200 ? y - 7 : y + 7} y2={y < 200 ? y - 7 : y + 7} />
+            </g>
+          ))}
           {stands.map((stand) => {
             const index = RING.indexOf(stand.code);
             const [x, y] = slicePoint(index);
             return (
               <g key={stand.code}>
                 <path d={slice(index * 45 - 22.5, index * 45 + 22.5)} {...look(stand)} />
+                {/* Rows of seats rising away from the ground. */}
+                {[128, 144, 178].map((r) => (
+                  <path
+                    key={r}
+                    data-part="tier"
+                    d={slice(index * 45 - 20, index * 45 + 20, r + 9, r)}
+                    fill="#fff"
+                    opacity="0.3"
+                    className="pointer-events-none"
+                  />
+                ))}
                 {label(stand, x, y)}
               </g>
             );
@@ -101,19 +138,55 @@ export function GroundMap({
         </>
       ) : (
         <>
-          <rect x="110" y="80" width="180" height="160" rx="6" fill="#4d9a2a" />
-          <g fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="1.5">
+          <rect x="110" y="80" width="180" height="160" rx="10" fill="#4d9a2a" />
+          {[0, 1, 2, 3].map((i) => (
+            <rect
+              key={i}
+              data-part="stripe"
+              x={120 + i * 40}
+              y="90"
+              width="20"
+              height="140"
+              fill="#5aa832"
+            />
+          ))}
+          <g fill="none" stroke="#fff" strokeOpacity="0.85" strokeWidth="1.5">
             <rect x="120" y="90" width="160" height="140" />
             <line x1="200" y1="90" x2="200" y2="230" />
             <circle cx="200" cy="160" r="22" />
             <rect x="120" y="125" width="30" height="70" />
             <rect x="250" y="125" width="30" height="70" />
+            <rect x="120" y="143" width="11" height="34" />
+            <rect x="269" y="143" width="11" height="34" />
+            <path d="M150 145 A18 18 0 0 1 150 175 M250 145 A18 18 0 0 0 250 175" />
+            <path
+              data-part="corner"
+              d="M126 90 A6 6 0 0 1 120 96 M274 90 A6 6 0 0 0 280 96 M120 224 A6 6 0 0 1 126 230 M280 224 A6 6 0 0 0 274 230"
+            />
+            <rect data-part="goal" x="113" y="148" width="7" height="24" />
+            <rect data-part="goal" x="280" y="148" width="7" height="24" />
           </g>
+          <circle cx="200" cy="160" r="2" fill="#fff" />
           {stands.map((stand) => {
             const shape = FOOTBALL[stand.code]!;
             return (
               <g key={stand.code}>
-                <polygon points={shape.points} {...look(stand)} />
+                <polygon points={shape.points} {...look(stand)} strokeLinejoin="round" />
+                {/* A walkway across each stand, drawn a little inside its edge. */}
+                <polygon
+                  data-part="tier"
+                  points={shape.points}
+                  fill="none"
+                  stroke="#fff"
+                  strokeOpacity="0.55"
+                  strokeWidth="2"
+                  className="pointer-events-none"
+                  style={{
+                    transform: 'scale(0.82)',
+                    transformBox: 'fill-box',
+                    transformOrigin: 'center',
+                  }}
+                />
                 {label(stand, ...shape.label)}
               </g>
             );

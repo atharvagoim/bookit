@@ -45,7 +45,7 @@ describe('choosing seats for a film', () => {
     expect(screen.getByText('Screen')).toBeInTheDocument();
     const hall = within(screen.getByRole('group', { name: 'Seats' }));
     expect(hall.getAllByRole('button')).toHaveLength(30);
-    for (const label of ['A', 'B', 'C']) expect(hall.getByText(label)).toBeInTheDocument();
+    for (const label of ['A', 'B', 'C']) expect(hall.getAllByText(label)).toHaveLength(2);
     for (const state of ['Available', 'Selected', 'Unavailable']) {
       expect(screen.getByText(state)).toBeInTheDocument();
     }

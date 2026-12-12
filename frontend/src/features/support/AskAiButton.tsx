@@ -92,10 +92,11 @@ export function AskAiButton() {
         type="button"
         aria-expanded={shown}
         onClick={toggle}
-        className="liquid-glass text-brand flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-5 font-bold transition-transform hover:scale-105"
+        className="liquid-glass text-brand flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 sm:px-5 font-bold transition-transform hover:scale-105"
       >
         <Sparkle />
-        Ask AI
+        {/* Only the icon on a phone, where the words would cover the page. */}
+        <span className="sr-only sm:not-sr-only">Ask AI</span>
       </button>
     </div>
   );

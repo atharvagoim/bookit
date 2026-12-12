@@ -50,8 +50,8 @@ export function StandBooking({ event }: { event: EventDetails }) {
   const confirmed = booking.data;
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_1fr_17rem]">
-      <section aria-label="Match" className="panel h-fit p-5">
+    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)_17rem] lg:grid-rows-[auto_1fr]">
+      <section aria-label="Match" className="panel p-5 lg:col-start-1 lg:row-start-1">
         <EventImage
           seed={event.eventCode}
           name={event.name}
@@ -61,12 +61,30 @@ export function StandBooking({ event }: { event: EventDetails }) {
         <h1 className="mt-4 text-3xl">{event.name}</h1>
         <p className="mt-2 text-sm">{formatDate(event.eventDate)}</p>
         <p className="text-sm">{event.venue}</p>
+      </section>
+
+      <section
+        aria-label="Ground"
+        className="panel min-w-0 p-3 sm:p-4 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+      >
+        {map.isPending ? (
+          <Loading label="Loading the ground" />
+        ) : map.isError ? (
+          <ErrorState error={map.error} onRetry={() => void map.refetch()} />
+        ) : (
+          <GroundMap
+            ground={map.data.ground}
+            stands={map.data.stands}
+            chosen={code}
+            onChoose={setCode}
+          />
+        )}
+        {event.description && <p className="text-muted mt-3 text-sm">{event.description}</p>}
+      </section>
+
+      <section aria-label="Stands" className="panel p-3 lg:col-start-1 lg:row-start-2">
         {map.data && (
-          <div
-            role="group"
-            aria-label="Select a stand"
-            className="border-line mt-4 space-y-1 border-t pt-4"
-          >
+          <div role="group" aria-label="Select a stand" className="space-y-1">
             <p className="mb-2 font-bold">Select a stand</p>
             {map.data.stands.map((s) => (
               <button
@@ -90,23 +108,10 @@ export function StandBooking({ event }: { event: EventDetails }) {
         )}
       </section>
 
-      <section aria-label="Ground" className="panel min-w-0 self-start p-4">
-        {map.isPending ? (
-          <Loading label="Loading the ground" />
-        ) : map.isError ? (
-          <ErrorState error={map.error} onRetry={() => void map.refetch()} />
-        ) : (
-          <GroundMap
-            ground={map.data.ground}
-            stands={map.data.stands}
-            chosen={code}
-            onChoose={setCode}
-          />
-        )}
-        {event.description && <p className="text-muted mt-3 text-sm">{event.description}</p>}
-      </section>
-
-      <aside aria-label="Your selection" className="panel h-fit p-5">
+      <aside
+        aria-label="Your selection"
+        className="panel p-5 lg:col-start-3 lg:row-span-2 lg:row-start-1"
+      >
         {confirmed ? (
           <div role="status" className="space-y-3">
             <h3 className="text-moss text-3xl font-extrabold">You’re going!</h3>

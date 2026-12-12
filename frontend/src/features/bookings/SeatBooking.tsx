@@ -21,10 +21,15 @@ const bySeat = (a: string, b: string) => {
   return key(a).localeCompare(key(b));
 };
 
-/** Aisles after the third and ninth seat: blocks of three, six and three. */
-const afterAisle = (number: number) => (number === 4 || number === 10 ? 'ml-3 sm:ml-8' : '');
+/** Label, three seats, aisle, six, aisle, three, label. Shares of the width, so it always fits. */
+const COLUMNS =
+  'minmax(1rem, 1.5rem) repeat(3, minmax(0, 1fr)) minmax(0.25rem, 0.6fr) repeat(6, minmax(0, 1fr)) minmax(0.25rem, 0.6fr) repeat(3, minmax(0, 1fr)) minmax(1rem, 1.5rem)';
 
-const seatBox = 'size-5 shrink-0 rounded-md border sm:size-7';
+/** The grid column of seat 1 to 12: after the row label, stepping over the two aisles. */
+const column = (number: number) => number + 1 + (number > 3 ? 1 : 0) + (number > 9 ? 1 : 0);
+
+/** A chair seen from the front: a rounded back over a flat base. */
+const chair = 'aspect-square w-full rounded-t-lg rounded-b-sm border border-b-4';
 
 function Hall({
   map,
@@ -36,41 +41,94 @@ function Hall({
   onToggle: (seat: string) => void;
 }) {
   const taken = new Set(map.taken);
+  const [large, setLarge] = useState(false);
   return (
-    <div className="max-h-[32rem] overflow-auto py-2">
-      <div role="group" aria-label="Seats" className="mx-auto w-max space-y-1.5 sm:space-y-2.5">
-        {map.rows.map((row) => (
-          <div key={row.label} className="flex items-center gap-1 sm:gap-2">
-            <span className="text-muted w-6 text-xs font-semibold sm:w-10">{row.label}</span>
-            {Array.from({ length: row.seats }, (_, i) => {
-              const seat = `${row.label}${i + 1}`;
-              const gone = taken.has(seat);
-              const picked = chosen.includes(seat);
-              return (
-                <button
-                  key={seat}
-                  type="button"
-                  aria-label={gone ? `Seat ${seat}, taken` : `Seat ${seat}`}
-                  aria-pressed={picked}
-                  title={seat}
-                  disabled={gone}
-                  onClick={() => onToggle(seat)}
-                  className={`${seatBox} ${afterAisle(i + 1)} ${
-                    gone
-                      ? 'border-transparent bg-black/25'
-                      : picked
-                        ? 'border-brand bg-brand cursor-pointer'
-                        : 'border-ink/60 hover:border-brand hover:bg-brand/10 cursor-pointer bg-white'
-                  }`}
-                />
-              );
-            })}
-          </div>
-        ))}
+    <>
+      <div className="mb-2 flex justify-end sm:hidden">
+        <button
+          type="button"
+          aria-pressed={large}
+          onClick={() => setLarge(!large)}
+          className="border-line aria-pressed:border-brand aria-pressed:text-brand min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold"
+        >
+          Larger seats
+        </button>
       </div>
-    </div>
+      <div className="max-h-[34rem] overflow-auto py-1">
+        <div
+          role="group"
+          aria-label="Seats"
+          className={`mx-auto w-full max-w-xl space-y-1 sm:space-y-2 ${large ? 'min-w-[34rem]' : ''}`}
+        >
+          {map.rows.map((row) => (
+            <div
+              key={row.label}
+              className="grid items-center gap-0.5 sm:gap-1.5"
+              style={{ gridTemplateColumns: COLUMNS }}
+            >
+              <span className="text-muted text-center text-xs font-semibold">{row.label}</span>
+              {Array.from({ length: row.seats }, (_, i) => {
+                const seat = `${row.label}${i + 1}`;
+                const gone = taken.has(seat);
+                const picked = chosen.includes(seat);
+                return (
+                  <button
+                    key={seat}
+                    type="button"
+                    aria-label={gone ? `Seat ${seat}, taken` : `Seat ${seat}`}
+                    aria-pressed={picked}
+                    title={seat}
+                    disabled={gone}
+                    onClick={() => onToggle(seat)}
+                    style={{ gridColumn: column(i + 1) }}
+                    className={`${chair} text-[0.55rem] leading-none font-semibold transition-transform sm:text-[0.7rem] ${
+                      gone
+                        ? 'border-transparent bg-black/20 text-transparent'
+                        : picked
+                          ? 'border-brand bg-brand -translate-y-0.5 cursor-pointer text-white shadow-md'
+                          : 'border-brand/40 text-ink/60 hover:border-brand hover:bg-brand/10 cursor-pointer bg-white'
+                    }`}
+                  >
+                    {i + 1}
+                  </button>
+                );
+              })}
+              <span
+                className="text-muted text-center text-xs font-semibold"
+                style={{ gridColumn: 17 }}
+              >
+                {row.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
+
+/** A curved screen with its light falling towards the seats. */
+const Screen = () => (
+  <div className="mx-auto mb-4 max-w-xl text-center">
+    <svg viewBox="0 0 400 46" className="w-full" aria-hidden="true">
+      <defs>
+        <linearGradient id="screen-light" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--color-brand)" stopOpacity="0.35" />
+          <stop offset="1" stopColor="var(--color-brand)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M20 20 Q200 -6 380 20 L400 46 L0 46Z" fill="url(#screen-light)" />
+      <path
+        d="M20 20 Q200 -6 380 20"
+        fill="none"
+        stroke="var(--color-brand)"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+    </svg>
+    <p className="text-muted -mt-3 text-xs font-bold tracking-[0.5em] uppercase">Screen</p>
+  </div>
+);
 
 const Key = ({ label, look }: { label: string; look: string }) => (
   <li className="flex items-center gap-2">
@@ -121,21 +179,26 @@ export function SeatBooking({ event }: { event: EventDetails }) {
   const confirmed = booking.data;
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_1fr]">
+    <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <aside aria-label="Booking summary" className="panel h-fit p-5">
-        <EventImage
-          seed={event.eventCode}
-          name={event.name}
-          category={event.category}
-          className="mx-auto w-40 rounded-xl lg:w-full"
-        />
-        <h1 className="mt-4 text-3xl">{event.name}</h1>
-        <dl className="mt-3 space-y-1 text-sm">
-          <dt className="sr-only">When</dt>
-          <dd>{formatDate(event.eventDate)}</dd>
-          <dt className="sr-only">Where</dt>
-          <dd>{event.venue}</dd>
-        </dl>
+        {/* Side by side on a phone, so the hall is not pushed off the screen. */}
+        <div className="flex gap-4 lg:block">
+          <EventImage
+            seed={event.eventCode}
+            name={event.name}
+            category={event.category}
+            className="h-fit w-24 shrink-0 rounded-xl lg:w-full"
+          />
+          <div className="min-w-0">
+            <h1 className="text-2xl break-words sm:text-3xl lg:mt-4">{event.name}</h1>
+            <dl className="mt-2 space-y-1 text-sm">
+              <dt className="sr-only">When</dt>
+              <dd>{formatDate(event.eventDate)}</dd>
+              <dt className="sr-only">Where</dt>
+              <dd>{event.venue}</dd>
+            </dl>
+          </div>
+        </div>
         <div className="border-line mt-4 border-t pt-4 text-sm">
           <h2 className="mb-2 text-lg">Booking summary</h2>
           <p className="flex justify-between">
@@ -148,10 +211,12 @@ export function SeatBooking({ event }: { event: EventDetails }) {
           </p>
           <p className="text-muted mt-1 text-xs">{formatMoney(event.ticketPrice)} a seat</p>
         </div>
-        <p className="text-muted mt-4 text-sm leading-relaxed">{event.description}</p>
+        <p className="text-muted mt-4 hidden text-sm leading-relaxed lg:block">
+          {event.description}
+        </p>
       </aside>
 
-      <section aria-label="Seat selection" className="panel min-w-0 p-4 sm:p-6">
+      <section aria-label="Seat selection" className="panel min-w-0 p-3 sm:p-6">
         {confirmed ? (
           <div role="status" className="mx-auto max-w-sm space-y-4 py-8">
             <h3 className="text-moss text-3xl font-extrabold">You’re going!</h3>
@@ -181,13 +246,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
           <ErrorState error={map.error} onRetry={() => void map.refetch()} />
         ) : (
           <>
-            <div className="mx-auto mb-6 max-w-lg text-center">
-              <div className="from-brand/80 to-brand/25 rounded-[50%_50%_8px_8px/100%_100%_8px_8px] bg-linear-to-b py-3 shadow-[0_14px_28px_-10px] shadow-brand/50">
-                <span className="text-sm font-bold tracking-[0.5em] text-white uppercase">
-                  Screen
-                </span>
-              </div>
-            </div>
+            <Screen />
             {event.availableSeats === 0 && <Notice tone="error">This event is sold out.</Notice>}
             <Hall map={map.data} chosen={chosen} onToggle={toggle} />
             <ul className="text-muted mt-4 flex flex-wrap justify-center gap-6 text-sm">
@@ -201,7 +260,8 @@ export function SeatBooking({ event }: { event: EventDetails }) {
               </p>
             )}
             {!paying && booking.isError && <Notice tone="error">{booking.error.message}</Notice>}
-            <div className="border-line mt-5 flex flex-wrap items-center gap-3 border-t pt-4">
+            {/* Stays in reach on a phone while the hall scrolls past. */}
+            <div className="border-line bg-card sticky bottom-0 z-10 mt-5 flex flex-wrap items-center gap-3 border-t py-3 max-sm:pr-16">
               <p
                 role="status"
                 aria-label="Chosen seats"
