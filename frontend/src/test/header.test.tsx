@@ -44,11 +44,11 @@ describe('top bar links', () => {
       'href',
       '/events?category=sports',
     );
-    expect(bar.getByRole('link', { name: 'Theatre' })).toHaveAttribute(
+    expect(bar.getByRole('link', { name: 'Movies' })).toHaveAttribute(
       'href',
       '/events?category=theatre',
     );
-    expect(bar.queryByRole('link', { name: /movies/i })).not.toBeInTheDocument();
+    expect(bar.queryByRole('link', { name: 'Theatre' })).not.toBeInTheDocument();
   });
 
   it('marks the link for the page you are on', async () => {
@@ -343,19 +343,21 @@ describe('categories dropdown under Events', () => {
     }
   });
 
-  it('lists all events and every category', async () => {
+  it('lists all events and the categories that have no link of their own', async () => {
     const { user } = await open();
     await user.click(toggle());
     expect(toggle()).toHaveAttribute('aria-expanded', 'true');
 
     const menu = within(header().getByRole('list', { name: 'Categories' }));
     expect(menu.getByRole('link', { name: 'All events' })).toHaveAttribute('href', '/events');
-    for (const name of ['Concert', 'Sports', 'Theatre', ...others]) {
+    for (const name of others) {
       expect(menu.getByRole('link', { name })).toHaveAttribute(
         'href',
         `/events?category=${name.toLowerCase()}`,
       );
     }
+    // Concerts, Sports and Movies are already in the bar.
+    expect(menu.getAllByRole('link').map((a) => a.textContent)).toEqual(['All events', ...others]);
   });
 
   it('carries the chosen city into the categories', async () => {
