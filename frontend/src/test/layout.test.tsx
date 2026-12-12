@@ -39,6 +39,9 @@ describe('the cinema hall', () => {
     expect(row.style.gridTemplateColumns).toContain('repeat(6, minmax(0, 1fr))');
     expect(within(hall).getByRole('button', { name: 'Seat A7' })).toHaveTextContent('7');
     expect(within(hall).getAllByText('A')).toHaveLength(2);
+    // The right-hand letter takes the last of the sixteen columns, not an extra one that would
+    // be sized by each letter and push rows out of line.
+    expect(within(hall).getAllByText('A')[1]!.style.gridColumn).toBe('16');
   });
 
   it('offers larger seats on a small screen', async () => {
