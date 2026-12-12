@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
 const ask = 'POST /api/assistant/ask';
@@ -89,5 +89,18 @@ describe('the assistant chat', () => {
     await user.click(panel().getByRole('button', { name: 'Close' }));
     await user.click(screen.getByRole('button', { name: 'Ask AI' }));
     expect(panel().getByText('Two shows.')).toBeInTheDocument();
+  });
+
+  it('survives a browser whose scrollIntoView returns a promise', async () => {
+    const scroll = vi.fn(() => Promise.resolve());
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      const { panel, say } = await open({ [ask]: reply({ answer: 'Two shows.' }) });
+      await say('comedy shows');
+      expect(await panel().findByText('Two shows.')).toBeInTheDocument();
+      expect(scroll).toHaveBeenCalled();
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    }
   });
 });
