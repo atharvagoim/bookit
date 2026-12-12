@@ -121,3 +121,13 @@ dialog::backdrop {
   mask-composite: exclude;
   pointer-events: none;
 }
+
+/* Phone browsers zoom into a focused field with text under 16px, and stay zoomed. Pinch zoom is
+   left on; this only removes the reason for the automatic one. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
