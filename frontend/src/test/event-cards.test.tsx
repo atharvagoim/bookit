@@ -75,8 +75,6 @@ describe('poster cards', () => {
     mockApi({ 'GET /api/events': page(events) });
     renderApp('/');
     await screen.findByRole('heading', { name: 'Coming soon' });
-    // The first event is the featured one; the rest are cards.
-    expect(screen.getAllByRole('article')).toHaveLength(5);
-    expect(screen.getByRole('button', { name: 'Book Show 0' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(6);
   });
 });

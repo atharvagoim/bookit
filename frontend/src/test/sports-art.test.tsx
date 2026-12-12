@@ -2,10 +2,10 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { imageFor, SPORTS_BANNER, SPORTS_POSTERS } from '../lib/artwork';
+import { imageFor, SPORTS_POSTERS } from '../lib/artwork';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
-const poster = (code: string, name: string) => imageFor(code, 'sports', 'portrait', name);
+const poster = (code: string, name: string) => imageFor(code, 'sports', name);
 
 describe('sports artwork', () => {
   it('ships five posters and the wide banner as web-sized JPEGs', () => {
@@ -16,7 +16,7 @@ describe('sports artwork', () => {
       'marathon',
       'general',
     ]);
-    for (const src of [...Object.values(SPORTS_POSTERS), SPORTS_BANNER]) {
+    for (const src of Object.values(SPORTS_POSTERS)) {
       const file = resolve(__dirname, '../../public' + src);
       expect(existsSync(file), src).toBe(true);
       expect(readFileSync(file).subarray(0, 2).toString('hex')).toBe('ffd8');
@@ -49,11 +49,7 @@ describe('sports artwork', () => {
     expect(poster('X-3', 'Five-a-side Football')).toBe(SPORTS_POSTERS.football);
   });
 
-  it('uses the sports banner wherever a wide picture is shown', () => {
-    expect(imageFor('SPT-DERBY', 'sports', 'wide', 'City Football Derby')).toBe(SPORTS_BANNER);
-  });
-
-  it('shows the poster on the card and the banner on the event page', async () => {
+  it('shows the poster on the card', async () => {
     const match = anEvent({
       id: 's1',
       eventCode: 'SPT-DERBY',
@@ -63,14 +59,9 @@ describe('sports artwork', () => {
     signIn();
     mockApi({
       'GET /api/events/search': page([match]),
-      'GET /api/events/s1': { body: { data: match } },
     });
-    const user = renderApp('/events');
+    renderApp('/events');
     const card = await screen.findByRole('article');
     expect(card.querySelector('img')).toHaveAttribute('src', SPORTS_POSTERS.football);
-
-    await user.click(screen.getByRole('link', { name: 'City Football Derby' }));
-    await screen.findByRole('heading', { level: 1, name: 'City Football Derby' });
-    expect(document.querySelector('main img')).toHaveAttribute('src', SPORTS_BANNER);
   });
 });

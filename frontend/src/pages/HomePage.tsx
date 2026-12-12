@@ -1,18 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/endpoints';
-import { Dialog } from '../components/Dialog';
 import { EmptyState, ErrorState, Loading } from '../components/states';
 import { useSession } from '../features/auth/useSession';
-import { BookingForm } from '../features/bookings/BookingForm';
 import { EventGrid } from '../features/events/EventGrid';
-import { Banner } from '../features/home/Banner';
 import { categoryLabel } from '../lib/format';
 import { PHOTOS } from '../lib/photos';
-import { CATEGORIES, type EventDetails } from '../lib/types';
-
-const FEATURED = 3;
+import { CATEGORIES } from '../lib/types';
 
 function Welcome() {
   const collage = (['concert', 'festival', 'sports', 'theatre'] as const).map((category) =>
@@ -51,9 +45,8 @@ function Welcome() {
 function Discover() {
   const upcoming = useQuery({
     queryKey: ['events', 'home'],
-    queryFn: () => api.upcomingEvents(15),
+    queryFn: () => api.upcomingEvents(12),
   });
-  const [booking, setBooking] = useState<EventDetails | null>(null);
 
   if (upcoming.isPending) return <Loading label="Finding events" />;
   if (upcoming.isError) {
@@ -67,17 +60,14 @@ function Discover() {
       </EmptyState>
     );
   }
-  // The first is featured in the banner and leads it; the grids start after it.
-  const [, ...rest] = all;
-  const soon = rest.slice(0, 8);
-  const more = rest.slice(8, 12);
+  const soon = all.slice(0, 8);
+  const more = all.slice(8, 12);
 
   return (
     <>
-      <h1 className="sr-only">What’s happening across India?</h1>
-      <Banner events={all.slice(0, FEATURED)} onBook={setBooking} />
+      <h1 className="mb-6 text-5xl">What’s happening across India?</h1>
 
-      <nav aria-label="Categories" className="my-8 flex gap-2 overflow-x-auto pb-1">
+      <nav aria-label="Categories" className="mb-8 flex gap-2 overflow-x-auto pb-1">
         {CATEGORIES.map((category) => (
           <Link key={category} to={`/events?category=${category}`} className="btn-secondary">
             {categoryLabel(category)}
@@ -104,12 +94,6 @@ function Discover() {
           </h2>
           <EventGrid events={more} />
         </section>
-      )}
-
-      {booking && (
-        <Dialog title={booking.name} onClose={() => setBooking(null)}>
-          <BookingForm key={booking.id} event={booking} />
-        </Dialog>
       )}
     </>
   );

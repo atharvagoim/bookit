@@ -7,7 +7,7 @@ import { photoFor } from '../lib/photos';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
 const poster = (code: string, name: string, category: 'concert' | 'festival' = 'concert') =>
-  imageFor(code, category, 'portrait', name);
+  imageFor(code, category, name);
 
 /** The concerts in the sample catalogue that no name rule claims. */
 const others = [
@@ -63,12 +63,9 @@ describe('concert posters', () => {
     expect(poster('CON-MONSOON', 'x')).toBe(poster('CON-MONSOON', 'x'));
   });
 
-  it('keeps photos for other festivals and for wide pictures', () => {
+  it('keeps photos for other festivals', () => {
     expect(poster('FST-ZIRO', 'Ziro Festival of Music', 'festival')).toBe(
       photoFor('FST-ZIRO', 'festival').src,
-    );
-    expect(imageFor('CON-MONSOON', 'concert', 'wide', 'x')).toBe(
-      photoFor('CON-MONSOON', 'concert').src,
     );
   });
 

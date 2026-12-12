@@ -59,17 +59,6 @@ describe('photos in the app', () => {
     expect(card.querySelector('svg')).not.toBeNull();
   });
 
-  it('shows the photo on the event page too', async () => {
-    signIn();
-    mockApi({ 'GET /api/events/e1': { body: { data: event } } });
-    renderApp('/events/e1');
-    await screen.findByRole('heading', { name: event.name });
-    expect(document.querySelector('main img')).toHaveAttribute(
-      'src',
-      photoFor('WRK-X', 'workshop').src,
-    );
-  });
-
   it('lists the credits on a page anyone can open from the footer', async () => {
     mockApi({});
     const user = renderApp('/');
