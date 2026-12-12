@@ -36,7 +36,9 @@ export function EventCard({ event }: { event: EventDetails }) {
       </h3>
       <p className="text-ink/80 mt-1 truncate text-sm">{event.venue}</p>
       <p className="text-muted mt-1 text-sm">{categoryLabel(event.category)}</p>
-      <p className="text-muted mt-1 text-sm">{formatPrice(event.ticketPrice)}</p>
+      <p className="text-moss mt-1 text-sm font-semibold">
+        {Number(event.ticketPrice) > 0 ? `From ${formatPrice(event.ticketPrice)}` : 'Free'}
+      </p>
     </article>
   );
 }
