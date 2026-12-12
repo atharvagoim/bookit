@@ -31,20 +31,16 @@ describe('floating Ask AI button', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('is a liquid glass pill with a sparkle orb and a chevron that flips when open', async () => {
+  it('keeps its simple sparkle and label, on glass, with no orb or chevron', async () => {
     signIn();
     mockApi(events);
-    const user = renderApp('/events');
+    renderApp('/events');
     await screen.findByText('Jazz Night');
     const button = launcher();
     expect(button.className).toContain('liquid-glass');
-    const orb = button.querySelector('[data-part="orb"]')!;
-    expect(orb.querySelector('linearGradient')).not.toBeNull();
-    const chevron = button.querySelector('[data-part="chevron"]')!;
-    expect(chevron).toHaveAttribute('aria-hidden', 'true');
-    expect(chevron.getAttribute('class')).not.toContain('rotate-180');
-    await user.click(button);
-    expect(chevron.getAttribute('class')).toContain('rotate-180');
+    expect(button.className).toContain('text-brand');
+    expect(button.querySelectorAll('svg')).toHaveLength(1);
+    expect(button.querySelector('[data-part]')).toBeNull();
   });
 
   it('opens a panel ready for typing and shows the answer as plain text', async () => {
