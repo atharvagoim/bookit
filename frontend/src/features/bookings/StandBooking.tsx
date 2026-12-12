@@ -52,15 +52,19 @@ export function StandBooking({ event }: { event: EventDetails }) {
   return (
     <div className="mt-6 grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)_17rem] lg:grid-rows-[auto_1fr]">
       <section aria-label="Match" className="panel p-5 lg:col-start-1 lg:row-start-1">
-        <EventImage
-          seed={event.eventCode}
-          name={event.name}
-          category={event.category}
-          className="mx-auto w-32 rounded-xl"
-        />
-        <h1 className="mt-4 text-3xl">{event.name}</h1>
-        <p className="mt-2 text-sm">{formatDate(event.eventDate)}</p>
-        <p className="text-sm">{event.venue}</p>
+        <div className="flex gap-4 lg:block">
+          <EventImage
+            seed={event.eventCode}
+            name={event.name}
+            category={event.category}
+            className="h-fit w-24 shrink-0 rounded-xl lg:mx-auto lg:w-32"
+          />
+          <div className="min-w-0">
+            <h1 className="text-2xl break-words sm:text-3xl lg:mt-4">{event.name}</h1>
+            <p className="mt-2 text-sm">{formatDate(event.eventDate)}</p>
+            <p className="text-sm">{event.venue}</p>
+          </div>
+        </div>
       </section>
 
       <section
