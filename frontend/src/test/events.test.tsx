@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
 describe('event browsing', () => {
-  it('shows loading, then events with Book disabled when sold out or started', async () => {
+  it('shows loading, then events flagged when sold out or started', async () => {
     signIn();
     mockApi({
       'GET /api/events/search': page([
@@ -18,9 +18,9 @@ describe('event browsing', () => {
     });
     renderApp('/events');
     expect(screen.getByRole('status')).toHaveTextContent('Searching');
-    expect(await screen.findByRole('button', { name: 'Book Jazz Night' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Book Sold Show' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Book Live Now' })).toBeDisabled();
+    expect(await screen.findByRole('link', { name: 'Jazz Night' })).toBeInTheDocument();
+    expect(screen.getByText('Sold out')).toBeInTheDocument();
+    expect(screen.getByText('Started')).toBeInTheDocument();
   });
 
   it('offers a retry when loading fails', async () => {
