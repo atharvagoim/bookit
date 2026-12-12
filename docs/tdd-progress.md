@@ -105,6 +105,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Movie posters                             | 3         | `a97da48` | `ac8ce8a` |                                                                                                            |
 | Coffee workshop poster                    | 4         | `e812bfa` | `e27e891` | 3 of 4 failed first.                                                                                       |
 | Other workshop posters                    | 12        | `22ef391` | `ccd9e83` | 12 failed first. Three older tests moved their ordinary-photo example from a workshop to a conference.     |
+| Festival posters                          | 14        | `b991c57` | `fe1b16a` | 12 of 14 failed first; the two for unchanged behaviour already passed.                                     |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
