@@ -12,16 +12,18 @@ const ORDERS = [
 export function SortMenu({
   value,
   onChange,
+  className,
 }: {
   value: string;
   onChange: (value: string) => void;
+  className?: string;
 }) {
   const listId = useId();
   const { open, close, boxProps, toggleProps } = useDropdown();
   const shown = ORDERS.find(([order]) => order === value)?.[1] ?? ORDERS[0][1];
 
   return (
-    <div {...boxProps} className="relative ml-auto">
+    <div {...boxProps} className={`relative ${className ?? ''}`}>
       <button
         {...toggleProps}
         type="button"
@@ -30,7 +32,7 @@ export function SortMenu({
         aria-controls={listId}
         className="border-line hover:border-brand flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm"
       >
-        <span className="text-muted">Sort by</span>
+        <span className="text-muted hidden min-[360px]:inline">Sort by</span>
         <span className="text-brand font-semibold">{shown}</span>
         <svg viewBox="0 0 12 8" className="text-brand w-3" aria-hidden="true">
           <path
@@ -43,7 +45,10 @@ export function SortMenu({
         </svg>
       </button>
       {open && (
-        <div id={listId} className="absolute top-full right-0 z-30 w-52 pt-2">
+        <div
+          id={listId}
+          className="absolute top-full left-0 z-30 w-52 pt-2 lg:right-0 lg:left-auto"
+        >
           <ul aria-label="Sort orders" className={menuPanel}>
             {ORDERS.map(([order, label]) => (
               <li key={label}>

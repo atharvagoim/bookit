@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { categoryLabel } from '../../lib/format';
 import { CATEGORIES } from '../../lib/types';
 import { datePresets, PRICE_RANGES } from './filterOptions';
@@ -69,44 +69,67 @@ function Group({
   );
 }
 
+/** Opens the filters where there is no room to keep them beside the events. */
+export function FiltersButton({
+  shown,
+  controls,
+  onToggle,
+}: {
+  shown: boolean;
+  controls: string;
+  onToggle: () => void;
+}) {
+  const name = shown ? 'Hide filters' : 'Show filters';
+
+  return (
+    <button
+      type="button"
+      aria-label={name}
+      title={name}
+      aria-expanded={shown}
+      aria-controls={controls}
+      onClick={onToggle}
+      className={`ml-auto flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold lg:hidden ${
+        shown ? 'border-brand bg-brand text-white' : 'border-line text-brand hover:border-brand'
+      }`}
+    >
+      <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+        <path
+          d="M4 5h16l-6 7.5V19l-4 2v-8.5z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
+      Filters
+    </button>
+  );
+}
+
 export function FilterSidebar({
+  id,
+  shown,
+  className,
   filters,
   onChange,
 }: {
+  id: string;
+  /** Only matters on narrow screens; wide ones always show the filters. */
+  shown: boolean;
+  className?: string;
   filters: Filters;
   onChange: (values: Partial<Filters>) => void;
 }) {
-  const [shown, setShown] = useState(false);
-  const bodyId = useId();
   const shared = { filters, onChange };
-  const toggleName = shown ? 'Hide filters' : 'Show filters';
 
   return (
-    <aside aria-label="Filters" className="h-fit lg:sticky lg:top-6">
-      <div className="mb-3 lg:hidden">
-        <button
-          type="button"
-          aria-expanded={shown}
-          aria-controls={bodyId}
-          onClick={() => setShown(!shown)}
-          aria-label={toggleName}
-          title={toggleName}
-          className={`grid size-11 cursor-pointer place-items-center rounded-full border lg:hidden ${
-            shown ? 'border-brand bg-brand text-white' : 'border-line text-brand hover:border-brand'
-          }`}
-        >
-          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-            <path
-              d="M4 5h16l-6 7.5V19l-4 2v-8.5z"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-      </div>
-      <div id={bodyId} className={`space-y-3 lg:block ${shown ? 'block' : 'hidden'}`}>
+    <aside
+      id={id}
+      aria-label="Filters"
+      className={`h-fit lg:sticky lg:top-6 lg:block ${shown ? 'block' : 'hidden'} ${className ?? ''}`}
+    >
+      <div className="space-y-3">
         <Group
           {...shared}
           title="Date"
