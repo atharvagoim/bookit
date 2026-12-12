@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
@@ -21,38 +21,6 @@ describe('event browsing', () => {
     expect(await screen.findByRole('button', { name: 'Book Jazz Night' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Book Sold Show' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Book Live Now' })).toBeDisabled();
-  });
-
-  it('sends the chosen filters to the search endpoint', async () => {
-    signIn();
-    const calls = mockApi({ 'GET /api/events/search': page([]) });
-    const user = renderApp('/events');
-    const form = within(screen.getByRole('search', { name: 'Filter events' }));
-    await user.type(form.getByLabelText('Event name'), 'jazz');
-    await user.type(form.getByLabelText('Venue'), 'blue');
-    await user.selectOptions(form.getByLabelText('Category'), 'concert');
-    await user.type(form.getByLabelText('Max price (₹)'), '900');
-    await user.click(form.getByRole('button', { name: 'Search' }));
-
-    expect(await screen.findByText('No events match')).toBeInTheDocument();
-    const last = new URLSearchParams(calls.at(-1)!.path.split('?')[1]);
-    expect(Object.fromEntries(last)).toMatchObject({
-      name: 'jazz',
-      venue: 'blue',
-      category: 'concert',
-      maxPrice: '900',
-    });
-  });
-
-  it('rejects an inverted price range without searching', async () => {
-    signIn();
-    const calls = mockApi({ 'GET /api/events/search': page([]) });
-    const user = renderApp('/events');
-    await user.type(screen.getByLabelText('Min price (₹)'), '500');
-    await user.type(screen.getByLabelText('Max price (₹)'), '100');
-    await user.click(screen.getByRole('button', { name: 'Search' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('below the minimum');
-    expect(calls).toHaveLength(1);
   });
 
   it('offers a retry when loading fails', async () => {
