@@ -37,6 +37,13 @@ const fields = z.object({
   RATE_LIMIT_AI: count(20),
   RATE_LIMIT_SEARCH: count(120),
   RATE_LIMIT_BOOK: count(30),
+  /** Database connections per process; processes times this must fit the pooler's limit. */
+  DB_POOL_MAX: count(10),
+  DB_CONNECT_TIMEOUT_MS: count(3000),
+  DB_LOCK_TIMEOUT_MS: count(2000),
+  AUTH_CACHE_SECONDS: z.coerce.number().int().min(0).max(60).default(10),
+  /** Connections the operating system may hold waiting to be accepted during a burst. */
+  LISTEN_BACKLOG: count(2048),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
 });

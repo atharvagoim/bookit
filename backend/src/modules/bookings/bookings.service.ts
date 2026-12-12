@@ -1,4 +1,5 @@
-import type { Database } from '../../db/client.js';
+import { sql } from 'drizzle-orm';
+import type { Database, Transaction } from '../../db/client.js';
 import type { BookingRow, EventRow } from '../../db/schema.js';
 import {
   conflict,
@@ -29,7 +30,14 @@ export class BookingsService {
     private readonly db: Database,
     private readonly clock: Clock,
     private readonly cache: EventCache = new EventCache(),
+    /** How long a booking waits for a busy event before asking the customer to retry. */
+    private readonly lockTimeoutMs = 2000,
   ) {}
+
+  /** Applies to this transaction only, so it works through any connection pooler. */
+  private limitLockWait(tx: Transaction) {
+    return tx.execute(sql`select set_config('lock_timeout', ${`${this.lockTimeoutMs}ms`}, true)`);
+  }
 
   /**
    * Books tickets atomically. The event row lock makes concurrent requests queue, so each
@@ -46,23 +54,29 @@ export class BookingsService {
   private async bookInDatabase({ userId, eventId, tickets, idempotencyKey }: BookCommand) {
     try {
       return await this.db.transaction(async (tx) => {
-        const event = await eventsRepository.lockById(tx, eventId);
+        await this.limitLockWait(tx);
+        const now = this.clock();
+        // One statement checks and takes the seats. It locks the event row until commit, so
+        // concurrent requests queue here and each sees what the one before it left.
+        const reserved = await eventsRepository.reserveSeats(tx, eventId, tickets, now);
+        const event = reserved ?? (await eventsRepository.findById(tx, eventId));
         if (!event) throw notFound('Event');
 
         if (idempotencyKey) {
           const previous = await repository.findByIdempotencyKey(tx, userId, idempotencyKey);
           if (previous) {
             if (previous.eventId !== eventId || previous.tickets !== tickets) throw keyReused();
+            // A retry: give back what this attempt just took.
+            if (reserved) await eventsRepository.adjustAvailableSeats(tx, eventId, tickets);
             return { booking: this.toDto(previous, event), replayed: true };
           }
         }
 
-        const now = this.clock();
-        if (hasStarted(event.eventDate, now)) {
-          throw conflict('EVENT_STARTED', 'This event has already started and cannot be booked');
-        }
-        if (event.availableSeats === 0) throw conflict('SOLD_OUT', 'This event is sold out');
-        if (tickets > event.availableSeats) {
+        if (!reserved) {
+          if (hasStarted(event.eventDate, now)) {
+            throw conflict('EVENT_STARTED', 'This event has already started and cannot be booked');
+          }
+          if (event.availableSeats === 0) throw conflict('SOLD_OUT', 'This event is sold out');
           throw conflict(
             'INSUFFICIENT_SEATS',
             `Only ${event.availableSeats} seat(s) are still available`,
@@ -70,17 +84,16 @@ export class BookingsService {
           );
         }
 
-        await eventsRepository.adjustAvailableSeats(tx, eventId, -tickets);
         const booking = await repository.insert(tx, {
           userId,
           eventId,
           tickets,
-          unitPriceSnapshot: event.ticketPrice,
-          totalPrice: multiplyMoney(event.ticketPrice, tickets),
+          unitPriceSnapshot: reserved.ticketPrice,
+          totalPrice: multiplyMoney(reserved.ticketPrice, tickets),
           idempotencyKey,
           bookedAt: now,
         });
-        return { booking: this.toDto(booking, event), replayed: false };
+        return { booking: this.toDto(booking, reserved), replayed: false };
       });
     } catch (error) {
       // Same key raced across two different events: the unique index rejected the second.
@@ -97,6 +110,7 @@ export class BookingsService {
 
   private cancelInDatabase(userId: string, bookingId: string) {
     return this.db.transaction(async (tx) => {
+      await this.limitLockWait(tx);
       // Unlocked read to find the event, then lock event before booking: the same order
       // as book(), which rules out deadlocks between the two.
       const found = await repository.findById(tx, bookingId);

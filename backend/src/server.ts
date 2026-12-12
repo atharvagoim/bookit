@@ -12,6 +12,7 @@ const logger = pino({ level: env.LOG_LEVEL });
 const { db, pool } = createDatabase(
   env.DATABASE_URL,
   sslOptions(env.DATABASE_SSL, env.DATABASE_CA_CERT),
+  { max: env.DB_POOL_MAX, connectTimeoutMs: env.DB_CONNECT_TIMEOUT_MS },
 );
 pool.on('error', () => logger.error('Idle database connection failed'));
 
@@ -20,6 +21,8 @@ const app = createApp({
   logger,
   corsOrigins: env.CORS_ORIGINS,
   trustProxy: env.TRUST_PROXY,
+  authCacheSeconds: env.AUTH_CACHE_SECONDS,
+  lockTimeoutMs: env.DB_LOCK_TIMEOUT_MS,
   ...createRedis(env, logger),
   cacheTtls: {
     listSeconds: env.CACHE_TTL_LIST_SECONDS,
@@ -47,7 +50,9 @@ const app = createApp({
   }),
 });
 
-const server = app.listen(env.PORT, () => logger.info({ port: env.PORT }, 'API listening'));
+const server = app.listen({ port: env.PORT, backlog: env.LISTEN_BACKLOG }, () =>
+  logger.info({ port: env.PORT }, 'API listening'),
+);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {

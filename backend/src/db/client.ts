@@ -18,7 +18,23 @@ export function sslOptions(mode: Env['DATABASE_SSL'], caCertPath?: string): pg.P
   };
 }
 
-export function createDatabase(connectionString: string, ssl: pg.PoolConfig['ssl'] = false) {
-  const pool = new pg.Pool({ connectionString, ssl, max: 10, connectionTimeoutMillis: 10_000 });
+export interface PoolOptions {
+  /** Connections this process may hold. All processes together must fit the database's limit. */
+  max?: number;
+  /** How long a request waits for a free connection before being told to retry. */
+  connectTimeoutMs?: number;
+}
+
+export function createDatabase(
+  connectionString: string,
+  ssl: pg.PoolConfig['ssl'] = false,
+  { max = 10, connectTimeoutMs = 3000 }: PoolOptions = {},
+) {
+  const pool = new pg.Pool({
+    connectionString,
+    ssl,
+    max,
+    connectionTimeoutMillis: connectTimeoutMs,
+  });
   return { pool, db: drizzle(pool, { schema }) };
 }

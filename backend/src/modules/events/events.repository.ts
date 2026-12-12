@@ -101,6 +101,24 @@ export async function addSeats(
   return row;
 }
 
+/**
+ * Takes seats only if enough are left and the event has not started, in a single statement.
+ * Returns the event as it is afterwards, or undefined if nothing was taken.
+ */
+export async function reserveSeats(
+  tx: Transaction,
+  id: string,
+  seats: number,
+  now: Date,
+): Promise<EventRow | undefined> {
+  const [row] = await tx
+    .update(events)
+    .set({ availableSeats: sql`${events.availableSeats} - ${seats}`, updatedAt: sql`now()` })
+    .where(and(eq(events.id, id), gte(events.availableSeats, seats), gt(events.eventDate, now)))
+    .returning();
+  return row;
+}
+
 export async function adjustAvailableSeats(tx: Transaction, id: string, delta: number) {
   await tx
     .update(events)

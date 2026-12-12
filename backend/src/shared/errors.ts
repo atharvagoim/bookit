@@ -32,5 +32,24 @@ export function pgErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
+/** Lock not available, or a statement cancelled for running too long. */
+const PG_BUSY_CODES = new Set(['55P03', '57014']);
+
+/** True when the request failed only because the system is loaded: retrying shortly can work. */
+export function isBusy(error: unknown): boolean {
+  if (PG_BUSY_CODES.has(pgErrorCode(error) ?? '')) return true;
+  for (let current = error; current instanceof Error; current = current.cause) {
+    // What node-postgres says when no pooled connection becomes free in time.
+    if (
+      /timeout exceeded when trying to connect|Connection terminated due to connection timeout/.test(
+        current.message,
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export const PG_UNIQUE_VIOLATION = '23505';
 export const PG_FOREIGN_KEY_VIOLATION = '23503';

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import cors from 'cors';
+import { sql } from 'drizzle-orm';
 import express, { Router } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
@@ -30,6 +31,7 @@ import { AuthService } from './modules/auth/auth.service.js';
 import type { TokenVerifier } from './modules/auth/token-verifier.js';
 import { bookEventHandler, bookingRoutes } from './modules/bookings/bookings.routes.js';
 import { BookingsService } from './modules/bookings/bookings.service.js';
+import { cachedUserLookup } from './modules/users/user-cache.js';
 import { eventRoutes } from './modules/events/events.routes.js';
 import { EventCache, type EventCacheTtls } from './modules/events/events.cache.js';
 import { EventsService } from './modules/events/events.service.js';
@@ -54,6 +56,9 @@ export interface AppDependencies {
   /** Absent when Redis is not configured; reads then always go to the database. */
   cache?: ReadCache;
   cacheTtls?: EventCacheTtls;
+  /** How long a customer's account is remembered between requests; 0 reads it every time. */
+  authCacheSeconds?: number;
+  lockTimeoutMs?: number;
 }
 
 export const openApiDocument = (): Record<string, unknown> =>
@@ -75,6 +80,8 @@ export function createApp({
   limiterFactory,
   cache,
   cacheTtls,
+  authCacheSeconds = 0,
+  lockTimeoutMs,
 }: AppDependencies) {
   const app = express();
   const limits = { ...DEFAULT_LIMITS, ...rateLimits };
@@ -112,19 +119,30 @@ export function createApp({
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+  // For load balancers: unlike /health, this says whether requests can actually be served.
+  app.get('/health/ready', async (_req, res) => {
+    try {
+      await db.execute(sql`select 1`);
+      res.json({ status: 'ready' });
+    } catch {
+      res.status(503).json({ status: 'unavailable' });
+    }
+  });
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument()));
 
   app.use(limiter('general', limits.general));
   app.use(express.json({ limit: '10kb' }));
 
-  const requireUser = authenticate(tokenVerifier, db);
+  const userLookup = cachedUserLookup(db, authCacheSeconds, () => clock().getTime());
+  const requireUser = authenticate(tokenVerifier, db, userLookup);
+  const requireFreshUser = authenticate(tokenVerifier, db);
   const eventCache = new EventCache(cache, cacheTtls);
   const events = new EventsService(db, clock, eventCache);
-  const bookings = new BookingsService(db, clock, eventCache);
+  const bookings = new BookingsService(db, clock, eventCache, lockTimeoutMs);
 
   app.use(
     '/api/auth',
-    authRoutes(new AuthService(authProvider, db), requireUser, limiter('auth', limits.auth)),
+    authRoutes(new AuthService(authProvider, db), requireFreshUser, limiter('auth', limits.auth)),
   );
 
   const eventsRouter = Router();

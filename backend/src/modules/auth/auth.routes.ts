@@ -8,6 +8,7 @@ export function authRoutes(
   authenticate: RequestHandler,
   limiter: RequestHandler,
 ): Router {
+  // `authenticate` here must read the account afresh: this route answers "what is my role now?"
   const router = Router();
 
   router.post('/register', limiter, async (req, res) => {
