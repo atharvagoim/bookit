@@ -38,6 +38,7 @@ const WORKSHOPS: [RegExp, keyof typeof WORKSHOP_POSTERS][] = [
 export const FESTIVAL_POSTERS = {
   food: '/festivals/food.jpg',
   light: '/festivals/light.jpg',
+  books: '/festivals/books.jpg',
   general: '/festivals/general.jpg',
 } as const;
 
@@ -117,6 +118,7 @@ export function imageFor(seed: string, category: Category, name = ''): string {
   if (category === 'festival' && !MUSIC_FESTIVALS.test(name)) {
     if (/food/i.test(name)) return FESTIVAL_POSTERS.food;
     if (/\blights?\b/i.test(name)) return FESTIVAL_POSTERS.light;
+    if (/\bbooks?\b/i.test(name)) return FESTIVAL_POSTERS.books;
     return FESTIVAL_POSTERS.general;
   }
   if (category === 'sports') {
