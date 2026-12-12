@@ -25,7 +25,7 @@ export function CategoryMenu() {
         aria-controls={listId}
         className="flex size-6 cursor-pointer items-center justify-center rounded-full"
       >
-        <svg viewBox="0 0 12 8" className="w-3" aria-hidden="true">
+        <svg viewBox="0 0 12 8" className="w-2" aria-hidden="true">
           <path
             d="m1 1.5 5 5 5-5"
             fill="none"

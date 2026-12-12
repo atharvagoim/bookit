@@ -34,7 +34,7 @@ export function SortMenu({
       >
         <span className="text-muted hidden min-[360px]:inline">Sort by</span>
         <span className="text-brand font-semibold">{shown}</span>
-        <svg viewBox="0 0 12 8" className="text-brand w-3" aria-hidden="true">
+        <svg viewBox="0 0 12 8" className="text-brand w-2" aria-hidden="true">
           <path
             d="m1 1.5 5 5 5-5"
             fill="none"
