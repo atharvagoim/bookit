@@ -45,7 +45,7 @@ describe('one search, in the top bar', () => {
     signIn();
     mockApi({ 'GET /api/events': page([anEvent()]) });
     renderApp('/');
-    await screen.findByRole('heading', { name: 'Coming soon' });
+    await screen.findByRole('heading', { name: 'What’s happening across India?' });
     expect(screen.queryByRole('search', { name: 'Find events' })).not.toBeInTheDocument();
   });
 

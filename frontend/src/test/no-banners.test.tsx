@@ -16,7 +16,7 @@ describe('no banners', () => {
     signIn();
     mockApi({ 'GET /api/events': page(events) });
     renderApp('/');
-    await screen.findByRole('heading', { name: 'Coming soon' });
+    await screen.findByRole('heading', { name: 'What’s happening across India?' });
     expect(screen.queryByRole('region', { name: 'Featured events' })).not.toBeInTheDocument();
     // Every event is a card, including the first one.
     expect(screen.getAllByRole('article')).toHaveLength(events.length);

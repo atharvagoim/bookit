@@ -30,7 +30,7 @@ test('capture application screens', async ({ page }) => {
   await shot(page, '02-events');
 
   await page.getByRole('link', { name: 'Bookit home' }).click();
-  await expect(page.getByText('Coming soon')).toBeVisible();
+  await expect(page.getByText('What’s happening across India?')).toBeVisible();
   await shot(page, '03-home');
 
   const search = page.getByRole('searchbox', { name: 'Search events' });

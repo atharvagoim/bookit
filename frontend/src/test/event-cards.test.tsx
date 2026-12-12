@@ -74,7 +74,7 @@ describe('poster cards', () => {
     const events = Array.from({ length: 6 }, (_, i) => show({ id: `h${i}`, name: `Show ${i}` }));
     mockApi({ 'GET /api/events': page(events) });
     renderApp('/');
-    await screen.findByRole('heading', { name: 'Coming soon' });
+    await screen.findByRole('heading', { name: 'What’s happening across India?' });
     expect(screen.getAllByRole('article')).toHaveLength(6);
   });
 });
