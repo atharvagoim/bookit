@@ -103,6 +103,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Concert posters                           | 5         | `fc9946c` | `d86c514` | The photo and comedy tests moved their ordinary-photo example from a concert to a workshop.                |
 | Banners removed                           | 9         | `f87fd82` | `f0ee573` | The banner tests, and the home "Book" regression test that depended on the banner, were deleted with them. |
 | Movie posters                             | 3         | `a97da48` | `ac8ce8a` |                                                                                                            |
+| Coffee workshop poster                    | 4         | `e812bfa` | `e27e891` | 3 of 4 failed first.                                                                                       |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
