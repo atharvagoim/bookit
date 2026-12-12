@@ -16,27 +16,6 @@ const Sparkle = () => (
   </svg>
 );
 
-/** A dark glass bead with a four-point sparkle, warm on top and blue below. */
-function Orb() {
-  const gradient = useId();
-  return (
-    <span data-part="orb" className="liquid-orb grid size-11 place-items-center rounded-full">
-      <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
-        <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0.1" stopColor="#ff5a36" />
-          <stop offset="0.35" stopColor="#ffb066" />
-          <stop offset="0.55" stopColor="#ffffff" />
-          <stop offset="0.9" stopColor="#1f6bff" />
-        </linearGradient>
-        <path
-          d="M12 1.5C13 8 16 11 22.5 12C16 13 13 16 12 22.5C11 16 8 13 1.5 12C8 11 11 8 12 1.5Z"
-          fill={`url(#${gradient})`}
-        />
-      </svg>
-    </span>
-  );
-}
-
 function Panel({
   chat,
   onClose,
@@ -113,25 +92,10 @@ export function AskAiButton() {
         type="button"
         aria-expanded={shown}
         onClick={toggle}
-        className="liquid-glass flex cursor-pointer items-center gap-3 rounded-full py-1.5 pr-5 pl-1.5 text-lg font-semibold text-white transition-transform hover:scale-105"
+        className="liquid-glass text-brand flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-5 font-bold transition-transform hover:scale-105"
       >
-        <Orb />
+        <Sparkle />
         Ask AI
-        <svg
-          data-part="chevron"
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className={`size-5 transition-transform ${shown ? 'rotate-180' : ''}`}
-        >
-          <path
-            d="M6 9l6 6 6-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
       </button>
     </div>
   );
