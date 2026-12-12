@@ -5,7 +5,7 @@ import { useSession } from '../features/auth/useSession';
 import { AccountMenu } from '../features/header/AccountMenu';
 import { CitySelect } from '../features/header/CitySelect';
 import { HeaderSearch } from '../features/header/HeaderSearch';
-import { Logo } from '../features/header/Logo';
+import { Logo, LogoImage } from '../features/header/Logo';
 import { TopNav } from '../features/header/TopNav';
 
 export function AppLayout() {
@@ -56,9 +56,7 @@ export function AppLayout() {
       </main>
       <footer className="dark-surface bg-ink mt-10 text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8">
-          <p className="poster text-4xl">
-            Book<span className="text-brand">it</span>
-          </p>
+          <LogoImage alt="Bookit" className="h-14" />
           <p className="text-sm text-white/70">
             Event ticket booking · Concerts, festivals, theatre, comedy and sport
           </p>

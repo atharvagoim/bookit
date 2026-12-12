@@ -292,7 +292,9 @@ describe('Bookit logo artwork', () => {
     mockApi({});
     renderApp('/');
     const link = header().getByRole('link', { name: 'Bookit home' });
-    const image = within(link).getByRole('img', { hidden: true });
+    // Decorative: the link already has a name, so the image has an empty alt.
+    const image = link.querySelector('img');
+    expect(image).toHaveAttribute('alt', '');
     expect(image).toHaveAttribute('src', '/bookit-logo.png');
     expect(image).toHaveAttribute('width');
     expect(image).toHaveAttribute('height');
