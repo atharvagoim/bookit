@@ -10,7 +10,9 @@ import { pino } from 'pino';
 import { createApp } from '../../src/app.js';
 import { createDatabase } from '../../src/db/client.js';
 import { createSupabaseTokenVerifier } from '../../src/modules/auth/token-verifier.js';
+import { RedisCache } from '../../src/shared/cache.js';
 import { appUrl, resetDatabase } from '../support/database.js';
+import { FakeCacheStore } from '../support/fake-cache-store.js';
 import {
   LocalAuthProvider,
   signToken,
@@ -47,11 +49,22 @@ const {
 );
 const tokens = await Promise.all(users.map((u) => signToken(u.id)));
 
-const { db, pool } = createDatabase(appUrl(url));
+// The same knobs as the server, so settings can be compared.
+const POOL = Number(process.env.POOL ?? 10);
+const AUTH_CACHE = Number(process.env.AUTH_CACHE ?? 10);
+/** CACHE=memory stands in for Redis without its network round trip. */
+const CACHE = process.env.CACHE === 'memory';
+const { db, pool } = createDatabase(appUrl(url), false, {
+  max: POOL,
+  connectTimeoutMs: 30_000,
+  lockTimeoutMs: 30_000,
+});
 const app = createApp({
   db,
   logger: pino({ level: 'silent' }),
   corsOrigins: [],
+  authCacheSeconds: AUTH_CACHE,
+  cache: CACHE ? new RedisCache({ store: new FakeCacheStore() }) : undefined,
   authProvider: new LocalAuthProvider(owner),
   tokenVerifier: createSupabaseTokenVerifier({
     supabaseUrl: TEST_SUPABASE_URL,
@@ -60,7 +73,10 @@ const app = createApp({
   // Everything here comes from one address, so limits are lifted for the measurement.
   rateLimits: { general: 1e9, auth: 1e9, ai: 1e9, search: 1e9, book: 1e9 },
 });
-const server = app.listen(0);
+const server = app.listen({ port: 0, backlog: 2048 });
+console.log(
+  `settings: users ${USERS}, concurrency ${CONCURRENCY}, pool ${POOL}, auth cache ${AUTH_CACHE}s, event cache ${CACHE ? 'in memory' : 'off'}`,
+);
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
 async function phase(name: string, total: number, request: (i: number) => [string, RequestInit]) {

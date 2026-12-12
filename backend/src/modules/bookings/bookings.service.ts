@@ -1,5 +1,4 @@
-import { sql } from 'drizzle-orm';
-import type { Database, Transaction } from '../../db/client.js';
+import type { Database } from '../../db/client.js';
 import type { BookingRow, EventRow } from '../../db/schema.js';
 import {
   conflict,
@@ -30,14 +29,7 @@ export class BookingsService {
     private readonly db: Database,
     private readonly clock: Clock,
     private readonly cache: EventCache = new EventCache(),
-    /** How long a booking waits for a busy event before asking the customer to retry. */
-    private readonly lockTimeoutMs = 2000,
   ) {}
-
-  /** Applies to this transaction only, so it works through any connection pooler. */
-  private limitLockWait(tx: Transaction) {
-    return tx.execute(sql`select set_config('lock_timeout', ${`${this.lockTimeoutMs}ms`}, true)`);
-  }
 
   /**
    * Books tickets atomically. The event row lock makes concurrent requests queue, so each
@@ -54,7 +46,6 @@ export class BookingsService {
   private async bookInDatabase({ userId, eventId, tickets, idempotencyKey }: BookCommand) {
     try {
       return await this.db.transaction(async (tx) => {
-        await this.limitLockWait(tx);
         const now = this.clock();
         // One statement checks and takes the seats. It locks the event row until commit, so
         // concurrent requests queue here and each sees what the one before it left.
@@ -110,7 +101,6 @@ export class BookingsService {
 
   private cancelInDatabase(userId: string, bookingId: string) {
     return this.db.transaction(async (tx) => {
-      await this.limitLockWait(tx);
       // Unlocked read to find the event, then lock event before booking: the same order
       // as book(), which rules out deadlocks between the two.
       const found = await repository.findById(tx, bookingId);

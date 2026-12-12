@@ -58,7 +58,6 @@ export interface AppDependencies {
   cacheTtls?: EventCacheTtls;
   /** How long a customer's account is remembered between requests; 0 reads it every time. */
   authCacheSeconds?: number;
-  lockTimeoutMs?: number;
 }
 
 export const openApiDocument = (): Record<string, unknown> =>
@@ -81,7 +80,6 @@ export function createApp({
   cache,
   cacheTtls,
   authCacheSeconds = 0,
-  lockTimeoutMs,
 }: AppDependencies) {
   const app = express();
   const limits = { ...DEFAULT_LIMITS, ...rateLimits };
@@ -138,7 +136,7 @@ export function createApp({
   const requireFreshUser = authenticate(tokenVerifier, db);
   const eventCache = new EventCache(cache, cacheTtls);
   const events = new EventsService(db, clock, eventCache);
-  const bookings = new BookingsService(db, clock, eventCache, lockTimeoutMs);
+  const bookings = new BookingsService(db, clock, eventCache);
 
   app.use(
     '/api/auth',
