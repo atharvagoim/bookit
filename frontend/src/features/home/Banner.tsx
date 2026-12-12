@@ -30,6 +30,7 @@ export function Banner({
       <EventImage
         key={event.id}
         seed={event.eventCode}
+        name={event.name}
         category={event.category}
         className="absolute inset-0 -z-20 size-full"
       />

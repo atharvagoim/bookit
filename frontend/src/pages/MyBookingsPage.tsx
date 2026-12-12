@@ -53,6 +53,7 @@ export function MyBookingsPage() {
             <li key={booking.id} className="panel flex flex-col overflow-hidden sm:flex-row">
               <EventImage
                 seed={booking.event.eventCode}
+                name={booking.event.name}
                 category={booking.event.category}
                 className="h-24 w-full sm:h-auto sm:w-32"
               />

@@ -6,11 +6,14 @@ import { EventArt } from './EventArt';
 /** A category photo for the event; the drawn art stands in if the picture cannot load. */
 export function EventImage({
   seed,
+  name,
   category,
   className,
   shape = 'wide',
 }: {
   seed: string;
+  /** Helps pick artwork, for example which sport. */
+  name?: string;
   category: Category;
   className: string;
   shape?: 'wide' | 'portrait';
@@ -21,7 +24,7 @@ export function EventImage({
   }
   return (
     <img
-      src={imageFor(seed, category, shape)}
+      src={imageFor(seed, category, shape, name)}
       alt=""
       loading="lazy"
       onError={() => setFailed(true)}

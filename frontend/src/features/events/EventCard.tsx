@@ -15,6 +15,7 @@ export function EventCard({ event }: { event: EventDetails }) {
       <div className="bg-ink relative overflow-hidden rounded-xl">
         <EventImage
           seed={event.eventCode}
+          name={event.name}
           category={event.category}
           shape="portrait"
           className="block aspect-[3/4] w-full transition-transform group-hover:scale-105"

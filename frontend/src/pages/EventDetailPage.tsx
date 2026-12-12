@@ -24,6 +24,7 @@ export function EventDetailPage() {
       </Link>
       <EventImage
         seed={data.eventCode}
+        name={data.name}
         category={data.category}
         className="mt-4 h-52 w-full rounded-3xl md:h-72"
       />
