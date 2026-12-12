@@ -19,6 +19,7 @@ Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 | `DELETE /api/events/:id`            | Admin         | 409 if bookings exist                                                            |
 | `POST /api/events/:id/add-seats`    | Admin         | `{ "seats": 50 }`                                                                |
 | `POST /api/events/:id/book`         | User          | `{ "tickets": 2 }`, optional `Idempotency-Key`                                   |
+| `GET /api/events/:id/seats`         | User          | Films only. The hall and taken seats; book them with `{ seats: ["A1"] }`         |
 | `GET /api/bookings/me`              | User          |                                                                                  |
 | `POST /api/bookings/:id/cancel`     | Booking owner |                                                                                  |
 | `GET /api/admin/events`             | Admin         | Includes past events                                                             |

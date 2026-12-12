@@ -802,6 +802,17 @@ paths:
       security: []
       responses:
         '204': { description: Signed out }
+  /api/events/{id}/seats:
+    get:
+      tags:
+        - Bookings
+      summary: The seat map of a film and the seats already taken
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: 'rows (label and seat count) and taken seat names' }
+        '401': { description: Missing, invalid or expired token }
+        '404': { description: No such film }
   /api/assistant/ask:
     post:
       tags:

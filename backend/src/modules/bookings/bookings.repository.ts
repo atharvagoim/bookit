@@ -1,6 +1,6 @@
-import { and, count, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { Executor, Transaction } from '../../db/client.js';
-import { bookings, events, profiles, type BookingRow } from '../../db/schema.js';
+import { bookings, bookingSeats, events, profiles, type BookingRow } from '../../db/schema.js';
 import type { Pagination } from '../../shared/validation.js';
 
 export async function findByIdempotencyKey(db: Executor, userId: string, key: string) {
@@ -61,4 +61,40 @@ export async function listAll(db: Executor, { page, limit }: Pagination) {
     db.select({ total: count() }).from(bookings),
   ]);
   return { rows, total: totals?.total ?? 0 };
+}
+
+/** Seats somebody holds now, for one event. */
+export async function takenSeats(db: Executor, eventId: string): Promise<string[]> {
+  const rows = await db
+    .select({ seat: bookingSeats.seat })
+    .from(bookingSeats)
+    .where(and(eq(bookingSeats.eventId, eventId), isNull(bookingSeats.releasedAt)));
+  return rows.map((row) => row.seat);
+}
+
+export async function insertSeats(
+  tx: Transaction,
+  bookingId: string,
+  eventId: string,
+  seats: string[],
+) {
+  await tx.insert(bookingSeats).values(seats.map((seat) => ({ bookingId, eventId, seat })));
+}
+
+export async function releaseSeats(tx: Transaction, bookingId: string, releasedAt: Date) {
+  await tx.update(bookingSeats).set({ releasedAt }).where(eq(bookingSeats.bookingId, bookingId));
+}
+
+/** The seats of each booking, released ones included: they are part of its record. */
+export async function seatsOf(db: Executor, bookingIds: string[]) {
+  const found = new Map<string, string[]>();
+  if (!bookingIds.length) return found;
+  const rows = await db
+    .select({ bookingId: bookingSeats.bookingId, seat: bookingSeats.seat })
+    .from(bookingSeats)
+    .where(inArray(bookingSeats.bookingId, bookingIds));
+  for (const { bookingId, seat } of rows) {
+    found.set(bookingId, [...(found.get(bookingId) ?? []), seat]);
+  }
+  return found;
 }

@@ -32,7 +32,11 @@ import type { LlmProvider } from './modules/ai/llm.provider.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import type { TokenVerifier } from './modules/auth/token-verifier.js';
-import { bookEventHandler, bookingRoutes } from './modules/bookings/bookings.routes.js';
+import {
+  bookEventHandler,
+  bookingRoutes,
+  seatMapHandler,
+} from './modules/bookings/bookings.routes.js';
 import { BookingsService } from './modules/bookings/bookings.service.js';
 import { cachedUserLookup } from './modules/users/user-cache.js';
 import { eventRoutes } from './modules/events/events.routes.js';
@@ -182,6 +186,7 @@ export function createApp({
     ),
   );
   eventsRouter.post('/:id/book', limiter('book', limits.book, MINUTE), bookEventHandler(bookings));
+  eventsRouter.get('/:id/seats', seatMapHandler(bookings));
   eventsRouter.use(eventRoutes(events));
   app.use('/api/events', requireUser, eventsRouter);
   app.use('/api/bookings', requireUser, bookingRoutes(bookings));

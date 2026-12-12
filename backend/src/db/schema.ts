@@ -6,6 +6,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -93,6 +94,28 @@ export const bookings = pgTable(
       'bookings_cancelled_at_matches_status',
       sql`(${t.status} = 'cancelled') = (${t.cancelledAt} is not null)`,
     ),
+  ],
+);
+
+/** The seats of a film booking. Cancelling releases them but keeps the record. */
+export const bookingSeats = pgTable(
+  'booking_seats',
+  {
+    bookingId: uuid('booking_id')
+      .notNull()
+      .references(() => bookings.id, { onDelete: 'cascade' }),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'restrict' }),
+    seat: text('seat').notNull(),
+    releasedAt: timestamptz('released_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.bookingId, t.seat] }),
+    // The last line of defence against selling one seat twice.
+    uniqueIndex('booking_seats_one_holder')
+      .on(t.eventId, t.seat)
+      .where(sql`${t.releasedAt} is null`),
   ],
 );
 

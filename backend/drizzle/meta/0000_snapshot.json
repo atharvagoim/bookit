@@ -137,12 +137,8 @@
           "name": "bookings_user_id_profiles_id_fk",
           "tableFrom": "bookings",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -150,12 +146,8 @@
           "name": "bookings_event_id_events_id_fk",
           "tableFrom": "bookings",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -324,9 +316,7 @@
         "events_event_code_unique": {
           "name": "events_event_code_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "event_code"
-          ]
+          "columns": ["event_code"]
         }
       },
       "policies": {},
@@ -406,9 +396,7 @@
         "profiles_email_unique": {
           "name": "profiles_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -420,31 +408,17 @@
     "public.booking_status": {
       "name": "booking_status",
       "schema": "public",
-      "values": [
-        "confirmed",
-        "cancelled"
-      ]
+      "values": ["confirmed", "cancelled"]
     },
     "public.event_category": {
       "name": "event_category",
       "schema": "public",
-      "values": [
-        "concert",
-        "conference",
-        "sports",
-        "theatre",
-        "comedy",
-        "festival",
-        "workshop"
-      ]
+      "values": ["concert", "conference", "sports", "theatre", "comedy", "festival", "workshop"]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "customer",
-        "admin"
-      ]
+      "values": ["customer", "admin"]
     }
   },
   "schemas": {},

@@ -136,26 +136,18 @@
         "bookings_user_id_profiles_id_fk": {
           "name": "bookings_user_id_profiles_id_fk",
           "tableFrom": "bookings",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "profiles",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "bookings_event_id_events_id_fk": {
           "name": "bookings_event_id_events_id_fk",
           "tableFrom": "bookings",
-          "columnsFrom": [
-            "event_id"
-          ],
+          "columnsFrom": ["event_id"],
           "tableTo": "events",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -323,9 +315,7 @@
       "uniqueConstraints": {
         "events_event_code_unique": {
           "name": "events_event_code_unique",
-          "columns": [
-            "event_code"
-          ],
+          "columns": ["event_code"],
           "nullsNotDistinct": false
         }
       },
@@ -405,9 +395,7 @@
       "uniqueConstraints": {
         "profiles_email_unique": {
           "name": "profiles_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "nullsNotDistinct": false
         }
       },
@@ -420,31 +408,17 @@
     "public.booking_status": {
       "name": "booking_status",
       "schema": "public",
-      "values": [
-        "confirmed",
-        "cancelled"
-      ]
+      "values": ["confirmed", "cancelled"]
     },
     "public.event_category": {
       "name": "event_category",
       "schema": "public",
-      "values": [
-        "concert",
-        "conference",
-        "sports",
-        "theatre",
-        "comedy",
-        "festival",
-        "workshop"
-      ]
+      "values": ["concert", "conference", "sports", "theatre", "comedy", "festival", "workshop"]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "customer",
-        "admin"
-      ]
+      "values": ["customer", "admin"]
     }
   },
   "schemas": {},
