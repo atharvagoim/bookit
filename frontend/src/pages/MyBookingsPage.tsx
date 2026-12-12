@@ -64,6 +64,7 @@ export function MyBookingsPage() {
                 </p>
                 <p className="mt-2 text-sm">
                   {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''} ·{' '}
+                  {booking.seats?.length ? `Seats ${booking.seats.join(', ')} · ` : ''}
                   <strong>{formatMoney(booking.totalPrice)}</strong>
                 </p>
                 <p className="text-muted text-xs">Booked {formatDate(booking.bookedAt)}</p>

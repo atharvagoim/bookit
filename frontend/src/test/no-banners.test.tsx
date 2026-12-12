@@ -25,10 +25,15 @@ describe('no banners', () => {
   it.each(CATEGORIES)('has no picture banner on a %s event page', async (category: Category) => {
     const event = anEvent({ id: 'e1', category, name: 'One night' });
     signIn();
-    mockApi({ 'GET /api/events/e1': { body: { data: event } } });
+    mockApi({
+      'GET /api/events/e1': { body: { data: event } },
+      'GET /api/events/e1/seats': { body: { data: { rows: [], taken: [] } } },
+    });
     renderApp('/events/e1');
     await screen.findByRole('heading', { level: 1, name: 'One night' });
-    expect(document.querySelector('main img, main svg.w-full')).toBeNull();
+    // A film page shows its small poster in the booking summary; that is not a banner.
+    const pictures = [...document.querySelectorAll('main img, main svg.w-full')];
+    expect(pictures.filter((p) => !p.closest('[aria-label="Booking summary"]'))).toEqual([]);
   });
 
   it('ships no banner artwork', () => {

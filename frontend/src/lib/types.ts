@@ -39,7 +39,14 @@ export interface EventDetails extends EventSummary {
   availableSeats: number;
 }
 
+export interface SeatMap {
+  rows: { label: string; seats: number }[];
+  taken: string[];
+}
+
 export interface Booking {
+  /** Chosen seats, for films. */
+  seats?: string[];
   id: string;
   eventId: string;
   tickets: number;

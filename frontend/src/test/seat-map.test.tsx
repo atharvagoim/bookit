@@ -50,10 +50,9 @@ describe('choosing seats for a film', () => {
       expect(screen.getByText(state)).toBeInTheDocument();
     }
     expect(summary().getByRole('heading', { name: 'Ramayana' })).toBeInTheDocument();
-    expect(summary().getByRole('img', { hidden: true })).toHaveAttribute(
-      'src',
-      '/movies/ramayana.jpg',
-    );
+    // The poster is decoration beside its title, so it has no accessible name of its own.
+    const side = screen.getByRole('complementary', { name: 'Booking summary' });
+    expect(side.querySelector('img')).toHaveAttribute('src', '/movies/ramayana.jpg');
     expect(screen.queryByLabelText('Number of tickets')).not.toBeInTheDocument();
   });
 

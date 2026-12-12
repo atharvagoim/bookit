@@ -1,4 +1,4 @@
-import type { Booking, EventDetails, Page, Session, User } from '../lib/types';
+import type { Booking, EventDetails, Page, Session, User, SeatMap } from '../lib/types';
 import { request } from './client';
 
 export type EventPayload = Omit<EventDetails, 'id' | 'totalSeats' | 'availableSeats'>;
@@ -105,6 +105,15 @@ export const api = {
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
         method: 'POST',
         body: { tickets },
+        headers: { 'Idempotency-Key': idempotencyKey },
+      }),
+    ),
+  seatMap: (eventId: string) => unwrap(request<Data<SeatMap>>(`/api/events/${eventId}/seats`)),
+  bookSeats: (eventId: string, seats: string[], idempotencyKey: string) =>
+    unwrap(
+      request<Data<Booking>>(`/api/events/${eventId}/book`, {
+        method: 'POST',
+        body: { seats },
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
