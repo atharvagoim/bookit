@@ -37,7 +37,7 @@ export function AppLayout() {
           <div className="order-1">
             <Logo />
           </div>
-          <TopNav className="order-3 w-full md:order-2 md:w-auto" />
+          <TopNav className="order-3 w-full justify-center md:order-2 md:w-auto md:justify-start" />
           <HeaderSearch className="order-4 w-full md:order-3 md:max-w-md md:flex-1" />
           <div className="order-2 ml-auto flex items-center gap-2 sm:gap-4 md:order-4">
             <CitySelect />
