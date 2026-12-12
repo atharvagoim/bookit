@@ -26,7 +26,7 @@ describe('floating Ask AI button', () => {
     expect(button.parentElement!.className).toMatch(
       /fixed.*right-.*bottom-|fixed.*bottom-.*right-/,
     );
-    expect(button.className).toContain('backdrop-blur');
+    expect(button.className).toContain('liquid-glass');
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
