@@ -7,7 +7,12 @@ import * as users from '../../src/modules/users/users.repository.js';
 vi.mock('../../src/modules/users/users.repository.js');
 
 const db = {} as Database;
-const session: Session = { userId: 'u1', accessToken: 'token', expiresAt: 1_900_000_000 };
+const session: Session = {
+  userId: 'u1',
+  accessToken: 'token',
+  expiresAt: 1_900_000_000,
+  refreshToken: 'refresh',
+};
 const credentials = { email: 'a@example.com', password: 'password123' };
 const profile = { id: 'u1', name: 'Asha', email: 'a@example.com', role: 'customer' as const };
 
@@ -33,6 +38,7 @@ describe('AuthService', () => {
       requiresEmailConfirmation: false,
       accessToken: 'token',
       expiresAt: session.expiresAt,
+      refreshToken: 'refresh',
       user: profile,
     });
   });
