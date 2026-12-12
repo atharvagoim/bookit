@@ -190,7 +190,7 @@ export function AssistantChat({
         <button
           type="submit"
           disabled={asking.isPending}
-          className="btn bg-brand hover:bg-brand/90 w-full text-white"
+          className="btn text-brand from-white/85 via-white/70 to-brand/30 w-full rounded-full border border-white/70 bg-linear-to-br shadow-lg ring-1 shadow-black/15 ring-black/10 backdrop-blur-xl backdrop-saturate-200 transition-transform hover:scale-[1.02]"
         >
           {asking.isPending ? 'Thinking…' : submitLabel}
         </button>
