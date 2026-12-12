@@ -140,24 +140,18 @@ export function AssistantChat({
     <>
       <div className="min-h-0 space-y-3 overflow-y-auto" aria-live="polite">
         {exchanges.length === 0 && !asking.isPending && (
-          <>
-            <p className="text-muted text-sm">
-              I can find events and explain our policies and your bookings. I cannot change or
-              cancel anything.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {SUGGESTIONS.map((suggestion) => (
-                <button
-                  key={suggestion}
-                  type="button"
-                  onClick={() => ask(suggestion)}
-                  className="border-brand/30 text-brand cursor-pointer rounded-full border bg-white/80 px-3 py-1.5 text-xs font-semibold hover:bg-white"
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-          </>
+          <div className="flex flex-wrap gap-2">
+            {SUGGESTIONS.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => ask(suggestion)}
+                className="border-brand/30 text-brand cursor-pointer rounded-full border bg-white/80 px-3 py-1.5 text-xs font-semibold hover:bg-white"
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
         )}
         {exchanges.map(({ question, reply }, i) => (
           <div key={i} className="space-y-2">
