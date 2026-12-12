@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-const envSchema = z.object({
+const count = (fallback: number) => z.coerce.number().int().positive().default(fallback);
+
+const fields = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
@@ -24,9 +26,28 @@ const envSchema = z.object({
   GROQ_API_KEY: z.string().min(1).optional(),
   GROQ_MODEL: z.string().min(1).default('qwen/qwen3.8-27b'),
   GROQ_TIMEOUT_MS: z.coerce.number().int().positive().max(60_000).default(15_000),
+  /** Optional: caching and shared rate limits. Set both or neither. Server-side only. */
+  UPSTASH_REDIS_REST_URL: z.url({ protocol: /^https$/ }).optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+  REDIS_TIMEOUT_MS: count(500),
+  CACHE_TTL_LIST_SECONDS: count(60),
+  CACHE_TTL_DETAIL_SECONDS: count(300),
+  RATE_LIMIT_GENERAL: count(600),
+  RATE_LIMIT_AUTH: count(20),
+  RATE_LIMIT_AI: count(20),
+  RATE_LIMIT_SEARCH: count(120),
+  RATE_LIMIT_BOOK: count(30),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
 });
+
+const envSchema = fields.refine(
+  (env) => Boolean(env.UPSTASH_REDIS_REST_URL) === Boolean(env.UPSTASH_REDIS_REST_TOKEN),
+  {
+    path: ['UPSTASH_REDIS_REST_TOKEN'],
+    message: 'Set the Redis URL and token together, or neither',
+  },
+);
 
 export type Env = z.infer<typeof envSchema>;
 

@@ -1,6 +1,7 @@
 import { pino } from 'pino';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
+import { createRedis } from './config/redis.js';
 import { createDatabase, sslOptions } from './db/client.js';
 import { GroqProvider } from './modules/ai/groq.provider.js';
 import { SupabaseAuthProvider } from './modules/auth/supabase-auth.provider.js';
@@ -19,6 +20,18 @@ const app = createApp({
   logger,
   corsOrigins: env.CORS_ORIGINS,
   trustProxy: env.TRUST_PROXY,
+  ...createRedis(env, logger),
+  cacheTtls: {
+    listSeconds: env.CACHE_TTL_LIST_SECONDS,
+    detailSeconds: env.CACHE_TTL_DETAIL_SECONDS,
+  },
+  rateLimits: {
+    general: env.RATE_LIMIT_GENERAL,
+    auth: env.RATE_LIMIT_AUTH,
+    ai: env.RATE_LIMIT_AI,
+    search: env.RATE_LIMIT_SEARCH,
+    book: env.RATE_LIMIT_BOOK,
+  },
   llm: env.GROQ_API_KEY
     ? new GroqProvider({
         apiKey: env.GROQ_API_KEY,
