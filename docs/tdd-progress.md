@@ -104,6 +104,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Banners removed                           | 9         | `f87fd82` | `f0ee573` | The banner tests, and the home "Book" regression test that depended on the banner, were deleted with them. |
 | Movie posters                             | 3         | `a97da48` | `ac8ce8a` |                                                                                                            |
 | Coffee workshop poster                    | 4         | `e812bfa` | `e27e891` | 3 of 4 failed first.                                                                                       |
+| Other workshop posters                    | 12        | `22ef391` | `ccd9e83` | 12 failed first. Three older tests moved their ordinary-photo example from a workshop to a conference.     |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
