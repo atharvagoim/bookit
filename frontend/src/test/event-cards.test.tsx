@@ -32,17 +32,18 @@ describe('poster cards', () => {
     expect(card.getByRole('heading', { name: 'Sunburn Weekender' })).toBeInTheDocument();
     expect(card.getByText('Vagator, Goa')).toBeInTheDocument();
     expect(card.getByText('Festival')).toBeInTheDocument();
-    expect(card.getByText('₹2,500')).toBeInTheDocument();
+    expect(card.getByText('From ₹2,500')).toHaveClass('text-moss');
   });
 
   it('says Free for a free event, and keeps paise when there are some', async () => {
     const { card } = await cardFor(show({ ticketPrice: '0.00' }));
-    expect(card.getByText('Free')).toBeInTheDocument();
+    // "From Free" would read oddly, so a free event just says Free.
+    expect(card.getByText('Free')).toHaveClass('text-moss');
   });
 
   it('keeps paise in a price that has them', async () => {
     const { card } = await cardFor(show({ ticketPrice: '450.50' }));
-    expect(card.getByText('₹450.50')).toBeInTheDocument();
+    expect(card.getByText('From ₹450.50')).toBeInTheDocument();
   });
 
   it('opens the event page from the card, with no Book button on it', async () => {
