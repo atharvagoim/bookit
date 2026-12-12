@@ -29,7 +29,8 @@ export function EventForm({
       eventCode: event?.eventCode ?? '',
       name: event?.name ?? '',
       venue: event?.venue ?? '',
-      category: event?.category ?? 'concert',
+      // A saved category the site no longer offers fails validation, so the admin picks another.
+      category: (event?.category ?? 'concert') as EventFormValues['category'],
       description: event?.description ?? '',
       eventDate: event ? toLocalInput(event.eventDate) : '',
       ticketPrice: event?.ticketPrice ?? '',

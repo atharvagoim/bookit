@@ -24,7 +24,7 @@ managing events and inventory. Built for the Incubyte Software Craftsperson asse
 - Other events use photos from Wikimedia Commons (CC0, CC BY and
   CC BY-SA, resized), credited on the in-app **Photo credits** page. The photos illustrate a kind
   of event, not the listed event itself.
-- `npm run db:seed -w backend` adds 87 sample events (real venues; invented dates, prices, seats
+- `npm run db:seed -w backend` adds 77 sample events (real venues; invented dates, prices, seats
   and line-ups). It only adds codes that are not there yet.
 - Book tickets with a live total; no overselling; retries do not double-book.
 - My Bookings with cancellation before the event starts.

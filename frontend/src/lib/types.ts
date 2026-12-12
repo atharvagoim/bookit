@@ -1,14 +1,14 @@
 /** Shapes returned by the API. */
 export const CATEGORIES = [
   'concert',
-  'conference',
   'sports',
   'theatre',
   'comedy',
   'festival',
   'workshop',
 ] as const;
-export type Category = (typeof CATEGORIES)[number];
+/** The API still knows "conference", which the site no longer offers. */
+export type Category = (typeof CATEGORIES)[number] | 'conference';
 
 export interface User {
   id: string;

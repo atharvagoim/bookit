@@ -10,7 +10,10 @@ describe('no conference section', () => {
 
   it.each(['/', '/events'])('is not offered anywhere on %s', async (path) => {
     signIn();
-    mockApi({ 'GET /api/events/search': page([anEvent({ id: 'e1' })]) });
+    mockApi({
+      'GET /api/events': page([anEvent({ id: 'e1' })]),
+      'GET /api/events/search': page([anEvent({ id: 'e1' })]),
+    });
     renderApp(path);
     await screen.findByRole('banner');
     await screen.findByRole('article');
