@@ -6,7 +6,12 @@ import { COMEDY_POSTERS, imageFor } from '../lib/artwork';
 import { photoFor } from '../lib/photos';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
-const comedy = anEvent({ id: 'c1', eventCode: 'COM-CANVAS', category: 'comedy', name: 'Open Mic' });
+const comedy = anEvent({
+  id: 'c1',
+  eventCode: 'COM-CANVAS',
+  category: 'comedy',
+  name: 'Canvas Laugh Club',
+});
 
 describe('comedy artwork', () => {
   it('ships the three posters and the wide banner as web-sized JPEGs', () => {
@@ -42,15 +47,13 @@ describe('comedy artwork', () => {
 });
 
 describe('spreading the posters', () => {
-  // The comedy events in the sample catalogue.
+  // The comedy events in the sample catalogue, without the two open mics.
   const codes = [
-    'COM-OPENMIC',
     'COM-CANVAS',
     'COM-HABITAT-DELHI',
     'COM-CHENNAI',
     'COM-IMPROV-BLR',
     'COM-HINDI-PUNE',
-    'COM-OPEN-HYD',
     'COM-SKETCH-KOL',
     'COM-GOA-SUNSET',
     'COM-JAIPUR-NIGHT',
@@ -65,7 +68,7 @@ describe('spreading the posters', () => {
   });
 
   it('does not give the first four listed events the same poster three times', () => {
-    const first = ['COM-CANVAS', 'COM-OPENMIC', 'COM-HABITAT-DELHI', 'COM-CHENNAI'].map((code) =>
+    const first = ['COM-CANVAS', 'COM-HABITAT-DELHI', 'COM-CHENNAI', 'COM-IMPROV-BLR'].map((code) =>
       imageFor(code, 'comedy'),
     );
     expect(new Set(first).size).toBe(3);

@@ -8,6 +8,9 @@ export const COMEDY_POSTERS = [
   '/comedy/poster-3.jpg',
 ] as const;
 
+/** For comedy open mics, recognised by their name or event code. */
+export const OPEN_MIC_POSTER = '/comedy/open-mic.jpg';
+
 /** For the category shown as Movies, stored as "theatre". */
 export const MOVIE_POSTERS = [
   '/movies/poster-1.jpg',
@@ -88,7 +91,8 @@ export function imageFor(seed: string, category: Category, name = ''): string {
     const kind = WORKSHOPS.find(([pattern]) => pattern.test(name))?.[1];
     return WORKSHOP_POSTERS[kind ?? 'art'];
   }
-  if (category === 'comedy') return COMEDY_POSTERS[hash(seed) % COMEDY_POSTERS.length]!;
+  if (category === 'comedy' && /open[- ]?mic/i.test(`${name} ${seed}`)) return OPEN_MIC_POSTER;
+  if (category === 'comedy') return COMEDY_POSTERS[hash(seed, 22) % COMEDY_POSTERS.length]!;
   if (category === 'concert' || category === 'festival') {
     const named = NAMED_SHOWS.find(([pattern]) => pattern.test(name))?.[1];
     if (named) return CONCERT_POSTERS[named];
