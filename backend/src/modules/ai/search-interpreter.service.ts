@@ -14,7 +14,7 @@ const optional = <T extends z.ZodType>(schema: T) =>
   );
 
 /** Unknown keys (page, limit, anything else) are dropped by the object schema. */
-const filtersSchema = z
+export const filtersSchema = z
   .object({
     name: optional(z.string().trim().max(150)),
     venue: optional(z.string().trim().max(150)),

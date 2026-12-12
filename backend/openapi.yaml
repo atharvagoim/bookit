@@ -2,15 +2,16 @@ openapi: 3.0.3
 info:
   title: Event Ticket Booking API
   version: 0.1.0
-  description: All endpoints except register and login need a Supabase access token. Money values are
+  description:
+    All endpoints except register and login need a Supabase access token. Money values are
     decimal strings.
 security:
-- bearerAuth: []
+  - bearerAuth: []
 paths:
   /api/auth/register:
     post:
       tags:
-      - Auth
+        - Auth
       summary: Register a customer
       security: []
       requestBody:
@@ -50,7 +51,7 @@ paths:
   /api/auth/login:
     post:
       tags:
-      - Auth
+        - Auth
       summary: Sign in
       security: []
       requestBody:
@@ -84,7 +85,7 @@ paths:
   /api/auth/me:
     get:
       tags:
-      - Auth
+        - Auth
       summary: Current user
       responses:
         '200':
@@ -105,22 +106,22 @@ paths:
   /api/events:
     get:
       tags:
-      - Events
+        - Events
       summary: Upcoming events, soonest first
       parameters:
-      - name: page
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          default: 1
-      - name: limit
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 12
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 12
       responses:
         '200':
           description: Page of events
@@ -143,7 +144,7 @@ paths:
                 $ref: '#/components/schemas/Error'
     post:
       tags:
-      - Events
+        - Events
       summary: Create an event (admin)
       requestBody:
         required: true
@@ -188,62 +189,62 @@ paths:
   /api/events/search:
     get:
       tags:
-      - Events
+        - Events
       summary: Search upcoming events
       parameters:
-      - name: name
-        in: query
-        schema:
-          type: string
-        description: Partial, case-insensitive
-      - name: venue
-        in: query
-        schema:
-          type: string
-        description: Partial, case-insensitive
-      - name: category
-        in: query
-        schema:
-          type: string
-          enum:
-          - concert
-          - conference
-          - sports
-          - theatre
-          - comedy
-          - festival
-          - workshop
-      - name: from
-        in: query
-        schema:
-          type: string
-        description: Date or date-time
-      - name: to
-        in: query
-        schema:
-          type: string
-        description: Date or date-time
-      - name: minPrice
-        in: query
-        schema:
-          type: string
-      - name: maxPrice
-        in: query
-        schema:
-          type: string
-      - name: page
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          default: 1
-      - name: limit
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 12
+        - name: name
+          in: query
+          schema:
+            type: string
+          description: Partial, case-insensitive
+        - name: venue
+          in: query
+          schema:
+            type: string
+          description: Partial, case-insensitive
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum:
+              - concert
+              - conference
+              - sports
+              - theatre
+              - comedy
+              - festival
+              - workshop
+        - name: from
+          in: query
+          schema:
+            type: string
+          description: Date or date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+          description: Date or date-time
+        - name: minPrice
+          in: query
+          schema:
+            type: string
+        - name: maxPrice
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 12
       responses:
         '200':
           description: Page of events
@@ -273,15 +274,15 @@ paths:
   /api/events/{id}:
     get:
       tags:
-      - Events
+        - Events
       summary: One event
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
         '200':
           description: Event
@@ -306,15 +307,15 @@ paths:
                 $ref: '#/components/schemas/Error'
     put:
       tags:
-      - Events
+        - Events
       summary: Update details (admin). Any subset of fields; seats are not editable here
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
@@ -363,15 +364,15 @@ paths:
                 $ref: '#/components/schemas/Error'
     delete:
       tags:
-      - Events
+        - Events
       summary: Delete (admin)
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
         '204':
           description: Deleted
@@ -402,15 +403,15 @@ paths:
   /api/events/{id}/add-seats:
     post:
       tags:
-      - Events
+        - Events
       summary: Add seats (admin)
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
@@ -418,7 +419,7 @@ paths:
             schema:
               type: object
               required:
-              - seats
+                - seats
               properties:
                 seats:
                   type: integer
@@ -467,21 +468,21 @@ paths:
   /api/events/{id}/book:
     post:
       tags:
-      - Bookings
+        - Bookings
       summary: Book tickets
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: Idempotency-Key
-        in: header
-        required: false
-        schema:
-          type: string
-          pattern: ^[A-Za-z0-9_-]{8,100}$
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{8,100}$
       requestBody:
         required: true
         content:
@@ -489,7 +490,7 @@ paths:
             schema:
               type: object
               required:
-              - tickets
+                - tickets
               properties:
                 tickets:
                   type: integer
@@ -542,7 +543,7 @@ paths:
   /api/bookings/me:
     get:
       tags:
-      - Bookings
+        - Bookings
       summary: My bookings, newest first
       responses:
         '200':
@@ -565,15 +566,15 @@ paths:
   /api/bookings/{id}/cancel:
     post:
       tags:
-      - Bookings
+        - Bookings
       summary: Cancel my booking
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
         '200':
           description: Cancelled
@@ -611,22 +612,22 @@ paths:
   /api/admin/events:
     get:
       tags:
-      - Admin
+        - Admin
       summary: All events including past (admin)
       parameters:
-      - name: page
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          default: 1
-      - name: limit
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 12
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 12
       responses:
         '200':
           description: Page
@@ -656,7 +657,7 @@ paths:
   /api/admin/ai/event-content:
     post:
       tags:
-      - Admin
+        - Admin
       summary: Draft a description, highlights, FAQs and promo line with AI (admin)
       description: Needs GROQ_API_KEY on the server. Nothing is saved; the admin reviews the draft first.
       requestBody:
@@ -702,7 +703,7 @@ paths:
   /api/recommendations:
     post:
       tags:
-      - Events
+        - Events
       summary: AI event recommendations for the signed-in customer
       description: The server lists real upcoming events with seats left that the caller has not booked; the AI only picks from that list and explains why. Booking history is sent as categories and an average price, never names or ids. Needs GROQ_API_KEY on the server.
       requestBody:
@@ -711,7 +712,13 @@ paths:
             schema:
               type: object
               properties:
-                budget: { type: number, exclusiveMinimum: 0, maximum: 1000000, description: Maximum ticket price in rupees }
+                budget:
+                  {
+                    type: number,
+                    exclusiveMinimum: 0,
+                    maximum: 1000000,
+                    description: Maximum ticket price in rupees,
+                  }
                 notes: { type: string, maxLength: 200 }
       responses:
         '200':
@@ -741,7 +748,7 @@ paths:
   /api/support/ask:
     post:
       tags:
-      - Support
+        - Support
       summary: Ask the AI support assistant about your bookings and the booking policies
       description: Answers only from the caller's own bookings and the published policies. It cannot change anything. Needs GROQ_API_KEY on the server.
       requestBody:
@@ -770,10 +777,59 @@ paths:
         '429': { description: Too many AI requests }
         '502': { description: The AI returned an unusable response }
         '503': { description: AI not configured or temporarily unavailable }
+  /api/assistant/ask:
+    post:
+      tags:
+        - Support
+      summary: Chat with the assistant; it searches events and answers from the policies
+      description: The model plans a search, the server runs it and retrieves policy passages, and the model answers from those and the caller's own bookings. Events come from the database. It cannot change anything. Needs GROQ_API_KEY.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, minLength: 2, maxLength: 500 }
+                history:
+                  type: array
+                  maxItems: 8
+                  items:
+                    type: object
+                    properties:
+                      role: { type: string, enum: [user, assistant] }
+                      text: { type: string, maxLength: 2000 }
+      responses:
+        '200': { description: 'answer, events, total, filters and policy sources' }
+        '400': { description: Invalid input }
+        '401': { description: Missing, invalid or expired token }
+        '429': { description: Too many AI requests }
+        '502': { description: The AI returned an unusable response }
+        '503': { description: AI not configured or temporarily unavailable }
+  /api/policies:
+    get:
+      tags:
+        - Support
+      summary: List the customer policies (public)
+      security: []
+      responses:
+        '200': { description: 'slug, title and summary of each policy' }
+  /api/policies/{slug}:
+    get:
+      tags:
+        - Support
+      summary: Read one policy as Markdown (public)
+      security: []
+      parameters:
+        - { in: path, name: slug, required: true, schema: { type: string } }
+      responses:
+        '200': { description: The policy }
+        '404': { description: No such policy }
   /api/admin/ai/analytics:
     post:
       tags:
-      - Admin
+        - Admin
       summary: Ask a business question in plain English (admin)
       description: The AI only chooses one of six predefined reports and its dates; the figures come from fixed database queries. Customer details are never returned. Needs GROQ_API_KEY on the server.
       requestBody:
@@ -818,7 +874,7 @@ paths:
   /api/admin/ai/insights:
     post:
       tags:
-      - Admin
+        - Admin
       summary: AI summary of bookings, sales, cancellations and occupancy (admin)
       description: Figures are computed by fixed database queries for the period and the equal period before it; the AI only summarises them. Event names and aggregate figures are sent to the AI, never customer details. Needs GROQ_API_KEY on the server.
       requestBody:
@@ -856,22 +912,22 @@ paths:
   /api/admin/bookings:
     get:
       tags:
-      - Admin
+        - Admin
       summary: All bookings (admin)
       parameters:
-      - name: page
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          default: 1
-      - name: limit
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 12
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 12
       responses:
         '200':
           description: Page
@@ -928,9 +984,9 @@ components:
     Register:
       type: object
       required:
-      - name
-      - email
-      - password
+        - name
+        - email
+        - password
       properties:
         name:
           type: string
@@ -945,8 +1001,8 @@ components:
     Login:
       type: object
       required:
-      - email
-      - password
+        - email
+        - password
       properties:
         email:
           type: string
@@ -966,8 +1022,8 @@ components:
         role:
           type: string
           enum:
-          - customer
-          - admin
+            - customer
+            - admin
     AuthResult:
       type: object
       properties:
@@ -982,13 +1038,13 @@ components:
     NewEvent:
       type: object
       required:
-      - eventCode
-      - name
-      - venue
-      - category
-      - eventDate
-      - ticketPrice
-      - totalSeats
+        - eventCode
+        - name
+        - venue
+        - category
+        - eventDate
+        - ticketPrice
+        - totalSeats
       properties:
         eventCode:
           type: string
@@ -1004,13 +1060,13 @@ components:
         category:
           type: string
           enum:
-          - concert
-          - conference
-          - sports
-          - theatre
-          - comedy
-          - festival
-          - workshop
+            - concert
+            - conference
+            - sports
+            - theatre
+            - comedy
+            - festival
+            - workshop
         description:
           type: string
           maxLength: 2000
@@ -1041,13 +1097,13 @@ components:
         category:
           type: string
           enum:
-          - concert
-          - conference
-          - sports
-          - theatre
-          - comedy
-          - festival
-          - workshop
+            - concert
+            - conference
+            - sports
+            - theatre
+            - comedy
+            - festival
+            - workshop
         description:
           type: string
           maxLength: 2000
@@ -1077,13 +1133,13 @@ components:
         category:
           type: string
           enum:
-          - concert
-          - conference
-          - sports
-          - theatre
-          - comedy
-          - festival
-          - workshop
+            - concert
+            - conference
+            - sports
+            - theatre
+            - comedy
+            - festival
+            - workshop
         description:
           type: string
           maxLength: 2000
@@ -1115,8 +1171,8 @@ components:
         status:
           type: string
           enum:
-          - confirmed
-          - cancelled
+            - confirmed
+            - cancelled
         bookedAt:
           type: string
           format: date-time

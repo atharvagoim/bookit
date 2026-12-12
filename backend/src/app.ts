@@ -14,12 +14,15 @@ import { errorHandler, unknownRoute } from './middleware/error-handler.js';
 import type { AuthProvider } from './modules/auth/auth.provider.js';
 import {
   aiRoutes,
+  assistantAskHandler,
   interpretSearchHandler,
   recommendHandler,
   supportAskHandler,
 } from './modules/ai/ai.routes.js';
 import { AnalyticsInterpreterService } from './modules/ai/analytics.interpreter.js';
 import { AnalyticsService } from './modules/ai/analytics.service.js';
+import { AssistantService } from './modules/ai/assistant.service.js';
+import { policyRoutes } from './modules/policies/policies.routes.js';
 import { RecommendationsService } from './modules/ai/recommendations.service.js';
 import { InsightsService } from './modules/ai/insights.service.js';
 import { EventContentService } from './modules/ai/event-content.service.js';
@@ -140,7 +143,10 @@ export function createApp({
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument()));
 
   app.use(limiter('general', limits.general));
+  // A chat with its history is larger than any other request; only that route may send it.
+  app.use('/api/assistant', express.json({ limit: '32kb' }));
   app.use(express.json({ limit: '10kb' }));
+  app.use('/api/policies', policyRoutes());
 
   const userLookup = cachedUserLookup(db, authCacheSeconds, () => clock().getTime());
   const requireUser = authenticate(tokenVerifier, db, userLookup);
@@ -181,6 +187,16 @@ export function createApp({
     ),
   );
   app.use('/api/support', requireUser, support);
+
+  const assistant = Router();
+  assistant.post(
+    '/ask',
+    ...assistantAskHandler(
+      llm && new AssistantService(llm, events, bookings, clock),
+      limiter('ai-assistant', limits.ai),
+    ),
+  );
+  app.use('/api/assistant', requireUser, assistant);
 
   const recommendations = Router();
   recommendations.post(

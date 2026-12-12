@@ -18,6 +18,14 @@ export const supportSchema = z.object({
   question: z.string().trim().min(2).max(500),
 });
 
+export const assistantSchema = z.object({
+  question: z.string().trim().min(2).max(500),
+  history: z
+    .array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(2000) }))
+    .max(8)
+    .default([]),
+});
+
 export const analyticsSchema = z.object({
   question: z.string().trim().min(2).max(300),
 });
