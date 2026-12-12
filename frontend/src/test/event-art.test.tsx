@@ -69,3 +69,31 @@ describe('EventArt', () => {
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 });
+
+describe('EventArt poster shape', () => {
+  it('has its own tall layout, so shapes are not cropped out of a wide drawing', () => {
+    const { container } = render(
+      <EventArt seed="CON-MONSOON" category="concert" shape="portrait" />,
+    );
+    const svg = container.querySelector('svg')!;
+    expect(svg.getAttribute('viewBox')).toBe('0 0 200 300');
+    // The main circle sits wholly inside the poster.
+    const main = svg.querySelector('circle')!;
+    const [cx, cy, r] = ['cx', 'cy', 'r'].map((a) => Number(main.getAttribute(a)));
+    expect(cx! - r!).toBeGreaterThanOrEqual(-r! / 2);
+    expect(cy! + r!).toBeLessThanOrEqual(300);
+  });
+
+  it('keeps valid sizes for every seed in the tall layout', () => {
+    for (const seed of seeds) {
+      const { container, unmount } = render(
+        <EventArt seed={seed} category="sports" shape="portrait" />,
+      );
+      const svg = container.querySelector('svg')!;
+      for (const value of [...numbersIn(svg, 'height'), ...numbersIn(svg, 'r')]) {
+        expect(value).toBeGreaterThan(0);
+      }
+      unmount();
+    }
+  });
+});
