@@ -1,6 +1,7 @@
+import { apiBase } from './base';
 import { sessionStore } from './session-store';
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+const BASE_URL = apiBase(import.meta.env.VITE_API_URL, window.location.hostname);
 
 interface FieldError {
   field: string;

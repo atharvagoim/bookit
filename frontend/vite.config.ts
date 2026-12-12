@@ -4,7 +4,13 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    // For sharing a local run through ngrok: its addresses are accepted, and /api is passed on.
+    allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app'],
+    proxy: { '/api': 'http://localhost:4000' },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],

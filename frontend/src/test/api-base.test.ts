@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import config from '../../vite.config';
 import { apiBase } from '../api/base';
 
 describe('where the browser sends API requests', () => {
@@ -20,7 +21,9 @@ describe('where the browser sends API requests', () => {
   });
 
   it('has the dev server pass /api on to the local API and accept ngrok addresses', () => {
-    expect(config.server?.proxy).toEqual({ '/api': 'http://localhost:4000' });
-    expect(config.server?.allowedHosts).toEqual(['.ngrok-free.dev', '.ngrok-free.app']);
+    // Read as text: the config cannot be loaded inside the browser-like test environment.
+    const config = readFileSync(resolve(__dirname, '../../vite.config.ts'), 'utf8');
+    expect(config).toContain("proxy: { '/api': 'http://localhost:4000' }");
+    expect(config).toContain("allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app']");
   });
 });
