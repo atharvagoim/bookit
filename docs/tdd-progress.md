@@ -131,6 +131,10 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Book fair poster                          | 4         | `669c5cd`            | `78b3eaf` | 3 of 4 failed first.                                                                                                            |
 | Fourteen films                            | 1         | `e962007`            | `c10c24c` | Failed first. The browser journey's event was renamed with the test.                                                            |
 | A poster for each film                    | 16        | `034ac89`            | `874cbb7` | 15 of 16 failed first.                                                                                                          |
+| Seats for films (API)                     | 19        | `e6d03ea`            | `f16e0ca` | 13 failed first; the others already passed by rejecting.                                                                        |
+| Seat map (screen)                         | 6         | `17475f3`            | `306eb23` | All failed first. The banner check now allows the poster in the summary.                                                        |
+| Stands for cricket and football (API)     | 16        | `8142dbe`            | `e101c60` | 12 failed first.                                                                                                                |
+| Stand map (screen)                        | 7         | `3f391de`            | `467828f` | 6 failed first.                                                                                                                 |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
