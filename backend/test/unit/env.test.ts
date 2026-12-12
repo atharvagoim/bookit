@@ -51,3 +51,42 @@ describe('loadEnv: Groq', () => {
     );
   });
 });
+
+describe('loadEnv: Redis', () => {
+  const redis = {
+    UPSTASH_REDIS_REST_URL: 'https://example.upstash.io',
+    UPSTASH_REDIS_REST_TOKEN: 'secret-token',
+  };
+
+  it('leaves Redis off when nothing is set', () => {
+    const env = loadEnv(valid);
+    expect(env.UPSTASH_REDIS_REST_URL).toBeUndefined();
+    expect(env.CACHE_TTL_LIST_SECONDS).toBe(60);
+    expect(env.CACHE_TTL_DETAIL_SECONDS).toBe(300);
+    expect(env.REDIS_TIMEOUT_MS).toBe(500);
+  });
+
+  it('reads the credentials and overrides', () => {
+    const env = loadEnv({
+      ...valid,
+      ...redis,
+      CACHE_TTL_LIST_SECONDS: '30',
+      RATE_LIMIT_SEARCH: '9',
+    });
+    expect(env.UPSTASH_REDIS_REST_URL).toBe('https://example.upstash.io');
+    expect(env.CACHE_TTL_LIST_SECONDS).toBe(30);
+    expect(env.RATE_LIMIT_SEARCH).toBe(9);
+    expect(env.RATE_LIMIT_BOOK).toBe(30);
+  });
+
+  it.each([
+    ['only the URL', { UPSTASH_REDIS_REST_URL: redis.UPSTASH_REDIS_REST_URL }],
+    ['only the token', { UPSTASH_REDIS_REST_TOKEN: redis.UPSTASH_REDIS_REST_TOKEN }],
+    ['an insecure URL', { ...redis, UPSTASH_REDIS_REST_URL: 'http://example.upstash.io' }],
+    ['a zero TTL', { CACHE_TTL_LIST_SECONDS: '0' }],
+  ])('rejects %s without echoing the token', (_label, extra) => {
+    expect(() => loadEnv({ ...valid, ...extra })).toThrow(
+      expect.objectContaining({ message: expect.not.stringContaining('secret-token') }),
+    );
+  });
+});
