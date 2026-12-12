@@ -113,7 +113,7 @@ describe('choosing seats for a film', () => {
     await payByCard(user);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Already booked: B7');
-    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Seat B7, taken' })).toBeDisabled(),
     );

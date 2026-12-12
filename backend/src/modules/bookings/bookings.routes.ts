@@ -7,7 +7,7 @@ import { bookSchema, idempotencyKeySchema } from './bookings.validators.js';
 /** POST /api/events/:id/book lives under /events but belongs to this module. */
 export function bookEventHandler(service: BookingsService): RequestHandler {
   return async (req, res) => {
-    const { tickets, seats, stand } = parse(bookSchema, req.body);
+    const { tickets, seats, stand, payment } = parse(bookSchema, req.body);
     const header = req.get('Idempotency-Key');
     const idempotencyKey = header === undefined ? undefined : parse(idempotencyKeySchema, header);
     const { booking, replayed } = await service.book({
@@ -16,6 +16,7 @@ export function bookEventHandler(service: BookingsService): RequestHandler {
       tickets,
       seats,
       stand,
+      payment,
       idempotencyKey,
     });
     if (replayed) res.set('Idempotent-Replayed', 'true');

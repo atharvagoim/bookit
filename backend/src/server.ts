@@ -1,3 +1,4 @@
+import { MockPaymentGateway } from './modules/payments/mock-gateway.js';
 import { pino } from 'pino';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
@@ -22,6 +23,8 @@ pool.on('error', () => logger.error('Idle database connection failed'));
 
 const app = createApp({
   db,
+  // No real provider is connected: checkout is a simulation and takes no money.
+  payments: new MockPaymentGateway(),
   logger,
   corsOrigins: env.CORS_ORIGINS,
   trustProxy: env.TRUST_PROXY,

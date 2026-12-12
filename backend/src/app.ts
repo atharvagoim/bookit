@@ -31,6 +31,7 @@ import { SupportService } from './modules/ai/support.service.js';
 import type { LlmProvider } from './modules/ai/llm.provider.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
+import type { PaymentGateway } from './modules/payments/gateway.js';
 import type { TokenVerifier } from './modules/auth/token-verifier.js';
 import {
   bookEventHandler,
@@ -58,6 +59,8 @@ export interface AppDependencies {
   clock?: Clock;
   /** Absent when no Groq key is configured; AI endpoints then answer 503. */
   llm?: LlmProvider;
+  /** Charges for bookings. Absent: they are confirmed without payment. */
+  payments?: PaymentGateway;
   /** Requests per window; see `DEFAULT_LIMITS`. */
   rateLimits?: { general: number; auth: number; ai?: number; search?: number; book?: number };
   /** Shared limiter in Redis. Absent: each server limits on its own. */
@@ -86,6 +89,7 @@ export function createApp({
   trustProxy = 0,
   clock = () => new Date(),
   llm,
+  payments,
   rateLimits = DEFAULT_LIMITS,
   limiterFactory,
   cache,
@@ -160,7 +164,7 @@ export function createApp({
   const requireFreshUser = authenticate(tokenVerifier, db);
   const eventCache = new EventCache(cache, cacheTtls);
   const events = new EventsService(db, clock, eventCache);
-  const bookings = new BookingsService(db, clock, eventCache);
+  const bookings = new BookingsService(db, clock, eventCache, payments);
 
   app.use(
     '/api/auth',

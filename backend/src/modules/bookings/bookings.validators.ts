@@ -25,6 +25,7 @@ export const bookSchema = z
       .string()
       .regex(/^[A-Z]{2,10}$/, 'Choose a stand')
       .optional(),
+    payment: z.string().max(100).optional(),
   })
   .superRefine((body, context) => {
     const wrong = (message: string) =>
@@ -38,6 +39,7 @@ export const bookSchema = z
     tickets: body.seats?.length ?? body.tickets!,
     seats: body.seats && [...body.seats].sort(bySeat),
     stand: body.stand,
+    payment: body.payment,
   }));
 
 export const idempotencyKeySchema = z

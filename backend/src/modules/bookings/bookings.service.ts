@@ -1,6 +1,7 @@
 import type { Database } from '../../db/client.js';
 import type { BookingRow, EventRow } from '../../db/schema.js';
 import {
+  AppError,
   conflict,
   forbidden,
   notFound,
@@ -11,6 +12,7 @@ import {
 import { multiplyMoney } from '../../shared/money.js';
 import type { Clock, Pagination } from '../../shared/validation.js';
 import { EventCache } from '../events/events.cache.js';
+import type { PaymentGateway } from '../payments/gateway.js';
 import * as eventsRepository from '../events/events.repository.js';
 import { hasStarted, isCancellable } from './booking.rules.js';
 import { bySeat, hasSeatMap, isSeat, rowsFor } from './seat-map.js';
@@ -25,6 +27,8 @@ interface BookCommand {
   seats?: string[];
   /** Given for cricket and football. */
   stand?: string;
+  /** The gateway token, when the booking costs money. */
+  payment?: string;
   idempotencyKey?: string;
 }
 
@@ -36,6 +40,8 @@ export class BookingsService {
     private readonly db: Database,
     private readonly clock: Clock,
     private readonly cache: EventCache = new EventCache(),
+    /** Absent: bookings are not charged. */
+    private readonly payments?: PaymentGateway,
   ) {}
 
   /**
@@ -120,6 +126,11 @@ export class BookingsService {
           ? standPrice(reserved.ticketPrice, chosenStand)
           : reserved.ticketPrice;
 
+        // Charged before anything is written, so a refusal rolls the seats straight back. The mock
+        // answers at once; a real provider needs a hold-then-confirm step, so that the event row
+        // is not locked while it is called.
+        const paid = await this.charge(multiplyMoney(price, tickets), command.payment);
+
         const booking = await repository.insert(tx, {
           userId,
           eventId,
@@ -130,7 +141,10 @@ export class BookingsService {
           bookedAt: now,
         });
         if (assigned) await repository.insertSeats(tx, booking.id, eventId, assigned);
-        return { booking: this.toDto(booking, reserved, assigned ?? []), replayed: false };
+        return {
+          booking: { ...this.toDto(booking, reserved, assigned ?? []), ...paid },
+          replayed: false,
+        };
       });
     } catch (error) {
       // Same key raced across two different events: the unique index rejected the second.
@@ -233,6 +247,13 @@ export class BookingsService {
         };
       }),
     };
+  }
+
+  private async charge(amount: string, token?: string) {
+    if (!this.payments || Number(amount) === 0) return {};
+    if (!token) throw new AppError(402, 'PAYMENT_REQUIRED', 'Pay to complete this booking');
+    const { reference } = await this.payments.charge({ amount, token });
+    return { paymentReference: reference };
   }
 
   private async seatsFor(db: Parameters<typeof repository.seatsOf>[0], bookingId: string) {

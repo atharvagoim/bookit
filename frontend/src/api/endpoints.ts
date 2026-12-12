@@ -100,29 +100,35 @@ export const api = {
       }),
     ),
 
-  book: (eventId: string, tickets: number, idempotencyKey: string) =>
+  book: (eventId: string, tickets: number, idempotencyKey: string, payment?: string) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
         method: 'POST',
-        body: { tickets },
+        body: { tickets, payment },
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
   seatMap: (eventId: string) => unwrap(request<Data<SeatMap>>(`/api/events/${eventId}/seats`)),
-  bookSeats: (eventId: string, seats: string[], idempotencyKey: string) =>
+  bookSeats: (eventId: string, seats: string[], idempotencyKey: string, payment?: string) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
         method: 'POST',
-        body: { seats },
+        body: { seats, payment },
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
   stands: (eventId: string) => unwrap(request<Data<StandMap>>(`/api/events/${eventId}/stands`)),
-  bookStand: (eventId: string, stand: string, tickets: number, idempotencyKey: string) =>
+  bookStand: (
+    eventId: string,
+    stand: string,
+    tickets: number,
+    idempotencyKey: string,
+    payment?: string,
+  ) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
         method: 'POST',
-        body: { stand, tickets },
+        body: { stand, tickets, payment },
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),

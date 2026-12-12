@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { ApiError } from '../../api/client';
 import { api } from '../../api/endpoints';
 import { ErrorState, Loading, Notice } from '../../components/states';
 import { formatDate, formatMoney, hasStarted, multiplyMoney } from '../../lib/format';
 import type { EventDetails, SeatMap } from '../../lib/types';
 import { EventImage } from '../events/EventImage';
+import { Checkout } from './Checkout';
 
 // Mirrors the API limit in bookings.validators.ts.
 const MAX_SEATS = 10;
@@ -82,6 +84,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
   const queryClient = useQueryClient();
   const [picked, setPicked] = useState<string[]>([]);
   const [full, setFull] = useState(false);
+  const [paying, setPaying] = useState(false);
   const map = useQuery({ queryKey: ['seats', event.id], queryFn: () => api.seatMap(event.id) });
   // A seat somebody else has taken since it was picked is no longer chosen.
   const chosen = picked.filter((seat) => !map.data?.taken.includes(seat)).sort(bySeat);
@@ -89,11 +92,15 @@ export function SeatBooking({ event }: { event: EventDetails }) {
   const attempt = useRef<{ seats: string; key: string } | null>(null);
 
   const booking = useMutation({
-    mutationFn: (seats: string[]) => {
+    mutationFn: ({ seats, payment }: { seats: string[]; payment?: string }) => {
       if (attempt.current?.seats !== seats.join()) {
         attempt.current = { seats: seats.join(), key: crypto.randomUUID() };
       }
-      return api.bookSeats(event.id, seats, attempt.current.key);
+      return api.bookSeats(event.id, seats, attempt.current.key, payment);
+    },
+    // The order itself is no longer possible, so go back and choose again.
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === 'SEAT_TAKEN') setPaying(false);
     },
     onSettled: () =>
       Promise.all(
@@ -155,6 +162,12 @@ export function SeatBooking({ event }: { event: EventDetails }) {
               <dd className="text-right font-semibold">{confirmed.seats?.join(', ')}</dd>
               <dt className="text-muted">Total</dt>
               <dd className="text-right font-semibold">{formatMoney(confirmed.totalPrice)}</dd>
+              {confirmed.paymentReference && (
+                <>
+                  <dt className="text-muted">Payment</dt>
+                  <dd className="text-right font-mono">{confirmed.paymentReference}</dd>
+                </>
+              )}
             </dl>
             <Link to="/bookings" className="btn-secondary w-full">
               View my bookings
@@ -187,7 +200,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
                 You can book up to {MAX_SEATS} seats at a time.
               </p>
             )}
-            {booking.isError && <Notice tone="error">{booking.error.message}</Notice>}
+            {!paying && booking.isError && <Notice tone="error">{booking.error.message}</Notice>}
             <div className="border-line mt-5 flex flex-wrap items-center gap-3 border-t pt-4">
               <p
                 role="status"
@@ -216,7 +229,11 @@ export function SeatBooking({ event }: { event: EventDetails }) {
                 type="button"
                 className="btn bg-brand hover:bg-brand/90 text-white"
                 disabled={!chosen.length || booking.isPending}
-                onClick={() => booking.mutate(chosen)}
+                onClick={() => {
+                  booking.reset();
+                  if (Number(event.ticketPrice) > 0) setPaying(true);
+                  else booking.mutate({ seats: chosen });
+                }}
               >
                 {booking.isPending ? 'Booking…' : 'Book seats'}
               </button>
@@ -224,6 +241,15 @@ export function SeatBooking({ event }: { event: EventDetails }) {
           </>
         )}
       </section>
+      {paying && !confirmed && chosen.length > 0 && (
+        <Checkout
+          amount={multiplyMoney(event.ticketPrice, chosen.length)}
+          pending={booking.isPending}
+          error={booking.error}
+          onPay={(payment) => booking.mutate({ seats: chosen, payment })}
+          onClose={() => setPaying(false)}
+        />
+      )}
     </div>
   );
 }

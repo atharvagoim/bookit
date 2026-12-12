@@ -57,6 +57,8 @@ export interface StandMap {
 }
 
 export interface Booking {
+  /** Given when the booking has just been paid for. */
+  paymentReference?: string;
   /** The stand's name, for cricket and football. */
   stand?: string | null;
   /** Chosen seats, for films. */

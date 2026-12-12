@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { ApiError } from '../../api/client';
 import { api } from '../../api/endpoints';
 import { ErrorState, Loading, Notice } from '../../components/states';
 import { formatDate, formatMoney, formatPrice, hasStarted, multiplyMoney } from '../../lib/format';
 import { seatSummary } from '../../lib/ground';
 import type { EventDetails } from '../../lib/types';
 import { EventImage } from '../events/EventImage';
+import { Checkout } from './Checkout';
 import { GroundMap, STAND_COLOURS } from './GroundMap';
 
 // Mirrors the API limit in bookings.validators.ts.
@@ -17,15 +19,21 @@ export function StandBooking({ event }: { event: EventDetails }) {
   const queryClient = useQueryClient();
   const [code, setCode] = useState<string>();
   const [wanted, setWanted] = useState(1);
+  const [paying, setPaying] = useState(false);
   const map = useQuery({ queryKey: ['stands', event.id], queryFn: () => api.stands(event.id) });
   // One key per intended order, so retrying after a lost response cannot book twice.
   const attempt = useRef<{ order: string; key: string } | null>(null);
 
   const booking = useMutation({
-    mutationFn: (order: { stand: string; tickets: number }) => {
+    mutationFn: (order: { stand: string; tickets: number; payment?: string }) => {
       const id = `${order.stand}:${order.tickets}`;
       if (attempt.current?.order !== id) attempt.current = { order: id, key: crypto.randomUUID() };
-      return api.bookStand(event.id, order.stand, order.tickets, attempt.current.key);
+      const { key } = attempt.current;
+      return api.bookStand(event.id, order.stand, order.tickets, key, order.payment);
+    },
+    // The order itself is no longer possible, so go back and choose again.
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === 'STAND_FULL') setPaying(false);
     },
     onSettled: () =>
       Promise.all(
@@ -107,6 +115,11 @@ export function StandBooking({ event }: { event: EventDetails }) {
               Reference <span className="font-mono">{confirmed.id.slice(0, 8).toUpperCase()}</span>
             </p>
             <p className="font-bold">{formatMoney(confirmed.totalPrice)}</p>
+            {confirmed.paymentReference && (
+              <p className="text-sm">
+                Payment <span className="font-mono">{confirmed.paymentReference}</span>
+              </p>
+            )}
             <Link to="/bookings" className="btn-secondary w-full">
               View my bookings
             </Link>
@@ -152,12 +165,17 @@ export function StandBooking({ event }: { event: EventDetails }) {
                 </div>
               </>
             )}
-            {booking.isError && <Notice tone="error">{booking.error.message}</Notice>}
+            {!paying && booking.isError && <Notice tone="error">{booking.error.message}</Notice>}
             <button
               type="button"
               className="btn bg-brand hover:bg-brand/90 mt-4 w-full text-white"
               disabled={!stand || booking.isPending}
-              onClick={() => stand && booking.mutate({ stand: stand.code, tickets })}
+              onClick={() => {
+                if (!stand) return;
+                booking.reset();
+                if (Number(stand.price) > 0) setPaying(true);
+                else booking.mutate({ stand: stand.code, tickets });
+              }}
             >
               {booking.isPending ? 'Booking…' : 'Book tickets'}
             </button>
@@ -165,6 +183,15 @@ export function StandBooking({ event }: { event: EventDetails }) {
           </>
         )}
       </aside>
+      {paying && !confirmed && stand && (
+        <Checkout
+          amount={multiplyMoney(stand.price, tickets)}
+          pending={booking.isPending}
+          error={booking.error}
+          onPay={(payment) => booking.mutate({ stand: stand.code, tickets, payment })}
+          onClose={() => setPaying(false)}
+        />
+      )}
     </div>
   );
 }
