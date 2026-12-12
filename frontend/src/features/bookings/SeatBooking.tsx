@@ -95,7 +95,7 @@ function Hall({
               })}
               <span
                 className="text-muted text-center text-xs font-semibold"
-                style={{ gridColumn: 17 }}
+                style={{ gridColumn: 16 }}
               >
                 {row.label}
               </span>
