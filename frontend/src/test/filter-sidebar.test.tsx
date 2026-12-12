@@ -104,18 +104,27 @@ describe('filters beside the events', () => {
     expect(lastQuery(calls)).toEqual({ category: 'comedy', page: '1' });
   });
 
-  it('can be folded away on small screens', async () => {
+  it('can be folded away on small screens, from a button that says Filters', async () => {
     const { user, side } = await open();
-    const toggle = side.getByRole('button', { name: 'Show filters' });
-    // An icon alone; its name is still there for screen readers and on hover.
+    const toggle = screen.getByRole('button', { name: 'Show filters' });
+    expect(toggle).toHaveTextContent('Filters');
     expect(toggle.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(toggle).toHaveTextContent(/^$/);
-    expect(toggle).toHaveAttribute('title', 'Show filters');
+    expect(toggle.className).toContain('lg:hidden');
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle);
-    expect(side.getByRole('button', { name: 'Hide filters' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Hide filters' })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
+    expect(side.getByRole('group', { name: 'Price' })).toBeInTheDocument();
+  });
+
+  it('puts Sort by before the Filters button, so sorting is on the left on a phone', async () => {
+    await open();
+    const sort = screen.getByRole('button', { name: /^Sort by/ });
+    const toggle = screen.getByRole('button', { name: 'Show filters' });
+    expect(sort.compareDocumentPosition(toggle)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(toggle.parentElement).toBe(sort.parentElement!.parentElement);
+    expect(toggle.className).toContain('ml-auto');
   });
 });
