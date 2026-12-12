@@ -1,10 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { capitalise } from '../../lib/format';
+import { categoryLabel } from '../../lib/format';
 import { CATEGORIES } from '../../lib/types';
 import { eventsUrl, useCity } from './useCity';
 
-/** Every category, in a list under "Events". Opens on hover, or on click for touch and keyboard. */
+/** Categories that already have their own link in the top bar are not repeated here. */
+const IN_THE_BAR = new Set(['concert', 'sports', 'theatre']);
+const MENU_CATEGORIES = CATEGORIES.filter((category) => !IN_THE_BAR.has(category)).sort();
+
+/** The other categories, in a list under "Events". Opens on hover, or on click for touch and keyboard. */
 export function CategoryMenu() {
   // A list opened by hovering closes when the pointer leaves; a clicked one stays until dismissed.
   const [open, setOpen] = useState<'no' | 'hover' | 'click'>('no');
@@ -72,10 +76,10 @@ export function CategoryMenu() {
                 All events
               </Link>
             </li>
-            {CATEGORIES.map((category) => (
+            {MENU_CATEGORIES.map((category) => (
               <li key={category}>
                 <Link to={eventsUrl(city, { category })} className={item} onClick={close}>
-                  {capitalise(category)}
+                  {categoryLabel(category)}
                 </Link>
               </li>
             ))}

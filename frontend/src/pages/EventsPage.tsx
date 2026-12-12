@@ -6,11 +6,13 @@ import { Pagination } from '../components/Pagination';
 import { EmptyState, ErrorState, Loading } from '../components/states';
 import { EventGrid } from '../features/events/EventGrid';
 import { readFilters, toSearchParams, type Filters } from '../features/events/filters';
-import { capitalise } from '../lib/format';
+import { categoryLabel } from '../lib/format';
 
 /** The filters in words, so a narrowed list never looks like the whole list. */
 function describe({ category, venue, name }: Filters): string {
-  return [category && capitalise(category), venue, name && `“${name}”`].filter(Boolean).join(' · ');
+  return [category && categoryLabel(category), venue, name && `“${name}”`]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 export function EventsPage() {

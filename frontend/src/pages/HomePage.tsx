@@ -9,7 +9,7 @@ import { BookingForm } from '../features/bookings/BookingForm';
 import { Availability } from '../features/events/Availability';
 import { EventArt } from '../features/events/EventArt';
 import { EventGrid } from '../features/events/EventGrid';
-import { capitalise, cityOf, formatDate, formatMoney, hasStarted } from '../lib/format';
+import { categoryLabel, cityOf, formatDate, formatMoney, hasStarted } from '../lib/format';
 import { CATEGORIES } from '../lib/types';
 
 /** Dark poster banner: art behind a gradient, with the headline and search on top. */
@@ -116,7 +116,7 @@ function Discover() {
             <p className="mt-2 text-sm text-white/80">
               {next.venue}
               <br />
-              {formatDate(next.eventDate)} · {capitalise(next.category)} · {cityOf(next.venue)}
+              {formatDate(next.eventDate)} · {categoryLabel(next.category)} · {cityOf(next.venue)}
             </p>
             <p className="mt-3 flex items-center gap-3">
               <span className="font-display text-xl font-bold">
@@ -152,7 +152,7 @@ function Discover() {
       <nav aria-label="Categories" className="my-8 flex gap-2 overflow-x-auto pb-1">
         {CATEGORIES.map((category) => (
           <Link key={category} to={`/events?category=${category}`} className="btn-secondary">
-            {capitalise(category)}
+            {categoryLabel(category)}
           </Link>
         ))}
       </nav>

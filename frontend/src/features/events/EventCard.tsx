@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { capitalise, formatPrice, formatShortDate } from '../../lib/format';
+import { categoryLabel, formatPrice, formatShortDate } from '../../lib/format';
 import type { EventDetails } from '../../lib/types';
 import { availabilityBadge } from './Availability';
 import { EventArt } from './EventArt';
@@ -34,7 +34,7 @@ export function EventCard({ event }: { event: EventDetails }) {
         </Link>
       </h3>
       <p className="text-ink/80 mt-1 truncate text-sm">{event.venue}</p>
-      <p className="text-muted mt-1 text-sm">{capitalise(event.category)}</p>
+      <p className="text-muted mt-1 text-sm">{categoryLabel(event.category)}</p>
       <p className="text-muted mt-1 text-sm">{formatPrice(event.ticketPrice)}</p>
     </article>
   );

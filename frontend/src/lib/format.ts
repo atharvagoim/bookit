@@ -44,3 +44,7 @@ export const formatShortDate = (iso: string) =>
 
 /** A price without the empty paise: "₹2,500", but "₹450.50" and "Free". */
 export const formatPrice = (amount: string) => formatMoney(amount).replace(/\.00$/, '');
+
+/** How a category is shown. "theatre" is called Movies on screen; the stored value is unchanged. */
+export const categoryLabel = (category: string): string =>
+  category === 'theatre' ? 'Movies' : capitalise(category);

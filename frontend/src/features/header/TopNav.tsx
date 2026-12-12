@@ -7,7 +7,7 @@ const LINKS = [
   { label: 'Events', category: undefined },
   { label: 'Concerts', category: 'concert' },
   { label: 'Sports', category: 'sports' },
-  { label: 'Theatre', category: 'theatre' },
+  { label: 'Movies', category: 'theatre' },
 ] as const;
 
 /** All events and the main categories. The chosen city is carried into every link. */

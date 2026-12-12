@@ -5,7 +5,7 @@ import { ErrorState, Loading } from '../components/states';
 import { BookingForm } from '../features/bookings/BookingForm';
 import { Availability } from '../features/events/Availability';
 import { EventArt } from '../features/events/EventArt';
-import { capitalise, formatDate, formatMoney } from '../lib/format';
+import { categoryLabel, formatDate, formatMoney } from '../lib/format';
 
 export function EventDetailPage() {
   const { id = '' } = useParams();
@@ -30,7 +30,7 @@ export function EventDetailPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div>
           <p className="text-muted text-xs font-bold tracking-widest uppercase">
-            {capitalise(data.category)} · {data.eventCode}
+            {categoryLabel(data.category)} · {data.eventCode}
           </p>
           <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">{data.name}</h1>
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
