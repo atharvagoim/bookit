@@ -17,14 +17,6 @@ export const formatDate = (iso: string) =>
     new Date(iso),
   );
 
-export const dayAndMonth = (iso: string) => {
-  const date = new Date(iso);
-  return {
-    day: new Intl.DateTimeFormat('en-IN', { day: '2-digit' }).format(date),
-    month: new Intl.DateTimeFormat('en-IN', { month: 'short' }).format(date),
-  };
-};
-
 export const hasStarted = (iso: string) => new Date(iso).getTime() <= Date.now();
 
 export const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
@@ -35,9 +27,6 @@ export function toLocalInput(iso: string): string {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-export const weekday = (iso: string) =>
-  new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(new Date(iso));
-
 /** Events are stored as "venue, city"; the city is whatever follows the last comma. */
 export const cityOf = (venue: string): string => {
   const parts = venue
@@ -46,3 +35,12 @@ export const cityOf = (venue: string): string => {
     .filter(Boolean);
   return parts.at(-1) ?? venue.trim();
 };
+
+/** "Sat, 22 Mar", for the strip on a poster. */
+export const formatShortDate = (iso: string) =>
+  new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }).format(
+    new Date(iso),
+  );
+
+/** A price without the empty paise: "₹2,500", but "₹450.50" and "Free". */
+export const formatPrice = (amount: string) => formatMoney(amount).replace(/\.00$/, '');

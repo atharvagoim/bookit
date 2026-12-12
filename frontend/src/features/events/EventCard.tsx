@@ -1,52 +1,41 @@
 import { Link } from 'react-router';
-import { capitalise, cityOf, formatMoney, hasStarted } from '../../lib/format';
+import { capitalise, formatPrice, formatShortDate } from '../../lib/format';
 import type { EventDetails } from '../../lib/types';
-import { Availability } from './Availability';
-import { DateBadge } from './DateBadge';
+import { availabilityBadge } from './Availability';
 import { EventArt } from './EventArt';
 
-export function EventCard({
-  event,
-  onBook,
-}: {
-  event: EventDetails;
-  onBook: (event: EventDetails) => void;
-}) {
-  const unavailable = event.availableSeats === 0 || hasStarted(event.eventDate);
-
+/**
+ * A poster with its date, then title, venue, category and price. The whole card opens the event
+ * page (the title link is stretched over it), and booking happens there.
+ */
+export function EventCard({ event }: { event: EventDetails }) {
+  const badge = availabilityBadge(event);
   return (
-    <article className="panel flex flex-col overflow-hidden">
-      <div className="relative">
-        <EventArt seed={event.eventCode} category={event.category} className="h-44 w-full" />
-        <DateBadge iso={event.eventDate} className="absolute top-3 right-3 bg-white" />
-      </div>
-      <div className="flex-1 px-5 pt-4 pb-4">
-        <p className="flex flex-wrap gap-2">
-          <span className="chip">{capitalise(event.category)}</span>
-          <span className="chip">{cityOf(event.venue)}</span>
+    <article className="group relative flex flex-col">
+      <div className="bg-ink relative overflow-hidden rounded-xl">
+        <EventArt
+          seed={event.eventCode}
+          category={event.category}
+          shape="portrait"
+          className="block aspect-[2/3] w-full transition-transform group-hover:scale-105"
+        />
+        {badge && (
+          <span className="bg-flame absolute top-0 right-0 rounded-bl-lg px-2 py-1 text-xs font-bold text-white uppercase">
+            {badge}
+          </span>
+        )}
+        <p className="bg-ink absolute inset-x-0 bottom-0 px-3 py-2 text-sm text-white">
+          {formatShortDate(event.eventDate)}
         </p>
-        <h3 className="poster mt-3 text-3xl break-words">
-          <Link to={`/events/${event.id}`} className="hover:underline">
-            {event.name}
-          </Link>
-        </h3>
-        <p className="text-muted mt-1 text-sm">{event.venue}</p>
       </div>
-      <div className="border-line flex items-center justify-between gap-3 border-t px-5 py-4">
-        <div>
-          <p className="font-display text-lg font-bold">{formatMoney(event.ticketPrice)}</p>
-          <Availability event={event} />
-        </div>
-        <button
-          type="button"
-          className="btn-primary"
-          disabled={unavailable}
-          onClick={() => onBook(event)}
-          aria-label={`Book ${event.name}`}
-        >
-          Book
-        </button>
-      </div>
+      <h3 className="mt-3 line-clamp-2 font-sans text-base leading-snug font-semibold sm:text-lg">
+        <Link to={`/events/${event.id}`} className="after:absolute after:inset-0">
+          {event.name}
+        </Link>
+      </h3>
+      <p className="text-ink/80 mt-1 truncate text-sm">{event.venue}</p>
+      <p className="text-muted mt-1 text-sm">{capitalise(event.category)}</p>
+      <p className="text-muted mt-1 text-sm">{formatPrice(event.ticketPrice)}</p>
     </article>
   );
 }

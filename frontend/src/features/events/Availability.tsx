@@ -19,3 +19,9 @@ export function Availability({ event }: { event: EventDetails }) {
     </span>
   );
 }
+
+/** The short flag on a poster: only when something is worth warning about. */
+export function availabilityBadge(event: EventDetails): string | null {
+  const { label, tone } = availability(event);
+  return tone === 'text-moss' ? null : label;
+}

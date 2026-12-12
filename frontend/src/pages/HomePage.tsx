@@ -8,8 +8,7 @@ import { useSession } from '../features/auth/useSession';
 import { BookingForm } from '../features/bookings/BookingForm';
 import { Availability } from '../features/events/Availability';
 import { EventArt } from '../features/events/EventArt';
-import { EventRow } from '../features/events/EventRow';
-import { EventsPanel } from '../features/events/EventsPanel';
+import { EventGrid } from '../features/events/EventGrid';
 import { capitalise, cityOf, formatDate, formatMoney, hasStarted } from '../lib/format';
 import { CATEGORIES } from '../lib/types';
 
@@ -97,8 +96,8 @@ function Discover() {
       </EmptyState>
     );
   }
-  const list = rest.slice(0, 6);
-  const more = rest.slice(6, 12);
+  const soon = rest.slice(0, 8);
+  const more = rest.slice(8, 12);
 
   return (
     <>
@@ -158,26 +157,26 @@ function Discover() {
         ))}
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_26rem]">
-        <section aria-labelledby="coming-soon" className="min-w-0">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <h2 id="coming-soon" className="text-5xl">
-              Coming soon
-            </h2>
-            <Link to="/events" className="font-semibold underline-offset-4 hover:underline">
-              Browse all events
-            </Link>
-          </div>
-          <ul className="grid gap-x-10 gap-y-8 2xl:grid-cols-2">
-            {list.map((event) => (
-              <li key={event.id}>
-                <EventRow event={event} />
-              </li>
-            ))}
-          </ul>
+      <section aria-labelledby="coming-soon">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <h2 id="coming-soon" className="text-5xl">
+            Coming soon
+          </h2>
+          <Link to="/events" className="font-semibold underline-offset-4 hover:underline">
+            Browse all events
+          </Link>
+        </div>
+        <EventGrid events={soon} />
+      </section>
+
+      {more.length > 0 && (
+        <section aria-labelledby="more-to-explore" className="mt-12">
+          <h2 id="more-to-explore" className="mb-6 text-5xl">
+            More to explore
+          </h2>
+          <EventGrid events={more} />
         </section>
-        <EventsPanel title="More to explore" events={more} />
-      </div>
+      )}
 
       {booking && (
         <Dialog title={next.name} onClose={() => setBooking(false)}>
