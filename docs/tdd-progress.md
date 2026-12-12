@@ -107,6 +107,9 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Other workshop posters                    | 12        | `22ef391` | `ccd9e83` | 12 failed first. Three older tests moved their ordinary-photo example from a workshop to a conference.                     |
 | Festival posters                          | 14        | `b991c57` | `fe1b16a` | 12 of 14 failed first; the two for unchanged behaviour already passed.                                                     |
 | No conference section                     | 5         | `b3e6c04` | `9286e8b` | The home page test first failed for a wrong mock; fixed with the feature, then checked to fail with the category restored. |
+| Assistant backend (retrieval, search)     | 25        | `aaf16cc` | `c485664` | The policy documents were written first, in their own commit.                                                              |
+| Chat, policy pages and footer             | 10        | `03ae533` | `f1f83e7` | Four older test files changed for the new endpoint and repeated footer links.                                              |
+| Chat scroll crash                         | 1         | `80e290d` | `f1f83e7` | Found by a browser screenshot run; jsdom has no scrollIntoView.                                                            |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 

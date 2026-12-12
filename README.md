@@ -136,23 +136,35 @@ answer 503. Put the key in `backend/.env` (never in the frontend), restart the b
 `npm run ai:check -w backend`, which prints PASS or FAIL for two tiny live calls and never prints
 the key.
 
-| Feature               | Where             | What the AI does                                            | What keeps it safe                                                                           |
-| --------------------- | ----------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Recommendations       | **For you**       | Picks events and explains why                               | It can only choose from a numbered list of real, bookable events; invented picks are dropped |
-| Support               | **Help**          | Answers questions about your bookings and the booking rules | Sees only your own bookings and the policies in `policies.ts`; cannot change anything        |
-| Description generator | Admin event form  | Drafts a description, highlights, FAQs and a promo line     | Admin only; nothing is saved until the admin saves the event                                 |
-| Analytics             | Admin → Analytics | Picks one of six predefined reports and its dates           | Never writes SQL and never sees data; figures come from fixed queries                        |
-| Insights              | Admin → Insights  | Summarises figures the database computed                    | Figures are shown beside the text so claims can be checked                                   |
+| Feature               | Where                       | What the AI does                                                                                    | What keeps it safe                                                                                    |
+| --------------------- | --------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Recommendations       | **For you**                 | Picks events and explains why                                                                       | It can only choose from a numbered list of real, bookable events; invented picks are dropped          |
+| Assistant             | **Ask AI** button, **Help** | Searches and filters events, answers from the policy documents (with sources) and your own bookings | Events come from the database, cited passages must have been retrieved, and it cannot change anything |
+| Description generator | Admin event form            | Drafts a description, highlights, FAQs and a promo line                                             | Admin only; nothing is saved until the admin saves the event                                          |
+| Analytics             | Admin → Analytics           | Picks one of six predefined reports and its dates                                                   | Never writes SQL and never sees data; figures come from fixed queries                                 |
+| Insights              | Admin → Insights            | Summarises figures the database computed                                                            | Figures are shown beside the text so claims can be checked                                            |
 
 **Privacy: what is sent to Groq.** For recommendations, your booking history as
-categories and an average price plus any notes you type; for support, your question and a short
-list of your own bookings (reference, event, venue, dates, price, status; no email or user id);
+categories and an average price plus any notes you type; for the assistant, your question, recent
+messages in the chat, matching policy text and public event listings, and a short list of your own
+bookings (reference, event, venue, dates, price, status; no email or user id);
 for admin features, the question or the aggregate figures and event names. Customer names, emails
 and ids are never sent. Review Groq's data terms before using real customer data.
 
 All AI text is shown as plain text, all model output is validated before use, and all AI endpoints
 are rate-limited. The features are not tested against real model quality; see
 [docs/testing.md](docs/testing.md).
+
+### How the assistant works (retrieval-augmented)
+
+1. The policies are Markdown files in `backend/policies/`, served at `/policies` in the app.
+2. The model turns the chat into event filters, or decides no search is needed.
+3. The server runs the normal event search and ranks policy sections against the question (BM25,
+   keyword-based; Groq offers no embedding model here, and no model is trained or fine-tuned).
+4. The model writes an answer from those passages, events and your bookings only.
+
+`/api/support/ask`, the earlier support endpoint, is still available but the app no longer uses it.
+To change what the assistant knows, edit the Markdown files and restart the backend.
 
 ## 11b. Redis (optional)
 
