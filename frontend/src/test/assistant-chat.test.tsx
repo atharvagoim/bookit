@@ -40,6 +40,11 @@ describe('the assistant chat', () => {
     expect(send.className).not.toMatch(/(^| )bg-brand( |$)/);
   });
 
+  it('has no drag handle on the question box', async () => {
+    const { panel } = await open();
+    expect(panel().getByRole('textbox', { name: 'Ask Bookit' }).className).toContain('resize-none');
+  });
+
   it('offers starting questions and asks the one picked', async () => {
     const { user, panel, asked } = await open({ [ask]: reply({ answer: 'Yes, you can.' }) });
     await user.click(panel().getByRole('button', { name: 'Can I cancel my booking?' }));
