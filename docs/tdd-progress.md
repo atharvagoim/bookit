@@ -141,6 +141,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Narrow screens and empty order            | 4         | `2fd98a3`            | `0a7bf2e` | Found by looking at phone screenshots.                                                                                          |
 | Compact match header                      | 1         | `36cec6e`            | `96ebbd9` | Failed first.                                                                                                                   |
 | Hall rows in line                         | 1         | `6bb8a69`            | `eaba633` | Found in a screenshot.                                                                                                          |
+| Smaller dropdown arrows                   | 1         | `1db8a0e`            | `79d8f12` | Failed first.                                                                                                                   |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
