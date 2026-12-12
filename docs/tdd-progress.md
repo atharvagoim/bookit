@@ -120,6 +120,10 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Filters button and phone layout           | 2         | `6d31517` | `8d4cdf5` | Both failed first.                                                                                                              |
 | Sharing through ngrok                     | 5         | `84adc2a` | `a407167` | The config check is read as text; importing Vite's config fails in jsdom.                                                       |
 | No zoom when typing on phones             | 2         | `09410c4` | `4c09ff7` | One failed first; the other guards that pinch zoom stays on.                                                                    |
+| City from location                        | 18        | `b6036b1` | `8277301` | The new test file could not load before the module existed.                                                                     |
+| Home page heading                         | 1         | `3426783` | `47e0f91` | Failed first.                                                                                                                   |
+| Open mic poster                           | 5         | `b992351` | `6450383` | 4 of 5 failed first.                                                                                                            |
+| Open mic by name only                     | 1         | `33c3d66` | `0c46b0f` | Failed first; corrects the row above.                                                                                           |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
