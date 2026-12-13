@@ -406,3 +406,7 @@ Measured first, and only what the numbers supported was changed.
 - A journey opens both demo accounts in a real browser; all 5 journeys passed with the usual waits.
 - **Not covered by a test:** `scripts/demo-setup.ts` writes to Supabase's own auth tables, which the test
   database only imitates.
+
+## One Login button
+
+- **RED:** 3 header and session tests failed. **GREEN:** all 45 in those files.

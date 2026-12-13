@@ -64,14 +64,9 @@ export function AppLayout() {
               {session ? (
                 <AccountMenu user={session.user} onSignOut={() => void signOut()} />
               ) : (
-                <>
-                  <Link to="/login" className="text-sm font-semibold hover:underline">
-                    Sign in
-                  </Link>
-                  <Link to="/register" className="btn-primary min-h-10">
-                    Join us
-                  </Link>
-                </>
+                <Link to="/login" className="btn-brand min-h-10">
+                  Login
+                </Link>
               )}
             </div>
           </div>
