@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useNavigate } from 'react-router';
 import { api } from '../api/endpoints';
 import { sessionStore } from '../api/session-store';
+import { useAutoCity } from '../features/header/useAutoCity';
 import { useSession } from '../features/auth/useSession';
 import { AskAiButton } from '../features/support/AskAiButton';
 import { Footer } from '../features/footer/Footer';
@@ -13,6 +14,7 @@ import { TopNav } from '../features/header/TopNav';
 
 export function AppLayout() {
   const session = useSession();
+  useAutoCity(session?.user.id);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
