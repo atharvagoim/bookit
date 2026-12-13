@@ -118,8 +118,10 @@ test('sold-out events cannot be booked and admins can delete only unbooked event
   await page.getByRole('button', { name: 'Book seats' }).click();
   await pay(page);
   await expect(page.getByText('You’re going!')).toBeVisible();
+  // The paid bill fills the page; Back returns to the event.
+  await page.getByRole('button', { name: 'Back' }).click();
   // An event page has no search bar; the way back is to the list.
-  await page.getByRole('link', { name: '← All events' }).click();
+  await page.getByRole('link', { name: 'Back' }).click();
   await searchFor(page, 'Eetha');
   await expect(card(page, 'Eetha')).toContainText('Sold out');
   await openAccountMenu(page);

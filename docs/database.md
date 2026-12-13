@@ -5,6 +5,8 @@ erDiagram
   AUTH_USERS ||--|| PROFILES : "has (trigger)"
   PROFILES ||--o{ BOOKINGS : makes
   EVENTS ||--o{ BOOKINGS : receives
+  BOOKINGS ||--o{ BOOKING_SEATS : holds
+  EVENTS ||--o| EVENT_COVERS : "may have"
 
   AUTH_USERS {
     uuid id PK
@@ -44,6 +46,18 @@ erDiagram
     timestamptz booked_at
     timestamptz cancelled_at
   }
+  BOOKING_SEATS {
+    uuid booking_id PK, FK
+    uuid event_id FK
+    text seat PK
+    timestamptz released_at
+  }
+  EVENT_COVERS {
+    uuid event_id PK, FK
+    text content_type
+    bytea data
+    timestamptz updated_at
+  }
 ```
 
 ## Rules enforced by the database
@@ -54,17 +68,19 @@ erDiagram
 - `cancelled_at` is set exactly when status is `cancelled`.
 - `(user_id, idempotency_key)` is unique.
 - Foreign keys from bookings restrict deletion.
+- A seat has one holder per event (a unique index over seats not yet released).
+- An event's cover is deleted with the event.
 
 ## Access
 
-| Role               | Used by                      | Access                                                      |
-| ------------------ | ---------------------------- | ----------------------------------------------------------- |
-| Owner (`postgres`) | Migrations and admin scripts | Everything                                                  |
-| `app_api`          | Express                      | Read profiles; manage events; read, insert, update bookings |
-| `authenticated`    | Supabase data API            | Read events, own profile, own bookings                      |
-| `anon`             | Supabase data API            | Nothing                                                     |
+| Role               | Used by                      | Access                                                                           |
+| ------------------ | ---------------------------- | -------------------------------------------------------------------------------- |
+| Owner (`postgres`) | Migrations and admin scripts | Everything                                                                       |
+| `app_api`          | Express                      | Read profiles; manage events and covers; read, insert, update bookings and seats |
+| `authenticated`    | Supabase data API            | Read events, own profile, own bookings and seats                                 |
+| `anon`             | Supabase data API            | Nothing                                                                          |
 
-Row Level Security is enabled on all three tables. The `app_api` policies allow all rows because
+Row Level Security is enabled on all five tables. The `app_api` policies allow all rows because
 Express performs per-user authorization; RLS is the second layer for direct Supabase access.
 
 Migrations are in `backend/drizzle`. Change `src/db/schema.ts`, then run

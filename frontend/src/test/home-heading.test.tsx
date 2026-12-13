@@ -14,9 +14,9 @@ describe('signed-in home page heading', () => {
     expect(headings[0]!.tagName).toBe('H1');
     expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
 
-    // It sits below the category buttons, directly above the cards it introduces.
-    const categories = screen.getByRole('navigation', { name: 'Categories' });
-    expect(categories.compareDocumentPosition(headings[0]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // No row of category buttons: the top bar and footer link to every category.
+    expect(screen.queryByRole('navigation', { name: 'Categories' })).not.toBeInTheDocument();
+    // It sits directly above the cards it introduces.
     expect(headings[0]!.closest('section')!.querySelector('article')).not.toBeNull();
   });
 });

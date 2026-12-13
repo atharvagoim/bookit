@@ -1,0 +1,60 @@
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { aBooking, anEvent, mockApi, payByCard, renderApp, signIn } from './utils';
+
+const event = anEvent({ name: 'Jazz Night', venue: 'Blue Room, Pune', ticketPrice: '250.00' });
+const paid = { ...aBooking({ tickets: 2, totalPrice: '500.00' }), paymentReference: 'PAY-XYZ' };
+
+async function open(provider: 'mock' | 'razorpay' = 'mock') {
+  signIn();
+  mockApi({
+    'GET /api/events/e1': { body: { data: event } },
+    'GET /api/payments/config': { body: { data: { provider } } },
+    'POST /api/events/e1/book': { status: 201, body: { data: paid } },
+  });
+  const user = renderApp('/events/e1');
+  await user.click(await screen.findByRole('button', { name: 'One ticket more' }));
+  await user.click(screen.getByRole('button', { name: 'Confirm booking' }));
+  const bill = () => within(screen.getByRole('dialog', { name: 'Payment' }));
+  return { user, bill };
+}
+
+describe('the bill', () => {
+  it('takes the whole page, listing what is being paid for, with a way back', async () => {
+    const { bill } = await open();
+    const sheet = screen.getByRole('dialog', { name: 'Payment' });
+    expect(sheet.className).toContain('fixed inset-0');
+    expect(bill().getByRole('heading', { name: 'Your bill' })).toBeInTheDocument();
+    expect(bill().getByText('Jazz Night')).toBeInTheDocument();
+    expect(bill().getByText(/Blue Room, Pune/)).toBeInTheDocument();
+    expect(bill().getByText('2 × ₹250.00')).toBeInTheDocument();
+    expect(bill().getByRole('status', { name: 'Amount due' })).toHaveTextContent('₹500.00');
+    expect(bill().getByRole('button', { name: 'Back' })).toBeInTheDocument();
+  });
+
+  it('goes back to the booking with the choice kept', async () => {
+    const { user, bill } = await open();
+    await user.click(bill().getByRole('button', { name: 'Back' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Number of tickets')).toHaveValue(2);
+  });
+
+  it('does not mention test mode on the Razorpay step', async () => {
+    const { bill } = await open('razorpay');
+    expect(bill().getByRole('button', { name: /with Razorpay/ })).toBeInTheDocument();
+    expect(bill().queryByText(/test mode/i)).not.toBeInTheDocument();
+  });
+
+  it('becomes the paid bill after payment, and Back returns to the event', async () => {
+    const { user } = await open();
+    await payByCard(user);
+    const receipt = within(await screen.findByRole('dialog', { name: 'Your bill' }));
+    expect(receipt.getByRole('heading', { name: 'You’re going!' })).toBeInTheDocument();
+    expect(receipt.getByText('PAY-XYZ')).toBeInTheDocument();
+    expect(receipt.getByRole('status', { name: 'Amount paid' })).toHaveTextContent('₹500.00');
+
+    await user.click(receipt.getByRole('button', { name: 'Back' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm booking' })).toBeInTheDocument();
+  });
+});

@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
 import { api } from '../../api/endpoints';
 import { ErrorState, Loading, Notice } from '../../components/states';
 import { formatDate, formatMoney, hasStarted, multiplyMoney } from '../../lib/format';
-import type { EventDetails, SeatMap } from '../../lib/types';
+import type { PaymentToken, EventDetails, SeatMap } from '../../lib/types';
 import { EventImage } from '../events/EventImage';
 import { Checkout } from './Checkout';
+import { PaidBill } from './PaidBill';
+import { usePaymentProvider } from './usePaymentProvider';
 
 // Mirrors the API limit in bookings.validators.ts.
 const MAX_SEATS = 10;
@@ -144,6 +145,8 @@ const Key = ({ label, look }: { label: string; look: string }) => (
 /** Pick seats under the screen, with the film and what it will cost alongside. */
 export function SeatBooking({ event }: { event: EventDetails }) {
   const queryClient = useQueryClient();
+  // Looked up now, so the right checkout opens at once.
+  usePaymentProvider();
   const [picked, setPicked] = useState<string[]>([]);
   const [full, setFull] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -154,7 +157,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
   const attempt = useRef<{ seats: string; key: string } | null>(null);
 
   const booking = useMutation({
-    mutationFn: ({ seats, payment }: { seats: string[]; payment?: string }) => {
+    mutationFn: ({ seats, payment }: { seats: string[]; payment?: PaymentToken }) => {
       if (attempt.current?.seats !== seats.join()) {
         attempt.current = { seats: seats.join(), key: crypto.randomUUID() };
       }
@@ -224,26 +227,14 @@ export function SeatBooking({ event }: { event: EventDetails }) {
 
       <section aria-label="Seat selection" className="panel min-w-0 p-2 sm:p-6">
         {confirmed ? (
-          <div role="status" className="mx-auto max-w-sm space-y-4 py-8">
-            <h3 className="text-moss text-3xl font-extrabold">You’re going!</h3>
-            <dl className="panel grid grid-cols-2 gap-y-2 p-4 text-sm">
-              <dt className="text-muted">Reference</dt>
-              <dd className="text-right font-mono">{confirmed.id.slice(0, 8).toUpperCase()}</dd>
-              <dt className="text-muted">Seats</dt>
-              <dd className="text-right font-semibold">{confirmed.seats?.join(', ')}</dd>
-              <dt className="text-muted">Total</dt>
-              <dd className="text-right font-semibold">{formatMoney(confirmed.totalPrice)}</dd>
-              {confirmed.paymentReference && (
-                <>
-                  <dt className="text-muted">Payment</dt>
-                  <dd className="text-right font-mono">{confirmed.paymentReference}</dd>
-                </>
-              )}
-            </dl>
-            <Link to="/bookings" className="btn-secondary w-full">
-              View my bookings
-            </Link>
-          </div>
+          <PaidBill
+            booking={confirmed}
+            onBack={() => {
+              booking.reset();
+              setPicked([]);
+              setPaying(false);
+            }}
+          />
         ) : hasStarted(event.eventDate) ? (
           <Notice tone="error">This event has started.</Notice>
         ) : map.isPending ? (
@@ -315,6 +306,13 @@ export function SeatBooking({ event }: { event: EventDetails }) {
       {paying && !confirmed && chosen.length > 0 && (
         <Checkout
           amount={multiplyMoney(event.ticketPrice, chosen.length)}
+          order={{ eventId: event.id, booking: { seats: chosen } }}
+          event={event}
+          line={{
+            item: `Seats ${chosen.join(', ')}`,
+            quantity: chosen.length,
+            unitPrice: event.ticketPrice,
+          }}
           pending={booking.isPending}
           error={booking.error}
           onPay={(payment) => booking.mutate({ seats: chosen, payment })}

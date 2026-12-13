@@ -155,6 +155,14 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Covers and admin search (API)             | 10        | `b053b80`            | `63fce27` | 9 of 10 failed first.                                                                                                           |
 | Covers and admin search (screens)         | 7         | `0ee9fca`            | `4402ace` | All failed first.                                                                                                               |
 | Cropping covers                           | 6         | `02ba04f`            | `e8dcc86` | Drawing is faked in jsdom; it was also checked in a browser.                                                                    |
+| Featured banner                           | 4         | `5afc909`            | `dcee3e9` | 3 of 4 failed first.                                                                                                            |
+| 16:9 banner                               | 1         | `a6ad9e8`            | `92854ad` | Failed first.                                                                                                                   |
+| Banner management (API)                   | 6         | `a275086`            | `b5c0cc6` | All failed first.                                                                                                               |
+| Banner management (screens)               | 8         | `05bb5f7`            | `1a65d58` | All failed first.                                                                                                               |
+| Razorpay (API)                            | 25        | `b7909b4`            | `1d7316a` | Against a stand-in for Razorpay; not yet run with real test keys.                                                               |
+| Razorpay (screens)                        | 5         | `aea89d1`            | `2409938` | All failed first.                                                                                                               |
+| Bill page and no home buttons             | 4         | `01f05f5`            | `b750f4b` | Older tests of the buttons, the Close button and the test-mode notice changed with it.                                          |
+| Black Back link                           | 3         | `7975ca8`            | `e76737a` | All failed first.                                                                                                               |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 

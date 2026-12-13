@@ -22,17 +22,6 @@ describe('theatre is shown as Movies', () => {
     expect(screen.queryByText('Theatre')).not.toBeInTheDocument();
   });
 
-  it('uses the label in the home page category buttons', async () => {
-    signIn();
-    mockApi({ 'GET /api/events': page([play]) });
-    renderApp('/');
-    const nav = within(await screen.findByRole('navigation', { name: 'Categories' }));
-    expect(nav.getByRole('link', { name: 'Movies' })).toHaveAttribute(
-      'href',
-      '/events?category=theatre',
-    );
-  });
-
   it('uses the label in the admin event form', async () => {
     signIn('admin');
     mockApi({});

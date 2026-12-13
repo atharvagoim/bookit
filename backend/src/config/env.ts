@@ -27,6 +27,13 @@ const fields = z.object({
   GROQ_MODEL: z.string().min(1).default('qwen/qwen3.8-27b'),
   GROQ_TIMEOUT_MS: z.coerce.number().int().positive().max(60_000).default(15_000),
   /** Optional: caching and shared rate limits. Set both or neither. Server-side only. */
+  /** Optional: Razorpay test mode. Set both or neither; without them checkout is a mock. */
+  RAZORPAY_KEY_ID: z
+    .string()
+    .regex(/^rzp_test_[A-Za-z0-9]+$/, 'Only a Razorpay test key (rzp_test_...) is supported')
+    .optional(),
+  RAZORPAY_KEY_SECRET: z.string().min(1).optional(),
+  /** Optional: caching and shared rate limits. Set both or neither. Server-side only. */
   UPSTASH_REDIS_REST_URL: z.url({ protocol: /^https$/ }).optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   REDIS_TIMEOUT_MS: count(500),
@@ -50,13 +57,15 @@ const fields = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
 });
 
-const envSchema = fields.refine(
-  (env) => Boolean(env.UPSTASH_REDIS_REST_URL) === Boolean(env.UPSTASH_REDIS_REST_TOKEN),
-  {
+const envSchema = fields
+  .refine((env) => Boolean(env.RAZORPAY_KEY_ID) === Boolean(env.RAZORPAY_KEY_SECRET), {
+    path: ['RAZORPAY_KEY_SECRET'],
+    message: 'Set the Razorpay key ID and secret together, or neither',
+  })
+  .refine((env) => Boolean(env.UPSTASH_REDIS_REST_URL) === Boolean(env.UPSTASH_REDIS_REST_TOKEN), {
     path: ['UPSTASH_REDIS_REST_TOKEN'],
     message: 'Set the Redis URL and token together, or neither',
-  },
-);
+  });
 
 export type Env = z.infer<typeof envSchema>;
 

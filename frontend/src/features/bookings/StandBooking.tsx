@@ -1,14 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
 import { api } from '../../api/endpoints';
 import { ErrorState, Loading, Notice } from '../../components/states';
 import { formatDate, formatMoney, formatPrice, hasStarted, multiplyMoney } from '../../lib/format';
-import { seatSummary } from '../../lib/ground';
-import type { EventDetails } from '../../lib/types';
+import type { PaymentToken, EventDetails } from '../../lib/types';
 import { EventImage } from '../events/EventImage';
 import { Checkout } from './Checkout';
+import { PaidBill } from './PaidBill';
+import { usePaymentProvider } from './usePaymentProvider';
 import { GroundMap, STAND_COLOURS } from './GroundMap';
 
 // Mirrors the API limit in bookings.validators.ts.
@@ -17,6 +17,8 @@ const MAX_TICKETS = 10;
 /** Pick a stand from the list or the map, say how many, and seats in it are assigned. */
 export function StandBooking({ event }: { event: EventDetails }) {
   const queryClient = useQueryClient();
+  // Looked up now, so the right checkout opens at once.
+  usePaymentProvider();
   const [code, setCode] = useState<string>();
   const [wanted, setWanted] = useState(1);
   const [paying, setPaying] = useState(false);
@@ -25,7 +27,7 @@ export function StandBooking({ event }: { event: EventDetails }) {
   const attempt = useRef<{ order: string; key: string } | null>(null);
 
   const booking = useMutation({
-    mutationFn: (order: { stand: string; tickets: number; payment?: string }) => {
+    mutationFn: (order: { stand: string; tickets: number; payment?: PaymentToken }) => {
       const id = `${order.stand}:${order.tickets}`;
       if (attempt.current?.order !== id) attempt.current = { order: id, key: crypto.randomUUID() };
       const { key } = attempt.current;
@@ -118,22 +120,13 @@ export function StandBooking({ event }: { event: EventDetails }) {
         className="panel p-5 lg:col-start-3 lg:row-span-2 lg:row-start-1"
       >
         {confirmed ? (
-          <div role="status" className="space-y-3">
-            <h3 className="text-moss text-3xl font-extrabold">You’re going!</h3>
-            <p className="font-semibold">{seatSummary(confirmed)}</p>
-            <p className="text-sm">
-              Reference <span className="font-mono">{confirmed.id.slice(0, 8).toUpperCase()}</span>
-            </p>
-            <p className="font-bold">{formatMoney(confirmed.totalPrice)}</p>
-            {confirmed.paymentReference && (
-              <p className="text-sm">
-                Payment <span className="font-mono">{confirmed.paymentReference}</span>
-              </p>
-            )}
-            <Link to="/bookings" className="btn-secondary w-full">
-              View my bookings
-            </Link>
-          </div>
+          <PaidBill
+            booking={confirmed}
+            onBack={() => {
+              booking.reset();
+              setPaying(false);
+            }}
+          />
         ) : hasStarted(event.eventDate) ? (
           <Notice tone="error">This event has started.</Notice>
         ) : (
@@ -196,6 +189,9 @@ export function StandBooking({ event }: { event: EventDetails }) {
       {paying && !confirmed && stand && (
         <Checkout
           amount={multiplyMoney(stand.price, tickets)}
+          order={{ eventId: event.id, booking: { stand: stand.code, tickets } }}
+          event={event}
+          line={{ item: stand.name, quantity: tickets, unitPrice: stand.price }}
           pending={booking.isPending}
           error={booking.error}
           onPay={(payment) => booking.mutate({ stand: stand.code, tickets, payment })}

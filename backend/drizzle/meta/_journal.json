@@ -29,6 +29,20 @@
       "when": 1797122956194,
       "tag": "0003_event_covers",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797125223193,
+      "tag": "0004_banners",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797126238471,
+      "tag": "0005_payments",
+      "breakpoints": true
     }
   ]
 }

@@ -59,7 +59,27 @@ export interface StandMap {
   stands: StandInfo[];
 }
 
+export interface Banner {
+  id: string;
+  /** The address of its own picture, if the admin gave it one. */
+  image: string | null;
+  event: EventDetails;
+}
+
+/** A mock token, or what Razorpay's window returns. */
+export type PaymentToken = string | { orderId: string; paymentId: string; signature: string };
+
+export interface PaymentOrder {
+  orderId: string;
+  /** Paise. */
+  amount: number;
+  currency: string;
+  keyId: string;
+}
+
 export interface Booking {
+  /** True once a cancelled booking's money has gone back. */
+  refunded?: boolean;
   /** Given when the booking has just been paid for. */
   paymentReference?: string;
   /** The stand's name, for cricket and football. */

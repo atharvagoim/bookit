@@ -12,17 +12,20 @@ const SLIDERS = [
 /** Frame a picture in the tall shape covers are shown in. */
 export function CropDialog({
   picture,
+  wide,
   onSave,
   onClose,
 }: {
   picture: Picture;
+  /** 16:9 for a banner; otherwise the 2:3 of a cover. */
+  wide?: boolean;
   onSave: (file: File) => void;
   onClose: () => void;
 }) {
   const [framing, setFraming] = useState<Framing>({ zoom: 1, x: 0.5, y: 0.5 });
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const rect = cropRect(picture.width, picture.height, framing);
+  const rect = cropRect(picture.width, picture.height, framing, wide ? 16 / 9 : undefined);
 
   async function save() {
     setSaving(true);
@@ -36,10 +39,12 @@ export function CropDialog({
   }
 
   return (
-    <Dialog title="Crop cover" onClose={onClose}>
+    <Dialog title={wide ? 'Crop banner image' : 'Crop cover'} onClose={onClose}>
       <div className="space-y-4">
         {/* The picture is scaled and shifted so the chosen piece fills the frame. */}
-        <div className="bg-line relative mx-auto aspect-[2/3] w-44 overflow-hidden rounded-xl sm:w-56">
+        <div
+          className={`bg-line relative mx-auto overflow-hidden rounded-xl ${wide ? 'aspect-video w-full' : 'aspect-[2/3] w-44 sm:w-56'}`}
+        >
           <img
             src={picture.url}
             alt="Cover being cropped"

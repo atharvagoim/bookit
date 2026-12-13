@@ -38,9 +38,11 @@ import {
   bookingRoutes,
   seatMapHandler,
   standsHandler,
+  orderHandler,
 } from './modules/bookings/bookings.routes.js';
 import { BookingsService } from './modules/bookings/bookings.service.js';
 import { cachedUserLookup } from './modules/users/user-cache.js';
+import { bannerAdminRoutes, bannerImage, bannerList } from './modules/banners/banners.js';
 import { deleteCover, getCover, putCover } from './modules/events/covers.js';
 import { eventRoutes } from './modules/events/events.routes.js';
 import { adminListSchema } from './modules/events/events.validators.js';
@@ -155,6 +157,7 @@ export function createApp({
   });
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument()));
 
+  app.get('/api/banners/:id/image', limiter('banner', limits.general * 5), bannerImage(db));
   // Ahead of the general limit, with a generous one of its own: a page asks for many at once.
   app.get('/api/events/:id/cover', limiter('cover', limits.general * 5), getCover(db));
 
@@ -196,6 +199,7 @@ export function createApp({
     ),
   );
   eventsRouter.post('/:id/book', limiter('book', limits.book, MINUTE), bookEventHandler(bookings));
+  eventsRouter.post('/:id/order', limiter('order', limits.book, MINUTE), orderHandler(bookings));
   eventsRouter.get('/:id/seats', seatMapHandler(bookings));
   eventsRouter.get('/:id/stands', standsHandler(bookings));
   eventsRouter.use(
@@ -234,7 +238,14 @@ export function createApp({
   );
   app.use('/api/recommendations', requireUser, recommendations);
 
+  app.get('/api/banners', requireUser, bannerList(db, clock));
+  // Which checkout the browser should show.
+  app.get('/api/payments/config', requireUser, (_req, res) => {
+    res.json({ data: { provider: payments?.provider ?? 'none' } });
+  });
+
   const admin = Router();
+  admin.use('/banners', bannerAdminRoutes(db));
   admin.get('/events', async (req, res) => {
     res.json(await events.listAll(parse(adminListSchema, req.query)));
   });

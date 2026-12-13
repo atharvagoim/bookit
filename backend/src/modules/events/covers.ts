@@ -9,12 +9,25 @@ import type { EventCache } from './events.cache.js';
 export const MAX_COVER_BYTES = 3 * 1024 * 1024;
 
 /** The picture types accepted, each with the bytes a real one starts with. SVG can run scripts. */
-const TYPES: Record<string, (data: Buffer) => boolean> = {
+export const TYPES: Record<string, (data: Buffer) => boolean> = {
   'image/jpeg': (d) => d.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])),
   'image/png': (d) => d.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])),
   'image/webp': (d) =>
     d.toString('latin1', 0, 4) === 'RIFF' && d.toString('latin1', 8, 12) === 'WEBP',
 };
+
+/** The picture in a request body, checked to be the type it claims. */
+export function pictureOf(req: { body: unknown; get(name: string): string | undefined }) {
+  const contentType = req.get('content-type')?.split(';')[0]?.trim() ?? '';
+  const data = req.body;
+  if (!Buffer.isBuffer(data)) {
+    throw new AppError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Upload a JPEG, PNG or WebP image');
+  }
+  if (!TYPES[contentType]?.(data)) {
+    throw validationError([{ field: 'image', message: 'That file is not the image it claims' }]);
+  }
+  return { contentType, data };
+}
 
 export const coverBody = express.raw({ type: Object.keys(TYPES), limit: MAX_COVER_BYTES });
 
@@ -54,14 +67,7 @@ export function getCover(db: Database): RequestHandler {
 export function putCover(db: Database, cache: EventCache): RequestHandler {
   return async (req, res) => {
     const eventId = parseId(req.params.id, 'Event');
-    const contentType = req.get('content-type')?.split(';')[0]?.trim() ?? '';
-    const data = req.body as unknown;
-    if (!Buffer.isBuffer(data)) {
-      throw new AppError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Upload a JPEG, PNG or WebP image');
-    }
-    if (!TYPES[contentType]?.(data)) {
-      throw validationError([{ field: 'cover', message: 'That file is not the image it claims' }]);
-    }
+    const { contentType, data } = pictureOf(req);
     const [event] = await db.select({ id: events.id }).from(events).where(eq(events.id, eventId));
     if (!event) throw notFound('Event');
     const cover = { contentType, data, updatedAt: new Date() };

@@ -5,6 +5,7 @@ import { SessionGate } from './features/auth/SessionGate';
 import { AppLayout } from './layouts/AppLayout';
 import { AnalyticsPage } from './pages/admin/AnalyticsPage';
 import { CreditsPage } from './pages/CreditsPage';
+import { BannersPage } from './pages/admin/BannersPage';
 import { BookingsOverviewPage } from './pages/admin/BookingsOverviewPage';
 import { EventEditorPage } from './pages/admin/EventEditorPage';
 import { InsightsPage } from './pages/admin/InsightsPage';
@@ -47,6 +48,7 @@ export function App() {
             <Route path="support" element={<SupportPage />} />
             <Route element={<RequireAdmin />}>
               <Route path="admin" element={<InventoryPage />} />
+              <Route path="admin/banners" element={<BannersPage />} />
               <Route path="admin/analytics" element={<AnalyticsPage />} />
               <Route path="admin/insights" element={<InsightsPage />} />
               <Route path="admin/bookings" element={<BookingsOverviewPage />} />

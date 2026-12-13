@@ -13,7 +13,8 @@ import { multiplyMoney } from '../../shared/money.js';
 import type { Clock, Pagination } from '../../shared/validation.js';
 import { coverUrls } from '../events/covers.js';
 import { EventCache } from '../events/events.cache.js';
-import type { PaymentGateway } from '../payments/gateway.js';
+import type { PaymentGateway, PaymentToken } from '../payments/gateway.js';
+import * as paymentsRepository from '../payments/payments.repository.js';
 import * as eventsRepository from '../events/events.repository.js';
 import { hasStarted, isCancellable } from './booking.rules.js';
 import { bySeat, hasSeatMap, isSeat, rowsFor } from './seat-map.js';
@@ -38,12 +39,19 @@ interface BookCommand {
   /** Given for cricket and football. */
   stand?: string;
   /** The gateway token, when the booking costs money. */
-  payment?: string;
+  payment?: PaymentToken;
+  /** Only work out the price: everything is checked, then undone. */
+  quoteOnly?: boolean;
   idempotencyKey?: string;
 }
 
 const keyReused = () =>
   conflict('IDEMPOTENCY_KEY_REUSED', 'This Idempotency-Key was used for a different booking');
+
+/** Thrown to roll a quote back, carrying what was asked for. */
+class Quote {
+  constructor(readonly amount: string) {}
+}
 
 export class BookingsService {
   constructor(
@@ -63,6 +71,22 @@ export class BookingsService {
     // After the commit: the seat count that listings show has changed.
     if (!result.replayed) await this.cache.changed(command.eventId);
     return result;
+  }
+
+  /**
+   * What a booking would cost, by the very rules that would make it: it is run and rolled back,
+   * so nothing is held. Then an order for that amount is made with the provider.
+   */
+  async order(command: Omit<BookCommand, 'payment' | 'idempotencyKey' | 'quoteOnly'>) {
+    if (!this.payments?.createOrder) throw notFound('Payment order');
+    try {
+      await this.bookInDatabase({ ...command, quoteOnly: true });
+    } catch (error) {
+      if (!(error instanceof Quote)) throw error;
+      const { userId, eventId } = command;
+      return this.payments.createOrder({ amount: error.amount, userId, eventId });
+    }
+    throw notFound('Payment order');
   }
 
   /** The booking itself never reads the cache: the locked database row decides. */
@@ -143,7 +167,9 @@ export class BookingsService {
         // Charged before anything is written, so a refusal rolls the seats straight back. The mock
         // answers at once; a real provider needs a hold-then-confirm step, so that the event row
         // is not locked while it is called.
-        const paid = await this.charge(multiplyMoney(price, tickets), command.payment);
+        const total = multiplyMoney(price, tickets);
+        if (command.quoteOnly) throw new Quote(total);
+        const paid = await this.charge(tx, total, command);
 
         const booking = await repository.insert(tx, {
           userId,
@@ -155,12 +181,17 @@ export class BookingsService {
           bookedAt: now,
         });
         if (assigned) await repository.insertSeats(tx, booking.id, eventId, assigned);
+        if (paid) await paymentsRepository.insert(tx, { ...paid, bookingId: booking.id });
         return {
-          booking: { ...this.toDto(booking, reserved, assigned ?? []), ...paid },
+          booking: {
+            ...this.toDto(booking, reserved, assigned ?? []),
+            ...(paid && { paymentReference: paid.paymentId }),
+          },
           replayed: false,
         };
       });
     } catch (error) {
+      if (error instanceof Quote) throw error;
       // Same key raced across two different events: the unique index rejected the second.
       if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) throw keyReused();
       throw error;
@@ -170,7 +201,7 @@ export class BookingsService {
   async cancel(userId: string, bookingId: string) {
     const cancelled = await this.cancelInDatabase(userId, bookingId);
     await this.cache.changed(cancelled.eventId);
-    return cancelled;
+    return { ...cancelled, refunded: await this.refund(bookingId) };
   }
 
   private cancelInDatabase(userId: string, bookingId: string) {
@@ -210,9 +241,14 @@ export class BookingsService {
       this.db,
       rows.map(({ event }) => event.id),
     );
-    return rows.map(({ booking, event }) =>
-      this.toDto(booking, event, seats.get(booking.id), covers.get(event.id)),
+    const returned = await paymentsRepository.refunded(
+      this.db,
+      rows.map(({ booking }) => booking.id),
     );
+    return rows.map(({ booking, event }) => ({
+      ...this.toDto(booking, event, seats.get(booking.id), covers.get(event.id)),
+      refunded: returned.has(booking.id),
+    }));
   }
 
   /** The hall of a film and the seats already gone. */
@@ -277,11 +313,37 @@ export class BookingsService {
     };
   }
 
-  private async charge(amount: string, token?: string) {
-    if (!this.payments || Number(amount) === 0) return {};
+  private async charge(
+    tx: Parameters<typeof paymentsRepository.findByReference>[0],
+    amount: string,
+    { payment: token, userId, eventId }: BookCommand,
+  ) {
+    if (!this.payments || Number(amount) === 0) return null;
     if (!token) throw new AppError(402, 'PAYMENT_REQUIRED', 'Pay to complete this booking');
-    const { reference } = await this.payments.charge({ amount, token });
-    return { paymentReference: reference };
+    const used =
+      typeof token !== 'string' && (await paymentsRepository.findByReference(tx, token.paymentId));
+    if (used) {
+      throw new AppError(402, 'PAYMENT_ALREADY_USED', 'That payment has already been used');
+    }
+    const { reference, orderId } = await this.payments.charge({ amount, token, userId, eventId });
+    return { provider: this.payments.provider, paymentId: reference, orderId, amount };
+  }
+
+  /**
+   * Returns the money after a cancellation has been committed. A failure leaves the booking
+   * cancelled and unrefunded, to be settled by hand from the provider's dashboard.
+   */
+  private async refund(bookingId: string) {
+    const payment = this.payments && (await paymentsRepository.findByBooking(this.db, bookingId));
+    // A payment taken by another provider cannot be returned by this one.
+    if (!payment || payment.provider !== this.payments!.provider) return false;
+    try {
+      const { refundId } = await this.payments!.refund(payment.paymentId, payment.amount);
+      await paymentsRepository.markRefunded(this.db, bookingId, refundId);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private async seatsFor(db: Parameters<typeof repository.seatsOf>[0], bookingId: string) {

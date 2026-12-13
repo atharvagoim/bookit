@@ -1,4 +1,15 @@
-import type { Booking, EventDetails, Page, Session, User, SeatMap, StandMap } from '../lib/types';
+import type {
+  PaymentOrder,
+  PaymentToken,
+  Banner,
+  Booking,
+  EventDetails,
+  Page,
+  Session,
+  User,
+  SeatMap,
+  StandMap,
+} from '../lib/types';
 import { request } from './client';
 
 export type EventPayload = Omit<EventDetails, 'id' | 'totalSeats' | 'availableSeats'>;
@@ -19,6 +30,12 @@ interface ReportFigures {
 interface Comparison {
   current: ReportFigures;
   previous: ReportFigures;
+}
+
+/** What would be booked, so that the server can price an order for it. */
+export interface OrderRequest {
+  eventId: string;
+  booking: { tickets?: number; seats?: string[]; stand?: string };
 }
 
 export interface ChatTurn {
@@ -100,7 +117,7 @@ export const api = {
       }),
     ),
 
-  book: (eventId: string, tickets: number, idempotencyKey: string, payment?: string) =>
+  book: (eventId: string, tickets: number, idempotencyKey: string, payment?: PaymentToken) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
         method: 'POST',
@@ -109,7 +126,7 @@ export const api = {
       }),
     ),
   seatMap: (eventId: string) => unwrap(request<Data<SeatMap>>(`/api/events/${eventId}/seats`)),
-  bookSeats: (eventId: string, seats: string[], idempotencyKey: string, payment?: string) =>
+  bookSeats: (eventId: string, seats: string[], idempotencyKey: string, payment?: PaymentToken) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
         method: 'POST',
@@ -123,7 +140,7 @@ export const api = {
     stand: string,
     tickets: number,
     idempotencyKey: string,
-    payment?: string,
+    payment?: PaymentToken,
   ) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
@@ -132,10 +149,32 @@ export const api = {
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
+  paymentConfig: () =>
+    unwrap(request<Data<{ provider: 'mock' | 'razorpay' | 'none' }>>('/api/payments/config')),
+  paymentOrder: ({ eventId, booking }: OrderRequest) =>
+    unwrap(
+      request<Data<PaymentOrder>>(`/api/events/${eventId}/order`, {
+        method: 'POST',
+        body: booking,
+      }),
+    ),
   myBookings: () => unwrap(request<Data<Booking[]>>('/api/bookings/me')),
   cancelBooking: (id: string) =>
     unwrap(request<Data<Booking>>(`/api/bookings/${id}/cancel`, { method: 'POST' })),
 
+  banners: () => unwrap(request<Data<Banner[]>>('/api/banners')),
+  adminBanners: () => unwrap(request<Data<Banner[]>>('/api/admin/banners')),
+  addBanner: (eventId: string) =>
+    request<void>('/api/admin/banners', { method: 'POST', body: { eventId } }),
+  changeBanner: (id: string, eventId: string) =>
+    request<void>(`/api/admin/banners/${id}`, { method: 'PUT', body: { eventId } }),
+  moveBanner: (id: string, direction: 'up' | 'down') =>
+    request<void>(`/api/admin/banners/${id}/move`, { method: 'POST', body: { direction } }),
+  setBannerImage: (id: string, file: File) =>
+    request<void>(`/api/admin/banners/${id}/image`, { method: 'PUT', file }),
+  removeBannerImage: (id: string) =>
+    request<void>(`/api/admin/banners/${id}/image`, { method: 'DELETE' }),
+  removeBanner: (id: string) => request<void>(`/api/admin/banners/${id}`, { method: 'DELETE' }),
   adminEvents: (page: number, q = '') =>
     request<Page<EventDetails>>(
       `/api/admin/events?page=${page}&limit=20${q ? `&q=${encodeURIComponent(q)}` : ''}`,
