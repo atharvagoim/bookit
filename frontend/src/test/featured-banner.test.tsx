@@ -30,6 +30,13 @@ describe('the wide banner on the home page', () => {
     expect(banner()!.compareDocumentPosition(categories)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it('is 16:9 at every width', async () => {
+    const { banner } = await home();
+    const link = within(banner()!).getByRole('link');
+    expect(link.className).toContain('aspect-video');
+    expect(link.className).not.toMatch(/(^| )(sm:|lg:)?h-(44|60|72)( |$)/);
+  });
+
   it('takes you straight to the event', async () => {
     const { user, banner } = await home();
     await user.click(within(banner()!).getByRole('link'));
