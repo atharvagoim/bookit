@@ -329,3 +329,15 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
   frontend, 5 in the API). **GREEN:** backend 580, frontend 495, 4 end-to-end journeys passed.
 - Age is kept in Supabase user metadata. The API accepts it as optional; the sign-up form requires
   it, and the tick box is checked only in the browser. The minimum age of 13 is an assumption.
+
+## Profile photos, account sections, Ask button, phone banner and the help chat
+
+- **RED then GREEN**, each in its own commits: photos and sections that open (8 frontend and 3 API
+  tests failing first), the Ask button and phone banner (13), a question mark and a clear answer when
+  photos are not ready (2), the help chat window (2).
+- **Found by tests:** renaming the floating button to "Ask" clashed with the Help and Insights
+  buttons, so it is read aloud as "Ask the assistant"; and an answer arriving after "New chat"
+  appeared in the new chat (1 failing test, then fixed).
+- Three database permission tests timed out once while both suites ran together; they passed alone.
+- **Migration `0007_avatars.sql`** has been applied to the local test database only. Until it is
+  applied to Supabase, uploading a photo answers 503 and everything else works.
