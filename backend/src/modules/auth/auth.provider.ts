@@ -22,4 +22,10 @@ export interface AuthProvider {
   signIn(input: Credentials): Promise<Session>;
   refresh(refreshToken: string): Promise<Session>;
   signOut(refreshToken: string): Promise<void>;
+  rename(accessToken: string, name: string): Promise<void>;
+  /** Pending means the new address has to be confirmed before it takes over. */
+  changeEmail(current: Credentials, email: string): Promise<{ session: Session; pending: boolean }>;
+  /** Ends every other session; the one returned carries on. */
+  changePassword(current: Credentials, password: string): Promise<Session>;
+  signOutEverywhere(accessToken: string): Promise<void>;
 }

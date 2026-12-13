@@ -69,6 +69,7 @@ export class LocalAuthProvider implements AuthProvider {
     try {
       const { payload } = await jwtVerify(refreshToken, REFRESH_KEY, { algorithms: ['HS256'] });
       if (this.signedOut.has(refreshToken)) throw new Error('signed out');
+      if (payload.round !== this.round(payload.sub!)) throw new Error('signed out everywhere');
       return await this.session(payload.sub!);
     } catch {
       throw sessionExpired();
@@ -79,14 +80,52 @@ export class LocalAuthProvider implements AuthProvider {
     this.signedOut.add(refreshToken);
   }
 
+  async rename(accessToken: string, name: string) {
+    await this.owner.query(
+      'UPDATE auth.users SET raw_user_meta_data = raw_user_meta_data || $2 WHERE id = $1',
+      [await this.userOf(accessToken), { name }],
+    );
+  }
+
+  async changeEmail(current: { email: string; password: string }, email: string) {
+    const { userId } = await this.signIn(current);
+    const taken = await this.owner.query('SELECT 1 FROM auth.users WHERE email = $1', [email]);
+    if (taken.rowCount) throw emailTaken();
+    await this.owner.query('UPDATE auth.users SET email = $2 WHERE id = $1', [userId, email]);
+    return { session: await this.session(userId), pending: false };
+  }
+
+  async changePassword(current: { email: string; password: string }, password: string) {
+    const { userId } = await this.signIn(current);
+    await this.owner.query('UPDATE auth.users SET encrypted_password = $2 WHERE id = $1', [
+      userId,
+      hash(password),
+    ]);
+    this.endSessions(userId);
+    return this.session(userId);
+  }
+
+  async signOutEverywhere(accessToken: string) {
+    this.endSessions(await this.userOf(accessToken));
+  }
+
   private readonly signedOut = new Set<string>();
+  /** Refresh tokens carry the round they were made in; ending it voids them all. */
+  private readonly rounds = new Map<string, number>();
+  private round = (userId: string) => this.rounds.get(userId) ?? 0;
+  private endSessions = (userId: string) => this.rounds.set(userId, this.round(userId) + 1);
+
+  private async userOf(accessToken: string) {
+    const { payload } = await jwtVerify(accessToken, new TextEncoder().encode(TEST_JWT_SECRET));
+    return payload.sub!;
+  }
 
   private async session(userId: string): Promise<Session> {
     return {
       userId,
       accessToken: await signToken(userId),
       expiresAt: Math.floor(Date.now() / 1000) + 3600,
-      refreshToken: await new SignJWT({})
+      refreshToken: await new SignJWT({ round: this.round(userId) })
         .setProtectedHeader({ alg: 'HS256' })
         .setSubject(userId)
         .setJti(randomUUID())

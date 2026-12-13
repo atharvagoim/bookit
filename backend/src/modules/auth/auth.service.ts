@@ -3,6 +3,18 @@ import { AppError } from '../../shared/errors.js';
 import { findUserById } from '../users/users.repository.js';
 import type { AuthProvider, Credentials, Session } from './auth.provider.js';
 
+/** A wrong current password is a mistake in a form, not an ended session, so not a 401. */
+async function checkingPassword<T>(change: Promise<T>): Promise<T> {
+  try {
+    return await change;
+  } catch (error) {
+    if (error instanceof AppError && error.code === 'INVALID_CREDENTIALS') {
+      throw new AppError(400, 'WRONG_PASSWORD', 'That is not your current password');
+    }
+    throw error;
+  }
+}
+
 export class AuthService {
   constructor(
     private readonly provider: AuthProvider,
@@ -25,6 +37,26 @@ export class AuthService {
 
   logout(refreshToken: string) {
     return this.provider.signOut(refreshToken);
+  }
+
+  async rename(userId: string, accessToken: string, name: string) {
+    await this.provider.rename(accessToken, name);
+    return { user: await findUserById(this.db, userId) };
+  }
+
+  async changeEmail(current: Credentials, email: string) {
+    const { session, pending } = await checkingPassword(this.provider.changeEmail(current, email));
+    return { pending, ...(await this.withProfile(session)) };
+  }
+
+  async changePassword(current: Credentials, password: string) {
+    return this.withProfile(
+      await checkingPassword(this.provider.changePassword(current, password)),
+    );
+  }
+
+  signOutEverywhere(accessToken: string) {
+    return this.provider.signOutEverywhere(accessToken);
   }
 
   private async withProfile({ userId, accessToken, expiresAt, refreshToken }: Session) {
