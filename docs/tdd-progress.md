@@ -151,6 +151,10 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | City from location on opening             | 7         | `8614629`            | `6672ad0` | 4 failed first. An older test expecting no automatic question was removed.                                                      |
 | 3:4 event covers                          | 2         | `45d054e`            | `719fef1` | Both failed first.                                                                                                              |
 | Taller 2:3 covers                         | 2         | `b182f12`            | `5f02ece` | Failed first; replaces 3:4.                                                                                                     |
+| Slim header on some pages                 | 6         | `0f8f0c2`            | `7302be1` | 5 failed first. A browser journey changed with it.                                                                              |
+| Covers and admin search (API)             | 10        | `b053b80`            | `63fce27` | 9 of 10 failed first.                                                                                                           |
+| Covers and admin search (screens)         | 7         | `0ee9fca`            | `4402ace` | All failed first.                                                                                                               |
+| Cropping covers                           | 6         | `02ba04f`            | `e8dcc86` | Drawing is faked in jsdom; it was also checked in a browser.                                                                    |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
