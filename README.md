@@ -310,7 +310,13 @@ catalogue (not a live Supabase project). Regenerate them with
 **Tools used**
 
 - Claude (Anthropic), Claude Sonnet 5.5: generated the initial implementation.
-- Claude Code (the commit trailers name Claude Sonnet 5.5): later work in this repository.
+- Claude Code, with Claude Sonnet 5.5 and later Claude Opus 5.5: the rest of the work in this repository.
+
+**About the contributor list:** GitHub shows the user `ai` (Andrey Sitnik) as a contributor. He is not one.
+Earlier commits carry the co-author address the assessment gives, `AI@users.noreply.github.com`, and GitHub
+takes that for the account named `ai`. Later commits use Claude's own address, `noreply@anthropic.com`. The
+earlier ones are left as they are, because the history is not rewritten.
+
 - Groq with `qwen/qwen3.8-27b`: the **runtime** model behind the optional AI features. It is part of
   the product, not a development tool.
 - **TO COMPLETE:** any other tool used, including any used to draft the generation specification.
