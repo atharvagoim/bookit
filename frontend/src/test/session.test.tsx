@@ -49,14 +49,14 @@ describe('staying signed in', () => {
   it('asks to sign in once the session has really ended', async () => {
     localStorage.setItem(MARKER, '1');
     mockApi({ [REFRESH]: ended });
-    renderApp('/events');
+    renderApp('/bookings');
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     expect(localStorage.getItem(MARKER)).toBeNull();
   });
 
   it('does not try to renew for someone who never signed in', async () => {
     const calls = mockApi({});
-    renderApp('/events');
+    renderApp('/bookings');
     await screen.findByRole('heading', { name: 'Sign in' });
     expect(refreshes(calls)).toBe(0);
   });
@@ -88,7 +88,7 @@ describe('staying signed in', () => {
     mockApi({
       [REFRESH]: { status: 502, body: { error: { code: 'AUTH_PROVIDER_ERROR', message: 'x' } } },
     });
-    renderApp('/events');
+    renderApp('/bookings');
     await screen.findByRole('heading', { name: 'Sign in' });
     expect(localStorage.getItem(MARKER)).toBe('1');
   });
@@ -115,6 +115,8 @@ describe('staying signed in', () => {
     act(() => {
       window.dispatchEvent(new StorageEvent('storage', { key: MARKER, newValue: null }));
     });
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    // Still looking at the events, now as a guest.
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
   });
 });

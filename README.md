@@ -118,6 +118,11 @@ npm run dev:frontend            # http://localhost:5173
 
 ### Accounts, tickets and email
 
+- **Admin portal** (`/admin`): an overview of revenue, bookings, tickets and cancellations against the
+  period before, top and nearly full events, then events, bookings, banners, analytics and insights.
+- **Guests** can browse, search and choose seats without an account, and are asked to sign in only to
+  book; what they chose is kept. They read `/api/public/events`, which is read-only. `/api/events` stays
+  protected, as the assessment asks.
 - **Account settings** (from the profile menu): change name, email or password, and sign out of all
   devices. The same menu has a **dark mode** switch.
 - **Tickets:** tapping a booking opens its ticket, with a QR picture that is a mock and scans as
@@ -289,6 +294,7 @@ catalogue (not a live Supabase project). Regenerate them with
 | **Film seats**<br>![Film seats](docs/screenshots/05-film-seats.png)                  | **Cricket stands**<br>![Cricket stands](docs/screenshots/06-cricket-stands.png) |
 | **Concert ticket types**<br>![Ticket types](docs/screenshots/07-concert-tickets.png) | **Mock payment**<br>![Payment](docs/screenshots/08-payment.png)                 |
 | **Confirmation**<br>![Confirmation](docs/screenshots/09-booking-confirmed.png)       | **My bookings**<br>![My bookings](docs/screenshots/10-my-bookings.png)          |
+| **Admin overview**<br>![Admin overview](docs/screenshots/17-admin-overview.png)      |                                                                                 |
 | **Policies**<br>![Policies](docs/screenshots/11-policies.png)                        | **Admin inventory**<br>![Inventory](docs/screenshots/12-admin-inventory.png)    |
 | **Edit event**<br>![Edit event](docs/screenshots/13-admin-edit-event.png)            | **Crop cover**<br>![Crop cover](docs/screenshots/14-admin-crop-cover.png)       |
 

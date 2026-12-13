@@ -1,7 +1,6 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { formatPrice, formatShortDate } from '../../lib/format';
-import { useSession } from '../auth/useSession';
 import { EventImage } from '../events/EventImage';
 import { eventsUrl, useCity } from './useCity';
 import { useSuggestions } from './useSuggestions';
@@ -15,14 +14,13 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
   const navigate = useNavigate();
   const location = useLocation();
   const city = useCity();
-  const signedIn = Boolean(useSession());
   const [text, setText] = useState('');
   // Remembers which page the list was opened on, so going anywhere else puts it away.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
   useTypedPlaceholder(input, location.pathname === '/');
-  const open = openOn === location.key && signedIn;
+  const open = openOn === location.key;
   const setOpen = (next: boolean) => setOpenOn(next ? location.key : null);
   const found = useSuggestions(text, city, open);
   const term = text.trim();

@@ -106,7 +106,7 @@ describe('floating Ask AI button', () => {
     await user.click(launcher());
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(calls).toHaveLength(0);
+    expect(calls.some((c) => c.path.includes('/assistant/'))).toBe(false);
   });
 
   it.each(['/support', '/login', '/register'])('stays out of the way on %s', async (path) => {

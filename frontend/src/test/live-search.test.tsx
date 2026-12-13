@@ -117,12 +117,10 @@ describe('live search in the top bar', () => {
     expect(list()).not.toBeInTheDocument();
   });
 
-  it('offers nothing to visitors who are not signed in', async () => {
-    const calls = mockApi({});
+  it('works for visitors who are not signed in', async () => {
+    mockApi({ 'GET /api/public/events/search': page([jazz]) });
     const user = renderApp('/nowhere');
     await user.type(screen.getByRole('searchbox', { name: 'Search events' }), 'jazz');
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    expect(screen.queryByRole('region', { name: 'Search suggestions' })).not.toBeInTheDocument();
-    expect(calls).toHaveLength(0);
+    expect(await screen.findByRole('link', { name: /Jazz Night/ })).toBeInTheDocument();
   });
 });

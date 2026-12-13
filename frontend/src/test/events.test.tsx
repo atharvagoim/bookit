@@ -37,10 +37,10 @@ describe('event browsing', () => {
     expect(await screen.findByText('Jazz Night')).toBeInTheDocument();
   });
 
-  it('shows a welcome page to visitors without calling the protected API', () => {
+  it('shows visitors a welcome without calling the protected API', () => {
     const calls = mockApi({});
     renderApp('/');
     expect(screen.getByRole('link', { name: 'Create an account' })).toBeInTheDocument();
-    expect(calls).toHaveLength(0);
+    expect(calls.filter((c) => !c.path.startsWith('/api/public/'))).toHaveLength(0);
   });
 });

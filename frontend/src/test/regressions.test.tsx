@@ -13,7 +13,7 @@ describe('editing an event', () => {
     });
     const user = renderApp('/admin/events/e1/edit');
     await user.click(await screen.findByRole('button', { name: 'Save changes' }));
-    await screen.findByRole('heading', { name: 'Admin dashboard' });
+    await screen.findByRole('heading', { level: 1, name: 'Events' });
     expect(calls.find((c) => c.method === 'PUT')!.body).toMatchObject({ eventDate });
   });
 });

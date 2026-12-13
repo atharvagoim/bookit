@@ -53,7 +53,7 @@ async function edit(event = anEvent()) {
     'PUT /api/events/e1/cover': { status: 204 },
   });
   const user = renderApp('/admin/events/e1/edit');
-  await screen.findByRole('heading', { name: 'Edit event' });
+  await screen.findByLabelText('Event name');
   const cropper = () => within(screen.getByRole('dialog', { name: 'Crop cover' }));
   const puts = () => calls.filter((c) => c.method === 'PUT');
   return { user, cropper, puts };

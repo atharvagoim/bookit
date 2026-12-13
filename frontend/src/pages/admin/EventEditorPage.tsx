@@ -45,7 +45,7 @@ export function EventEditorPage() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries();
-      await navigate('/admin');
+      await navigate('/admin/events');
     },
   });
 
@@ -53,8 +53,7 @@ export function EventEditorPage() {
   if (id && existing.isError) return <ErrorState error={existing.error} />;
 
   return (
-    <section className="mx-auto max-w-3xl">
-      <h1 className="mb-6 text-3xl font-extrabold">{id ? 'Edit event' : 'New event'}</h1>
+    <section className="max-w-3xl">
       <div className="mb-6">
         {id ? (
           <CoverPicker

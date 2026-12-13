@@ -4,7 +4,6 @@ import { api, type AnalyticsAnswer } from '../../api/endpoints';
 import { Field } from '../../components/Field';
 import { ResultTable } from '../../components/ResultTable';
 import { Notice } from '../../components/states';
-import { AdminNav } from './AdminNav';
 
 /** Which period the report covered. Occupancy looks at upcoming events, so it has no range. */
 function describePeriod({ intent, from, to }: AnalyticsAnswer['query']) {
@@ -33,6 +32,14 @@ function Answer({ answer }: { answer: AnalyticsAnswer }) {
   );
 }
 
+/** Each is answered by one of the reports the server knows. */
+const STARTERS = [
+  'Which events earned the most?',
+  'How many bookings were cancelled?',
+  'How full are the upcoming events?',
+  'What was the revenue this month?',
+];
+
 export function AnalyticsPage() {
   const [question, setQuestion] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -50,8 +57,23 @@ export function AnalyticsPage() {
 
   return (
     <section>
-      <h1 className="mb-4 text-3xl font-extrabold">Admin dashboard</h1>
-      <AdminNav />
+      <div className="mb-4 flex flex-wrap gap-2">
+        {STARTERS.map((starter) => (
+          <button
+            key={starter}
+            type="button"
+            disabled={analytics.isPending}
+            onClick={() => {
+              setQuestion(starter);
+              setProblem(null);
+              analytics.mutate(starter);
+            }}
+            className="border-line hover:border-ink/40 bg-card min-h-10 cursor-pointer rounded-full border px-4 text-sm font-medium"
+          >
+            {starter}
+          </button>
+        ))}
+      </div>
       <form onSubmit={submit} className="panel grid gap-4 p-6">
         <Field label="Ask about your business">
           <input

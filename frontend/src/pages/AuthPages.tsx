@@ -107,6 +107,7 @@ function Layout({
   says?: boolean;
   children: ReactNode;
 }) {
+  const booking = (useLocation().state as { booking?: boolean } | null)?.booking;
   return (
     <div
       data-auth-card
@@ -125,6 +126,11 @@ function Layout({
             {title}
           </h1>
           <p className="text-muted mt-1 mb-6 text-sm">{about}</p>
+          {booking && (
+            <p className="mb-6 rounded-xl bg-white/10 px-4 py-3 text-sm">
+              You need an account to book. What you chose is kept for when you are back.
+            </p>
+          )}
           {children}
           <Legal says={says} />
         </div>
@@ -145,6 +151,7 @@ function Layout({
 export function LoginPage() {
   const session = useSession();
   const returnPath = useReturnPath();
+  const state: unknown = useLocation().state;
   const form = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -189,7 +196,7 @@ export function LoginPage() {
       </form>
       <p className="text-muted mt-6 text-center text-sm">
         New here?{' '}
-        <Link to="/register" className="font-semibold text-white hover:text-white/80">
+        <Link to="/register" state={state} className="font-semibold text-white hover:text-white/80">
           Create an account
         </Link>
       </p>
@@ -200,6 +207,7 @@ export function LoginPage() {
 export function RegisterPage() {
   const session = useSession();
   const returnPath = useReturnPath();
+  const state: unknown = useLocation().state;
   const form = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: { name: '', email: '', password: '', age: '', agree: false },
@@ -223,7 +231,7 @@ export function RegisterPage() {
         <p className="text-muted mb-5">
           Confirm your address using the link we sent, then sign in.
         </p>
-        <Link to="/login" className="btn-primary w-full">
+        <Link to="/login" state={state} className="btn-primary w-full">
           Go to sign in
         </Link>
       </Layout>
@@ -295,7 +303,7 @@ export function RegisterPage() {
       </form>
       <p className="text-muted mt-6 text-center text-sm">
         Already registered?{' '}
-        <Link to="/login" className="font-semibold text-white hover:text-white/80">
+        <Link to="/login" state={state} className="font-semibold text-white hover:text-white/80">
           Sign in
         </Link>
       </p>

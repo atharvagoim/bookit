@@ -95,3 +95,72 @@ export async function payByCard(
   await user.type(checkout.getByLabelText('CVV'), '123');
   await user.click(checkout.getByRole('button', { name: /^Pay / }));
 }
+
+/** Seven days of figures for the admin overview; the last day is the busiest. */
+export const anOverview = (overrides: object = {}) => ({
+  body: {
+    data: {
+      days: 30,
+      current: { revenue: '12000.00', bookings: 24, tickets: 60, cancellations: 3 },
+      previous: { revenue: '8000.00', bookings: 30, tickets: 60, cancellations: 0 },
+      daily: [1000, 0, 2000, 1500, 500, 2000, 5000].map((revenue, i) => ({
+        day: `2031-03-0${i + 1}`,
+        revenue: `${revenue}.00`,
+        bookings: revenue / 500,
+        tickets: revenue / 250,
+        cancellations: i === 3 ? 3 : 0,
+      })),
+      topEvents: [
+        {
+          id: 'e1',
+          name: 'Jazz Night',
+          eventCode: 'JAZZ-1',
+          category: 'concert',
+          cover: null,
+          revenue: '9000.00',
+          tickets: 36,
+        },
+      ],
+      nearlyFull: [
+        {
+          id: 'e2',
+          name: 'Laugh Lab',
+          eventCode: 'COM-1',
+          category: 'comedy',
+          cover: null,
+          totalSeats: 50,
+          availableSeats: 4,
+        },
+      ],
+      categories: [
+        { category: 'theatre', revenue: '9000.00', tickets: 36 },
+        { category: 'comedy', revenue: '3000.00', tickets: 24 },
+      ],
+      cities: [
+        { city: 'Mumbai', revenue: '8000.00', tickets: 40 },
+        { city: 'Pune', revenue: '4000.00', tickets: 20 },
+      ],
+      weekdays: [2, 1, 0, 4, 9, 6, 2].map((bookings, i) => ({ weekday: i + 1, bookings })),
+      filling: [12, 5, 3, 2],
+      latest: [
+        {
+          id: 'b1',
+          name: 'Jazz Night',
+          tickets: 2,
+          total: '500.00',
+          status: 'confirmed',
+          bookedAt: '2031-03-07T12:00:00.000Z',
+        },
+        {
+          id: 'b2',
+          name: 'Laugh Lab',
+          tickets: 1,
+          total: '300.00',
+          status: 'cancelled',
+          bookedAt: '2031-03-06T12:00:00.000Z',
+        },
+      ],
+      ...overrides,
+    },
+  },
+});

@@ -10,13 +10,9 @@ import {
   updateEventSchema,
 } from './events.validators.js';
 
-/** Mounted behind `authenticate`: every event endpoint requires a signed-in user. */
-export function eventRoutes(
-  service: EventsService,
-  covers: { put: RequestHandler; remove: RequestHandler },
-): Router {
+/** What anyone may see of the events. Reading only: there is nothing here that changes one. */
+export function eventReadRoutes(service: EventsService): Router {
   const router = Router();
-  const eventId = (value: unknown) => parseId(value, 'Event');
 
   router.get('/', async (req, res) => {
     res.json(await service.search(parse(paginationSchema, req.query)));
@@ -27,8 +23,21 @@ export function eventRoutes(
   });
 
   router.get('/:id', async (req, res) => {
-    res.json({ data: await service.get(eventId(req.params.id)) });
+    res.json({ data: await service.get(parseId(req.params.id, 'Event')) });
   });
+
+  return router;
+}
+
+/** Mounted behind `authenticate`: here even reading requires a signed-in user. */
+export function eventRoutes(
+  service: EventsService,
+  covers: { put: RequestHandler; remove: RequestHandler },
+): Router {
+  const router = Router();
+  const eventId = (value: unknown) => parseId(value, 'Event');
+
+  router.use(eventReadRoutes(service));
 
   router.post('/', requireAdmin, async (req, res) => {
     res.status(201).json({ data: await service.create(parse(createEventSchema, req.body)) });

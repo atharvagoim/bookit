@@ -10,7 +10,8 @@ import type {
   SeatMap,
   StandMap,
 } from '../lib/types';
-import { request } from './client';
+import { ApiError, request } from './client';
+import { sessionStore } from './session-store';
 
 export type EventPayload = Omit<EventDetails, 'id' | 'totalSeats' | 'availableSeats'>;
 type Data<T> = { data: T };
@@ -90,6 +91,51 @@ const query = (params: Record<string, string | number>) =>
 export type RegisterResult =
   { requiresEmailConfirmation: true } | ({ requiresEmailConfirmation: false } & Session);
 
+type OverviewEvent = Pick<EventDetails, 'id' | 'name' | 'eventCode' | 'category' | 'cover'>;
+export interface AdminOverview {
+  days: number;
+  current: Record<'bookings' | 'tickets' | 'cancellations', number> & { revenue: string };
+  previous: AdminOverview['current'];
+  daily: {
+    day: string;
+    revenue: string;
+    bookings: number;
+    tickets: number;
+    cancellations: number;
+  }[];
+  topEvents: (OverviewEvent & { revenue: string; tickets: number })[];
+  nearlyFull: (OverviewEvent & { totalSeats: number; availableSeats: number })[];
+  categories: { category: string; revenue: string; tickets: number }[];
+  cities: { city: string; revenue: string; tickets: number }[];
+  /** 1 is Monday. All seven are always there. */
+  weekdays: { weekday: number; bookings: number }[];
+  /** Upcoming events under 25%, 50%, 75% and up to 100% full. */
+  filling: number[];
+  latest: {
+    id: string;
+    name: string;
+    tickets: number;
+    total: string;
+    status: Booking['status'];
+    bookedAt: string;
+  }[];
+}
+
+/**
+ * Reads the events: as whoever is signed in, or for a guest from the public copy of the same
+ * answers. Someone whose session has just ended carries on as a guest.
+ */
+async function browse<T>(path: string): Promise<T> {
+  if (sessionStore.get()) {
+    try {
+      return await request<T>(`/api/events${path}`);
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 401) || sessionStore.get()) throw error;
+    }
+  }
+  return request<T>(`/api/public/events${path}`);
+}
+
 export const api = {
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   register: (body: { name: string; email: string; password: string; age: number }) =>
@@ -118,15 +164,15 @@ export const api = {
     request<void>('/api/auth/account/sign-out-everywhere', { method: 'POST' }),
 
   searchEvents: (params: Record<string, string | number>) =>
-    request<Page<EventDetails>>(`/api/events/search?${query(params)}`),
+    browse<Page<EventDetails>>(`/search?${query(params)}`),
   myRecommendations: () =>
     unwrap(
       request<Data<{ basis: 'history' | 'random'; events: EventDetails[] }>>(
         '/api/recommendations',
       ),
     ),
-  upcomingEvents: (limit: number) => request<Page<EventDetails>>(`/api/events?limit=${limit}`),
-  event: (id: string) => unwrap(request<Data<EventDetails>>(`/api/events/${id}`)),
+  upcomingEvents: (limit: number) => browse<Page<EventDetails>>(`?limit=${limit}`),
+  event: (id: string) => unwrap(browse<Data<EventDetails>>(`/${id}`)),
   createEvent: (body: EventPayload & { totalSeats: number }) =>
     unwrap(request<Data<EventDetails>>('/api/events', { method: 'POST', body })),
   updateEvent: (id: string, body: EventPayload) =>
@@ -148,7 +194,7 @@ export const api = {
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
-  seatMap: (eventId: string) => unwrap(request<Data<SeatMap>>(`/api/events/${eventId}/seats`)),
+  seatMap: (eventId: string) => unwrap(browse<Data<SeatMap>>(`/${eventId}/seats`)),
   bookSeats: (eventId: string, seats: string[], idempotencyKey: string, payment?: PaymentToken) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
@@ -157,7 +203,7 @@ export const api = {
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
-  stands: (eventId: string) => unwrap(request<Data<StandMap>>(`/api/events/${eventId}/stands`)),
+  stands: (eventId: string) => unwrap(browse<Data<StandMap>>(`/${eventId}/stands`)),
   bookStand: (
     eventId: string,
     stand: string,
@@ -198,6 +244,8 @@ export const api = {
   removeBannerImage: (id: string) =>
     request<void>(`/api/admin/banners/${id}/image`, { method: 'DELETE' }),
   removeBanner: (id: string) => request<void>(`/api/admin/banners/${id}`, { method: 'DELETE' }),
+  adminOverview: (days: number) =>
+    unwrap(request<Data<AdminOverview>>(`/api/admin/overview?days=${days}`)),
   adminEvents: (page: number, q = '') =>
     request<Page<EventDetails>>(
       `/api/admin/events?page=${page}&limit=20${q ? `&q=${encodeURIComponent(q)}` : ''}`,

@@ -8,6 +8,7 @@ import { formatDate, formatMoney, formatPrice, hasStarted, multiplyMoney } from 
 import type { PaymentToken, EventDetails } from '../../lib/types';
 import { EventImage } from '../events/EventImage';
 import { Checkout } from './Checkout';
+import { keptChoice, useGuest } from './guest';
 import { PaidBill } from './PaidBill';
 import { usePaymentProvider } from './usePaymentProvider';
 import { GroundMap, STAND_COLOURS } from './GroundMap';
@@ -18,10 +19,12 @@ const MAX_TICKETS = 10;
 /** Pick a stand from the list or the map, say how many, and seats in it are assigned. */
 export function StandBooking({ event }: { event: EventDetails }) {
   const queryClient = useQueryClient();
+  const { guest, signInFirst } = useGuest(event.id);
   // Looked up now, so the right checkout opens at once.
   usePaymentProvider();
-  const [code, setCode] = useState<string>();
-  const [wanted, setWanted] = useState(1);
+  const kept = keptChoice<{ code: string; tickets: number }>(event.id);
+  const [code, setCode] = useState(kept?.code);
+  const [wanted, setWanted] = useState(kept?.tickets ?? 1);
   const [paying, setPaying] = useState(false);
   const map = useQuery({ queryKey: ['stands', event.id], queryFn: () => api.stands(event.id) });
   // One key per intended order, so retrying after a lost response cannot book twice.
@@ -195,12 +198,13 @@ export function StandBooking({ event }: { event: EventDetails }) {
               disabled={!stand || booking.isPending}
               onClick={() => {
                 if (!stand) return;
+                if (guest) return signInFirst({ code: stand.code, tickets });
                 booking.reset();
                 if (Number(stand.price) > 0) setPaying(true);
                 else booking.mutate({ stand: stand.code, tickets });
               }}
             >
-              {booking.isPending ? 'Booking…' : 'Book tickets'}
+              {guest ? 'Sign in to book' : booking.isPending ? 'Booking…' : 'Book tickets'}
             </button>
             <p className="text-muted mt-2 text-xs">Seat numbers are assigned when you book.</p>
           </>

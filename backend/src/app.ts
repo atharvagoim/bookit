@@ -27,6 +27,7 @@ import { RecommendationsService } from './modules/ai/recommendations.service.js'
 import { InsightsService } from './modules/ai/insights.service.js';
 import { EventContentService } from './modules/ai/event-content.service.js';
 import { SearchInterpreterService } from './modules/ai/search-interpreter.service.js';
+import { overviewHandler } from './modules/admin/overview.js';
 import { SupportService } from './modules/ai/support.service.js';
 import type { LlmProvider } from './modules/ai/llm.provider.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
@@ -47,7 +48,7 @@ import { cachedUserLookup } from './modules/users/user-cache.js';
 import { myRecommendationsHandler } from './modules/recommendations/recommendations.routes.js';
 import { bannerAdminRoutes, bannerImage, bannerList } from './modules/banners/banners.js';
 import { deleteCover, getCover, putCover } from './modules/events/covers.js';
-import { eventRoutes } from './modules/events/events.routes.js';
+import { eventReadRoutes, eventRoutes } from './modules/events/events.routes.js';
 import { adminListSchema } from './modules/events/events.validators.js';
 import { EventCache, type EventCacheTtls } from './modules/events/events.cache.js';
 import { EventsService } from './modules/events/events.service.js';
@@ -217,6 +218,15 @@ export function createApp({
     eventRoutes(events, { put: putCover(db, eventCache), remove: deleteCover(db, eventCache) }),
   );
   app.use('/api/events', requireUser, eventsRouter);
+
+  // For guests: the same answers as above, without an account. /api/events itself stays protected,
+  // as the assessment asks, and booking always needs signing in.
+  const guests = Router();
+  guests.use(limiter('guest-search', limits.search, MINUTE));
+  guests.get('/:id/seats', seatMapHandler(bookings));
+  guests.get('/:id/stands', standsHandler(bookings));
+  guests.use(eventReadRoutes(events));
+  app.use('/api/public/events', guests);
   app.use('/api/bookings', requireUser, bookingRoutes(bookings));
 
   const support = Router();
@@ -257,6 +267,7 @@ export function createApp({
   });
 
   const admin = Router();
+  admin.get('/overview', overviewHandler(db, clock));
   admin.use('/banners', bannerAdminRoutes(db));
   admin.get('/events', async (req, res) => {
     res.json(await events.listAll(parse(adminListSchema, req.query)));
