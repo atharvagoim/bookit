@@ -76,6 +76,7 @@ export function MyBookingsPage() {
                   className={`text-sm font-bold uppercase ${booking.status === 'confirmed' ? 'text-moss' : 'text-muted'}`}
                 >
                   {booking.status}
+                  {booking.refunded && ' · refunded'}
                 </span>
                 {booking.cancellable && (
                   <button

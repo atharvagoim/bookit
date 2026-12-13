@@ -4,9 +4,10 @@ import { Link } from 'react-router';
 import { api } from '../../api/endpoints';
 import { Notice } from '../../components/states';
 import { Checkout } from './Checkout';
+import { usePaymentProvider } from './usePaymentProvider';
 import { formatDate, formatMoney, formatPrice, hasStarted, multiplyMoney } from '../../lib/format';
 import { hasTiers } from '../../lib/ground';
-import type { EventDetails } from '../../lib/types';
+import type { PaymentToken, EventDetails } from '../../lib/types';
 
 // Mirrors the API limit in bookings.validators.ts.
 const MAX_TICKETS_PER_BOOKING = 10;
@@ -28,11 +29,13 @@ export function BookingForm({ event }: { event: EventDetails }) {
   const tier = offered.find((s) => s.code === code && s.available > 0) ?? offered.at(-1);
   const price = tier?.price ?? event.ticketPrice;
   const queryClient = useQueryClient();
+  // Looked up now, so the right checkout opens at once.
+  usePaymentProvider();
   // One key per intended order, so retrying after a lost response cannot book twice.
   const attempt = useRef<{ tickets: number; tier?: string; key: string } | null>(null);
 
   const booking = useMutation({
-    mutationFn: ({ quantity, payment }: { quantity: number; payment?: string }) => {
+    mutationFn: ({ quantity, payment }: { quantity: number; payment?: PaymentToken }) => {
       if (attempt.current?.tickets !== quantity || attempt.current.tier !== tier?.code) {
         attempt.current = { tickets: quantity, tier: tier?.code, key: crypto.randomUUID() };
       }
@@ -176,6 +179,7 @@ export function BookingForm({ event }: { event: EventDetails }) {
       {paying && (
         <Checkout
           amount={multiplyMoney(price, tickets)}
+          order={{ eventId: event.id, booking: { tickets, stand: tier?.code } }}
           pending={booking.isPending}
           error={booking.error}
           onPay={(payment) => booking.mutate({ quantity: tickets, payment })}

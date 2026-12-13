@@ -6,9 +6,10 @@ import { api } from '../../api/endpoints';
 import { ErrorState, Loading, Notice } from '../../components/states';
 import { formatDate, formatMoney, formatPrice, hasStarted, multiplyMoney } from '../../lib/format';
 import { seatSummary } from '../../lib/ground';
-import type { EventDetails } from '../../lib/types';
+import type { PaymentToken, EventDetails } from '../../lib/types';
 import { EventImage } from '../events/EventImage';
 import { Checkout } from './Checkout';
+import { usePaymentProvider } from './usePaymentProvider';
 import { GroundMap, STAND_COLOURS } from './GroundMap';
 
 // Mirrors the API limit in bookings.validators.ts.
@@ -17,6 +18,8 @@ const MAX_TICKETS = 10;
 /** Pick a stand from the list or the map, say how many, and seats in it are assigned. */
 export function StandBooking({ event }: { event: EventDetails }) {
   const queryClient = useQueryClient();
+  // Looked up now, so the right checkout opens at once.
+  usePaymentProvider();
   const [code, setCode] = useState<string>();
   const [wanted, setWanted] = useState(1);
   const [paying, setPaying] = useState(false);
@@ -25,7 +28,7 @@ export function StandBooking({ event }: { event: EventDetails }) {
   const attempt = useRef<{ order: string; key: string } | null>(null);
 
   const booking = useMutation({
-    mutationFn: (order: { stand: string; tickets: number; payment?: string }) => {
+    mutationFn: (order: { stand: string; tickets: number; payment?: PaymentToken }) => {
       const id = `${order.stand}:${order.tickets}`;
       if (attempt.current?.order !== id) attempt.current = { order: id, key: crypto.randomUUID() };
       const { key } = attempt.current;
@@ -196,6 +199,7 @@ export function StandBooking({ event }: { event: EventDetails }) {
       {paying && !confirmed && stand && (
         <Checkout
           amount={multiplyMoney(stand.price, tickets)}
+          order={{ eventId: event.id, booking: { stand: stand.code, tickets } }}
           pending={booking.isPending}
           error={booking.error}
           onPay={(payment) => booking.mutate({ stand: stand.code, tickets, payment })}

@@ -5,9 +5,10 @@ import { ApiError } from '../../api/client';
 import { api } from '../../api/endpoints';
 import { ErrorState, Loading, Notice } from '../../components/states';
 import { formatDate, formatMoney, hasStarted, multiplyMoney } from '../../lib/format';
-import type { EventDetails, SeatMap } from '../../lib/types';
+import type { PaymentToken, EventDetails, SeatMap } from '../../lib/types';
 import { EventImage } from '../events/EventImage';
 import { Checkout } from './Checkout';
+import { usePaymentProvider } from './usePaymentProvider';
 
 // Mirrors the API limit in bookings.validators.ts.
 const MAX_SEATS = 10;
@@ -144,6 +145,8 @@ const Key = ({ label, look }: { label: string; look: string }) => (
 /** Pick seats under the screen, with the film and what it will cost alongside. */
 export function SeatBooking({ event }: { event: EventDetails }) {
   const queryClient = useQueryClient();
+  // Looked up now, so the right checkout opens at once.
+  usePaymentProvider();
   const [picked, setPicked] = useState<string[]>([]);
   const [full, setFull] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -154,7 +157,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
   const attempt = useRef<{ seats: string; key: string } | null>(null);
 
   const booking = useMutation({
-    mutationFn: ({ seats, payment }: { seats: string[]; payment?: string }) => {
+    mutationFn: ({ seats, payment }: { seats: string[]; payment?: PaymentToken }) => {
       if (attempt.current?.seats !== seats.join()) {
         attempt.current = { seats: seats.join(), key: crypto.randomUUID() };
       }
@@ -315,6 +318,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
       {paying && !confirmed && chosen.length > 0 && (
         <Checkout
           amount={multiplyMoney(event.ticketPrice, chosen.length)}
+          order={{ eventId: event.id, booking: { seats: chosen } }}
           pending={booking.isPending}
           error={booking.error}
           onPay={(payment) => booking.mutate({ seats: chosen, payment })}

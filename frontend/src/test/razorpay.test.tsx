@@ -86,7 +86,8 @@ describe('paying with Razorpay', () => {
     await waitFor(() => expect(opened).toHaveLength(1));
     act(() => opened[0]!.modal.ondismiss());
     expect(posts('/api/events/e1/book')).toHaveLength(0);
-    expect(checkout().getByRole('button', { name: /with Razorpay/ })).toBeEnabled();
+    // The button comes back once the window's closing has been handled.
+    expect(await checkout().findByRole('button', { name: /with Razorpay/ })).toBeEnabled();
   });
 
   it('shows why an order was refused', async () => {

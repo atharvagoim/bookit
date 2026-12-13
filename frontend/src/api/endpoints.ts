@@ -1,4 +1,6 @@
 import type {
+  PaymentOrder,
+  PaymentToken,
   Banner,
   Booking,
   EventDetails,
@@ -28,6 +30,12 @@ interface ReportFigures {
 interface Comparison {
   current: ReportFigures;
   previous: ReportFigures;
+}
+
+/** What would be booked, so that the server can price an order for it. */
+export interface OrderRequest {
+  eventId: string;
+  booking: { tickets?: number; seats?: string[]; stand?: string };
 }
 
 export interface ChatTurn {
@@ -109,7 +117,7 @@ export const api = {
       }),
     ),
 
-  book: (eventId: string, tickets: number, idempotencyKey: string, payment?: string) =>
+  book: (eventId: string, tickets: number, idempotencyKey: string, payment?: PaymentToken) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
         method: 'POST',
@@ -118,7 +126,7 @@ export const api = {
       }),
     ),
   seatMap: (eventId: string) => unwrap(request<Data<SeatMap>>(`/api/events/${eventId}/seats`)),
-  bookSeats: (eventId: string, seats: string[], idempotencyKey: string, payment?: string) =>
+  bookSeats: (eventId: string, seats: string[], idempotencyKey: string, payment?: PaymentToken) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
         method: 'POST',
@@ -132,13 +140,22 @@ export const api = {
     stand: string,
     tickets: number,
     idempotencyKey: string,
-    payment?: string,
+    payment?: PaymentToken,
   ) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
         method: 'POST',
         body: { stand, tickets, payment },
         headers: { 'Idempotency-Key': idempotencyKey },
+      }),
+    ),
+  paymentConfig: () =>
+    unwrap(request<Data<{ provider: 'mock' | 'razorpay' | 'none' }>>('/api/payments/config')),
+  paymentOrder: ({ eventId, booking }: OrderRequest) =>
+    unwrap(
+      request<Data<PaymentOrder>>(`/api/events/${eventId}/order`, {
+        method: 'POST',
+        body: booking,
       }),
     ),
   myBookings: () => unwrap(request<Data<Booking[]>>('/api/bookings/me')),

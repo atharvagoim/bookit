@@ -4,21 +4,30 @@ import { Field } from '../../components/Field';
 import { Notice } from '../../components/states';
 import { formatMoney } from '../../lib/format';
 import { TEST_CARDS, TEST_UPI, tokenise } from '../../lib/mock-gateway';
+import type { PaymentToken } from '../../lib/types';
+import type { OrderRequest } from '../../api/endpoints';
+import { RazorpayCheckout } from './RazorpayCheckout';
+import { usePaymentProvider } from './usePaymentProvider';
 
-/** The mock payment step. It hands back a token; the card details go nowhere. */
-export function Checkout({
-  amount,
-  pending,
-  error,
-  onPay,
-  onClose,
-}: {
+interface Props {
   amount: string;
+  /** What is being bought, for providers that need an order first. */
+  order: OrderRequest;
   pending: boolean;
   error: Error | null;
-  onPay: (token: string) => void;
+  onPay: (payment: PaymentToken) => void;
   onClose: () => void;
-}) {
+}
+
+/** Razorpay when the server has it set up, otherwise the mock. */
+export function Checkout(props: Props) {
+  const provider = usePaymentProvider();
+  if (!provider) return null;
+  return provider === 'razorpay' ? <RazorpayCheckout {...props} /> : <MockCheckout {...props} />;
+}
+
+/** The mock payment step. It hands back a token; the card details go nowhere. */
+function MockCheckout({ amount, pending, error, onPay, onClose }: Props) {
   const [kind, setKind] = useState<'card' | 'upi'>('card');
   const [card, setCard] = useState({ number: '', expiry: '', cvv: '' });
   const [upi, setUpi] = useState('');
