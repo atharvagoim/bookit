@@ -20,4 +20,12 @@ describe('top bar spacing', () => {
     expect(arrow.parentElement!.className).toContain('-mr-1.5');
     expect(arrow.parentElement!.className).not.toContain('-ml-5');
   });
+
+  it('is centred on a phone, and starts beside the logo on wider screens', () => {
+    mockApi({});
+    renderApp('/');
+    const bar = screen.getByRole('navigation', { name: 'Browse' });
+    expect(bar.className).toContain('justify-center');
+    expect(bar.className).toContain('md:justify-start');
+  });
 });

@@ -31,11 +31,19 @@ import { SupportService } from './modules/ai/support.service.js';
 import type { LlmProvider } from './modules/ai/llm.provider.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
+import type { PaymentGateway } from './modules/payments/gateway.js';
 import type { TokenVerifier } from './modules/auth/token-verifier.js';
-import { bookEventHandler, bookingRoutes } from './modules/bookings/bookings.routes.js';
+import {
+  bookEventHandler,
+  bookingRoutes,
+  seatMapHandler,
+  standsHandler,
+} from './modules/bookings/bookings.routes.js';
 import { BookingsService } from './modules/bookings/bookings.service.js';
 import { cachedUserLookup } from './modules/users/user-cache.js';
+import { deleteCover, getCover, putCover } from './modules/events/covers.js';
 import { eventRoutes } from './modules/events/events.routes.js';
+import { adminListSchema } from './modules/events/events.validators.js';
 import { EventCache, type EventCacheTtls } from './modules/events/events.cache.js';
 import { EventsService } from './modules/events/events.service.js';
 import type { ReadCache } from './shared/cache.js';
@@ -53,6 +61,8 @@ export interface AppDependencies {
   clock?: Clock;
   /** Absent when no Groq key is configured; AI endpoints then answer 503. */
   llm?: LlmProvider;
+  /** Charges for bookings. Absent: they are confirmed without payment. */
+  payments?: PaymentGateway;
   /** Requests per window; see `DEFAULT_LIMITS`. */
   rateLimits?: { general: number; auth: number; ai?: number; search?: number; book?: number };
   /** Shared limiter in Redis. Absent: each server limits on its own. */
@@ -81,6 +91,7 @@ export function createApp({
   trustProxy = 0,
   clock = () => new Date(),
   llm,
+  payments,
   rateLimits = DEFAULT_LIMITS,
   limiterFactory,
   cache,
@@ -144,6 +155,9 @@ export function createApp({
   });
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument()));
 
+  // Ahead of the general limit, with a generous one of its own: a page asks for many at once.
+  app.get('/api/events/:id/cover', limiter('cover', limits.general * 5), getCover(db));
+
   app.use(limiter('general', limits.general));
   // A chat with its history is larger than any other request; only that route may send it.
   app.use('/api/assistant', express.json({ limit: '32kb' }));
@@ -155,7 +169,7 @@ export function createApp({
   const requireFreshUser = authenticate(tokenVerifier, db);
   const eventCache = new EventCache(cache, cacheTtls);
   const events = new EventsService(db, clock, eventCache);
-  const bookings = new BookingsService(db, clock, eventCache);
+  const bookings = new BookingsService(db, clock, eventCache, payments);
 
   app.use(
     '/api/auth',
@@ -182,7 +196,11 @@ export function createApp({
     ),
   );
   eventsRouter.post('/:id/book', limiter('book', limits.book, MINUTE), bookEventHandler(bookings));
-  eventsRouter.use(eventRoutes(events));
+  eventsRouter.get('/:id/seats', seatMapHandler(bookings));
+  eventsRouter.get('/:id/stands', standsHandler(bookings));
+  eventsRouter.use(
+    eventRoutes(events, { put: putCover(db, eventCache), remove: deleteCover(db, eventCache) }),
+  );
   app.use('/api/events', requireUser, eventsRouter);
   app.use('/api/bookings', requireUser, bookingRoutes(bookings));
 
@@ -218,7 +236,7 @@ export function createApp({
 
   const admin = Router();
   admin.get('/events', async (req, res) => {
-    res.json(await events.listAll(parse(paginationSchema, req.query)));
+    res.json(await events.listAll(parse(adminListSchema, req.query)));
   });
   admin.get('/bookings', async (req, res) => {
     res.json(await bookings.listAll(parse(paginationSchema, req.query)));

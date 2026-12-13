@@ -1,4 +1,4 @@
-import type { Booking, EventDetails, Page, Session, User } from '../lib/types';
+import type { Booking, EventDetails, Page, Session, User, SeatMap, StandMap } from '../lib/types';
 import { request } from './client';
 
 export type EventPayload = Omit<EventDetails, 'id' | 'totalSeats' | 'availableSeats'>;
@@ -100,11 +100,35 @@ export const api = {
       }),
     ),
 
-  book: (eventId: string, tickets: number, idempotencyKey: string) =>
+  book: (eventId: string, tickets: number, idempotencyKey: string, payment?: string) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
         method: 'POST',
-        body: { tickets },
+        body: { tickets, payment },
+        headers: { 'Idempotency-Key': idempotencyKey },
+      }),
+    ),
+  seatMap: (eventId: string) => unwrap(request<Data<SeatMap>>(`/api/events/${eventId}/seats`)),
+  bookSeats: (eventId: string, seats: string[], idempotencyKey: string, payment?: string) =>
+    unwrap(
+      request<Data<Booking>>(`/api/events/${eventId}/book`, {
+        method: 'POST',
+        body: { seats, payment },
+        headers: { 'Idempotency-Key': idempotencyKey },
+      }),
+    ),
+  stands: (eventId: string) => unwrap(request<Data<StandMap>>(`/api/events/${eventId}/stands`)),
+  bookStand: (
+    eventId: string,
+    stand: string,
+    tickets: number,
+    idempotencyKey: string,
+    payment?: string,
+  ) =>
+    unwrap(
+      request<Data<Booking>>(`/api/events/${eventId}/book`, {
+        method: 'POST',
+        body: { stand, tickets, payment },
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
@@ -112,8 +136,13 @@ export const api = {
   cancelBooking: (id: string) =>
     unwrap(request<Data<Booking>>(`/api/bookings/${id}/cancel`, { method: 'POST' })),
 
-  adminEvents: (page: number) =>
-    request<Page<EventDetails>>(`/api/admin/events?page=${page}&limit=20`),
+  adminEvents: (page: number, q = '') =>
+    request<Page<EventDetails>>(
+      `/api/admin/events?page=${page}&limit=20${q ? `&q=${encodeURIComponent(q)}` : ''}`,
+    ),
+  setCover: (id: string, file: File) =>
+    request<void>(`/api/events/${id}/cover`, { method: 'PUT', file }),
+  removeCover: (id: string) => request<void>(`/api/events/${id}/cover`, { method: 'DELETE' }),
   recommendEvents: (body: { budget?: number; notes?: string }) =>
     unwrap(request<Data<Recommendations>>('/api/recommendations', { method: 'POST', body })),
   generateInsights: (days: number) =>

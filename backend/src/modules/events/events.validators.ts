@@ -56,6 +56,10 @@ const bound = (time: string) =>
 
 export const SORT_ORDERS = ['soonest', 'latest', 'price_asc', 'price_desc'] as const;
 
+export const adminListSchema = paginationSchema.extend({
+  q: z.string().trim().max(150).optional(),
+});
+
 export const searchSchema = paginationSchema
   .extend({
     name: z.string().trim().max(150).optional(),

@@ -49,9 +49,18 @@ export const renewSession = () =>
     renewing = null;
   }));
 
+/** The full address of something the API serves, such as an uploaded cover. */
+export const apiUrl = (path: string) => `${BASE_URL}${path}`;
+
 export async function request<T>(
   path: string,
-  options: { method?: string; body?: unknown; headers?: Record<string, string> } = {},
+  options: {
+    method?: string;
+    body?: unknown;
+    /** A file, sent as it is rather than as JSON. */
+    file?: Blob;
+    headers?: Record<string, string>;
+  } = {},
   retried = false,
 ): Promise<T> {
   const renewable = !path.startsWith('/api/auth/login') && sessionStore.remembered();
@@ -67,10 +76,11 @@ export async function request<T>(
       credentials: 'include',
       headers: {
         ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(options.file ? { 'Content-Type': options.file.type } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...options.headers,
       },
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.file ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
     });
   } catch {
     throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the server. Check your connection.');

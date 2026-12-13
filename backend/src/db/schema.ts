@@ -1,11 +1,13 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  customType,
   index,
   integer,
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -23,6 +25,8 @@ export const eventCategory = pgEnum('event_category', [
   'festival',
   'workshop',
 ]);
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
@@ -95,6 +99,38 @@ export const bookings = pgTable(
     ),
   ],
 );
+
+/** The seats of a film booking. Cancelling releases them but keeps the record. */
+export const bookingSeats = pgTable(
+  'booking_seats',
+  {
+    bookingId: uuid('booking_id')
+      .notNull()
+      .references(() => bookings.id, { onDelete: 'cascade' }),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'restrict' }),
+    seat: text('seat').notNull(),
+    releasedAt: timestamptz('released_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.bookingId, t.seat] }),
+    // The last line of defence against selling one seat twice.
+    uniqueIndex('booking_seats_one_holder')
+      .on(t.eventId, t.seat)
+      .where(sql`${t.releasedAt} is null`),
+  ],
+);
+
+/** A picture an admin uploaded for an event, shown instead of the built-in artwork. */
+export const eventCovers = pgTable('event_covers', {
+  eventId: uuid('event_id')
+    .primaryKey()
+    .references(() => events.id, { onDelete: 'cascade' }),
+  contentType: text('content_type').notNull(),
+  data: bytea('data').notNull(),
+  updatedAt: timestamptz('updated_at').notNull().defaultNow(),
+});
 
 export type ProfileRow = typeof profiles.$inferSelect;
 export type EventRow = typeof events.$inferSelect;

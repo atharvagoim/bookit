@@ -1,3 +1,4 @@
+import { seatSummary } from '../lib/ground';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -52,10 +53,11 @@ export function MyBookingsPage() {
           {bookings.data.map((booking) => (
             <li key={booking.id} className="panel flex flex-col overflow-hidden sm:flex-row">
               <EventImage
+                cover={booking.event.cover}
                 seed={booking.event.eventCode}
                 name={booking.event.name}
                 category={booking.event.category}
-                className="h-24 w-full sm:h-auto sm:w-32"
+                className="mx-auto h-fit w-28 shrink-0 rounded-lg max-sm:mt-4 sm:m-4 sm:w-28"
               />
               <div className="flex-1 p-5">
                 <h2 className="text-lg font-bold">{booking.event.name}</h2>
@@ -64,6 +66,7 @@ export function MyBookingsPage() {
                 </p>
                 <p className="mt-2 text-sm">
                   {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''} ·{' '}
+                  {booking.seats?.length ? `${seatSummary(booking)} · ` : ''}
                   <strong>{formatMoney(booking.totalPrice)}</strong>
                 </p>
                 <p className="text-muted text-xs">Booked {formatDate(booking.bookedAt)}</p>

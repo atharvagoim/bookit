@@ -24,6 +24,8 @@ export interface Session {
 }
 
 export interface EventSummary {
+  /** The address of an uploaded cover, if there is one. */
+  cover?: string | null;
   id: string;
   eventCode: string;
   name: string;
@@ -39,7 +41,31 @@ export interface EventDetails extends EventSummary {
   availableSeats: number;
 }
 
+export interface SeatMap {
+  rows: { label: string; seats: number }[];
+  taken: string[];
+}
+
+export interface StandInfo {
+  code: string;
+  name: string;
+  price: string;
+  capacity: number;
+  available: number;
+}
+export interface StandMap {
+  /** A match's ground, or a show whose "stands" are ticket types. */
+  ground: 'cricket' | 'football' | 'concert' | 'comedy';
+  stands: StandInfo[];
+}
+
 export interface Booking {
+  /** Given when the booking has just been paid for. */
+  paymentReference?: string;
+  /** The stand's name, for cricket and football. */
+  stand?: string | null;
+  /** Chosen seats, for films. */
+  seats?: string[];
   id: string;
   eventId: string;
   tickets: number;

@@ -85,17 +85,23 @@ export function AskAiButton() {
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end sm:right-6 sm:bottom-6">
+    <div
+      // On a phone it would sit on top of the booking bar of an event page.
+      className={`fixed right-4 bottom-4 z-40 flex flex-col items-end sm:right-6 sm:bottom-6 ${
+        location.pathname.startsWith('/events/') ? 'max-sm:hidden' : ''
+      }`}
+    >
       {shown && <Panel chat={chat} onClose={() => setOpen(false)} />}
       <button
         ref={button}
         type="button"
         aria-expanded={shown}
         onClick={toggle}
-        className="liquid-glass text-brand flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-5 font-bold transition-transform hover:scale-105"
+        className="liquid-glass text-brand flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 sm:px-5 font-bold transition-transform hover:scale-105"
       >
         <Sparkle />
-        Ask AI
+        {/* Only the icon on a phone, where the words would cover the page. */}
+        <span className="sr-only sm:not-sr-only">Ask AI</span>
       </button>
     </div>
   );

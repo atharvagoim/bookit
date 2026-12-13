@@ -12,7 +12,7 @@ Bookings cannot be cancelled once the event has started.
 
 ## Payments and refunds
 
-Bookit does not currently process payments, so no money is taken and there are no payments or refunds to manage in the app. Do not send money to anyone claiming to sell tickets for Bookit.
+Payments on Bookit are simulated: checkout accepts test cards and test UPI IDs only and no money is taken, so there are no real payments or refunds. Never enter real card details, and do not send money to anyone claiming to sell tickets for Bookit.
 
 ## Changes or cancellation by the organiser
 

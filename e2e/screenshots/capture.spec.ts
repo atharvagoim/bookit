@@ -40,6 +40,10 @@ test('capture application screens', async ({ page }) => {
   await page.getByRole('button', { name: 'One ticket more' }).click();
   await shot(page, '04-event-detail');
   await page.getByRole('button', { name: 'Confirm booking' }).click();
+  await page.getByLabel('Card number').fill('4111 1111 1111 1111');
+  await page.getByLabel('Expiry (MM/YY)').fill('12/39');
+  await page.getByLabel('CVV').fill('123');
+  await page.getByRole('button', { name: /^Pay / }).click();
   await expect(page.getByText('You’re going!')).toBeVisible();
   await shot(page, '05-booking-confirmed');
 

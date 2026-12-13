@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, Outlet, useNavigate } from 'react-router';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/endpoints';
 import { sessionStore } from '../api/session-store';
+import { useAutoCity } from '../features/header/useAutoCity';
 import { useSession } from '../features/auth/useSession';
 import { AskAiButton } from '../features/support/AskAiButton';
 import { Footer } from '../features/footer/Footer';
@@ -11,8 +12,13 @@ import { HeaderSearch } from '../features/header/HeaderSearch';
 import { Logo } from '../features/header/Logo';
 import { TopNav } from '../features/header/TopNav';
 
+/** Signing in, managing and booking: pages where the browsing tools are only in the way. */
+const SLIM_HEADER = /^\/(login|register|admin(\/.*)?|events\/[^/]+)$/;
+
 export function AppLayout() {
+  const browsing = !SLIM_HEADER.test(useLocation().pathname);
   const session = useSession();
+  useAutoCity(session?.user.id);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -33,14 +39,18 @@ export function AppLayout() {
         Skip to content
       </a>
       <header className="border-line border-b">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-3 sm:gap-x-6 px-4 py-3">
           <div className="order-1">
             <Logo />
           </div>
-          <TopNav className="order-3 w-full md:order-2 md:w-auto" />
-          <HeaderSearch className="order-4 w-full md:order-3 md:max-w-md md:flex-1" />
-          <div className="order-2 ml-auto flex items-center gap-4 md:order-4">
-            <CitySelect />
+          {browsing && (
+            <>
+              <TopNav className="order-3 w-full justify-center md:order-2 md:w-auto md:justify-start" />
+              <HeaderSearch className="order-4 w-full md:order-3 md:max-w-md md:flex-1" />
+            </>
+          )}
+          <div className="order-2 ml-auto flex items-center gap-2 sm:gap-4 md:order-4">
+            {browsing && <CitySelect />}
             {session ? (
               <AccountMenu user={session.user} onSignOut={() => void signOut()} />
             ) : (

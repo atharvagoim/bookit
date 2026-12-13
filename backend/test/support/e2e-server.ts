@@ -2,6 +2,7 @@
  * API server for Playwright: real app and real PostgreSQL, with the local auth stand-in
  * instead of Supabase. Lives under test/ so it can never ship in a production build.
  */
+import { MockPaymentGateway } from '../../src/modules/payments/mock-gateway.js';
 import pg from 'pg';
 import { pino } from 'pino';
 import { seedEvents } from '../../scripts/seed-data.js';
@@ -35,6 +36,7 @@ await db.insert(events).values(seedEvents());
 
 createApp({
   db,
+  payments: new MockPaymentGateway(),
   authProvider,
   tokenVerifier: createSupabaseTokenVerifier({
     supabaseUrl: TEST_SUPABASE_URL,

@@ -172,6 +172,14 @@ With both dev servers running, `ngrok http 5173` gives a public address for the 
 passes `/api` to the local API, so no second tunnel or CORS change is needed. Anyone with the
 address can use the app and your database, so stop the tunnel when you are done.
 
+## 11a. Seats, stands and payment
+
+Films are booked from a seat map, concerts and comedy shows by ticket type, and cricket and football matches by stand (which sports events get
+one is read from the name). Checkout is a **mock payment gateway**: no money moves. Approved card
+`4111 1111 1111 1111`, declined card `4000 0000 0000 0002`, or UPI `success@mock` /
+`failure@mock`. Other card numbers are refused in the browser, and only a token reaches the API.
+A real provider would need a hold-then-confirm step and stored payment records.
+
 ## 11b. Redis (optional)
 
 Upstash Redis caches event reads and shares rate limits between servers. Set

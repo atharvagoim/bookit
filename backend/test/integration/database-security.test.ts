@@ -42,9 +42,30 @@ describe('Row Level Security', () => {
     "UPDATE profiles SET role = 'admin'",
     'UPDATE events SET available_seats = 0',
     'DELETE FROM bookings',
+    'DELETE FROM booking_seats',
   ])('stops a signed-in user running: %s', async (query) => {
     const user = await h.createUser();
     await expect(asSupabaseUser(user.id, query)).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe('seat bookings', () => {
+  it('are visible to a signed-in user only for their own bookings', async () => {
+    const event = await h.createEvent({ category: 'theatre' });
+    const [mine, other] = [await h.createUser(), await h.createUser()];
+    for (const [user, seat] of [
+      [mine, 'A1'],
+      [other, 'A2'],
+    ] as const) {
+      await h
+        .api()
+        .post(`/api/events/${event.id}/book`)
+        .set(user.auth)
+        .send({ seats: [seat] });
+    }
+    expect(await asSupabaseUser(mine.id, 'SELECT seat FROM booking_seats')).toEqual([
+      { seat: 'A1' },
+    ]);
   });
 });
 
@@ -52,6 +73,7 @@ describe('API database role', () => {
   it.each([
     "UPDATE profiles SET role = 'admin'",
     'DELETE FROM bookings',
+    'DELETE FROM booking_seats',
     'DROP TABLE events',
     'SELECT * FROM auth.users',
   ])('cannot run: %s', async (query) => {

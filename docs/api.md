@@ -3,26 +3,31 @@
 Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 `http://localhost:4000/api/docs`.
 
-| Method and path                     | Who           | Notes                                                                            |
-| ----------------------------------- | ------------- | -------------------------------------------------------------------------------- |
-| `POST /api/auth/register`           | Anyone        | `{ name, email, password }`                                                      |
-| `POST /api/auth/login`              | Anyone        | `{ email, password }`                                                            |
-| `GET /api/auth/me`                  | User          |                                                                                  |
-| `GET /api/events`                   | User          | Upcoming, `page`, `limit`                                                        |
-| `POST /api/auth/refresh`, `/logout` | Cookie        | Renews the access token, or ends the session                                     |
-| `POST /api/assistant/ask`           | User          | `{ question, history? }`. Returns the answer, matching events and policy sources |
-| `GET /api/policies`, `/:slug`       | Public        | The customer policies                                                            |
-| `GET /api/events/search`            | User          | `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `sort`        |
-| `GET /api/events/:id`               | User          |                                                                                  |
-| `POST /api/events`                  | Admin         |                                                                                  |
-| `PUT /api/events/:id`               | Admin         | Any subset of details                                                            |
-| `DELETE /api/events/:id`            | Admin         | 409 if bookings exist                                                            |
-| `POST /api/events/:id/add-seats`    | Admin         | `{ "seats": 50 }`                                                                |
-| `POST /api/events/:id/book`         | User          | `{ "tickets": 2 }`, optional `Idempotency-Key`                                   |
-| `GET /api/bookings/me`              | User          |                                                                                  |
-| `POST /api/bookings/:id/cancel`     | Booking owner |                                                                                  |
-| `GET /api/admin/events`             | Admin         | Includes past events                                                             |
-| `GET /api/admin/bookings`           | Admin         |                                                                                  |
+| Method and path                      | Who           | Notes                                                                            |
+| ------------------------------------ | ------------- | -------------------------------------------------------------------------------- |
+| `POST /api/auth/register`            | Anyone        | `{ name, email, password }`                                                      |
+| `POST /api/auth/login`               | Anyone        | `{ email, password }`                                                            |
+| `GET /api/auth/me`                   | User          |                                                                                  |
+| `GET /api/events`                    | User          | Upcoming, `page`, `limit`                                                        |
+| `POST /api/auth/refresh`, `/logout`  | Cookie        | Renews the access token, or ends the session                                     |
+| `POST /api/assistant/ask`            | User          | `{ question, history? }`. Returns the answer, matching events and policy sources |
+| `GET /api/policies`, `/:slug`        | Public        | The customer policies                                                            |
+| `GET /api/events/search`             | User          | `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `sort`        |
+| `GET /api/events/:id`                | User          |                                                                                  |
+| `POST /api/events`                   | Admin         |                                                                                  |
+| `PUT /api/events/:id`                | Admin         | Any subset of details                                                            |
+| `DELETE /api/events/:id`             | Admin         | 409 if bookings exist                                                            |
+| `POST /api/events/:id/add-seats`     | Admin         | `{ "seats": 50 }`                                                                |
+| `POST /api/events/:id/book`          | User          | `{ "tickets": 2 }`, optional `Idempotency-Key`                                   |
+| `GET /api/events/:id/seats`          | User          | Films only. The hall and taken seats; book them with `{ seats: ["A1"] }`         |
+| `GET /api/events/:id/stands`         | User          | Cricket and football. Book with `{ stand: "PAV", tickets: 2 }`                   |
+| `PUT`/`DELETE /api/events/:id/cover` | Admin         | Add, change or remove a cover; `GET` it without signing in                       |
+| `GET /api/admin/events?q=`           | Admin         | Search the inventory by name or code                                             |
+| `GET /api/events/:id/stands`         | User          | Cricket and football. Book with `{ stand: "PAV", tickets: 2 }`                   |
+| `GET /api/bookings/me`               | User          |                                                                                  |
+| `POST /api/bookings/:id/cancel`      | Booking owner |                                                                                  |
+| `GET /api/admin/events`              | Admin         | Includes past events                                                             |
+| `GET /api/admin/bookings`            | Admin         |                                                                                  |
 
 ### AI endpoints
 

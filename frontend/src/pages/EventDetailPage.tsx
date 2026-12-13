@@ -3,6 +3,9 @@ import { Link, useParams } from 'react-router';
 import { api } from '../api/endpoints';
 import { ErrorState, Loading } from '../components/states';
 import { BookingForm } from '../features/bookings/BookingForm';
+import { SeatBooking } from '../features/bookings/SeatBooking';
+import { StandBooking } from '../features/bookings/StandBooking';
+import { groundOf } from '../lib/ground';
 import { Availability } from '../features/events/Availability';
 import { categoryLabel, formatDate, formatMoney } from '../lib/format';
 
@@ -15,12 +18,34 @@ export function EventDetailPage() {
     return <ErrorState error={event.error} onRetry={() => void event.refetch()} />;
   }
   const data = event.data;
+  const back = (
+    <Link to="/events" className="text-muted hover:text-ink text-sm font-semibold">
+      ← All events
+    </Link>
+  );
+
+  // Films are booked by seat, so they get the hall instead of a ticket count.
+  if (data.category === 'theatre') {
+    return (
+      <article>
+        {back}
+        <SeatBooking key={data.id} event={data} />
+      </article>
+    );
+  }
+
+  if (groundOf(data)) {
+    return (
+      <article>
+        {back}
+        <StandBooking key={data.id} event={data} />
+      </article>
+    );
+  }
 
   return (
     <article>
-      <Link to="/events" className="text-muted hover:text-ink text-sm font-semibold">
-        ← All events
-      </Link>
+      {back}
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div>
           <p className="text-muted text-xs font-bold tracking-widest uppercase">

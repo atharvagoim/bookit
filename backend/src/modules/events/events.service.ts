@@ -9,13 +9,14 @@ import {
   validationError,
 } from '../../shared/errors.js';
 import type { Clock, Pagination } from '../../shared/validation.js';
+import { coverUrls } from './covers.js';
 import { EventCache } from './events.cache.js';
 import * as repository from './events.repository.js';
 import type { CreateEventInput, SearchQuery, UpdateEventInput } from './events.validators.js';
 
-export function toEventDto(row: EventRow) {
+export function toEventDto(row: EventRow, cover: string | null = null) {
   const { createdAt: _createdAt, updatedAt: _updatedAt, eventDate, ...rest } = row;
-  return { ...rest, eventDate: eventDate.toISOString() };
+  return { ...rest, eventDate: eventDate.toISOString(), cover };
 }
 
 const duplicateCode = (code: string) =>
@@ -34,20 +35,29 @@ export class EventsService {
   search(query: SearchQuery) {
     return this.cache.list(query, async () => {
       const { rows, total } = await repository.searchUpcoming(this.db, query, this.clock());
-      return { data: rows.map(toEventDto), meta: { page: query.page, limit: query.limit, total } };
+      const meta = { page: query.page, limit: query.limit, total };
+      return { data: await this.withCovers(rows), meta };
     });
   }
 
-  async listAll(pagination: Pagination) {
-    const { rows, total } = await repository.listAll(this.db, pagination);
-    return { data: rows.map(toEventDto), meta: { ...pagination, total } };
+  async listAll({ q, ...pagination }: Pagination & { q?: string }) {
+    const { rows, total } = await repository.listAll(this.db, pagination, q);
+    return { data: await this.withCovers(rows), meta: { ...pagination, total } };
+  }
+
+  private async withCovers(rows: EventRow[]) {
+    const covers = await coverUrls(
+      this.db,
+      rows.map((row) => row.id),
+    );
+    return rows.map((row) => toEventDto(row, covers.get(row.id) ?? null));
   }
 
   get(id: string) {
     return this.cache.detail(id, async () => {
       const row = await repository.findById(this.db, id);
       if (!row) throw notFound('Event');
-      return toEventDto(row);
+      return (await this.withCovers([row]))[0]!;
     });
   }
 
@@ -79,7 +89,7 @@ export class EventsService {
     );
     if (!row) throw notFound('Event');
     await this.cache.changed(id);
-    return toEventDto(row);
+    return (await this.withCovers([row]))[0]!;
   }
 
   /** Events with booking history are kept, so booking records never lose their event. */
@@ -99,7 +109,7 @@ export class EventsService {
     const row = await repository.addSeats(this.db, id, seats);
     if (row) {
       await this.cache.changed(id);
-      return toEventDto(row);
+      return (await this.withCovers([row]))[0]!;
     }
     if (!(await repository.findById(this.db, id))) throw notFound('Event');
     throw conflict('SEAT_LIMIT_EXCEEDED', 'That would exceed the maximum seats for one event');

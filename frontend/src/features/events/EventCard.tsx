@@ -14,11 +14,12 @@ export function EventCard({ event }: { event: EventDetails }) {
     <article className="group relative flex flex-col">
       <div className="bg-ink relative overflow-hidden rounded-xl">
         <EventImage
+          cover={event.cover}
           seed={event.eventCode}
           name={event.name}
           category={event.category}
           shape="portrait"
-          className="block aspect-[3/4] w-full transition-transform group-hover:scale-105"
+          className="block aspect-[2/3] w-full transition-transform group-hover:scale-105"
         />
         {badge && (
           <span className="bg-flame absolute top-0 right-0 rounded-bl-lg px-2 py-1 text-xs font-bold text-white uppercase">

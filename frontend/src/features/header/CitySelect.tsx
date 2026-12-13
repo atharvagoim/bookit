@@ -41,7 +41,7 @@ export function CitySelect() {
         className="text-brand flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-1 text-sm font-semibold"
       >
         {shown}
-        <svg viewBox="0 0 12 8" className="w-3" aria-hidden="true">
+        <svg viewBox="0 0 12 8" className="w-2" aria-hidden="true">
           <path
             d="m1 1.5 5 5 5-5"
             fill="none"

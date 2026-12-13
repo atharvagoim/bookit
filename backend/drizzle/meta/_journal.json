@@ -15,6 +15,20 @@
       "when": 1796991185485,
       "tag": "0001_security",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797115928283,
+      "tag": "0002_booking_seats",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797122956194,
+      "tag": "0003_event_covers",
+      "breakpoints": true
     }
   ]
 }
