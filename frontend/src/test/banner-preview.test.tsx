@@ -40,6 +40,15 @@ describe('the banner with its neighbours', () => {
     expect(preview('next').textContent).toContain('Show Three');
   });
 
+  it('runs the whole width of the page, without making it scroll sideways', async () => {
+    await home();
+    const region = screen.getByRole('region', { name: 'Featured event' });
+    // Out of the page's centred column, edge to edge.
+    expect(region.className).toContain('w-screen');
+    expect(region.className).toContain('mx-[calc(50%-50vw)]');
+    expect(screen.getByRole('main').parentElement!.className).toContain('overflow-x-clip');
+  });
+
   it('turns to a neighbour when it is clicked', async () => {
     const banner = await home();
     fireEvent.click(preview('next').parentElement!.querySelector('[data-turn="next"]')!);

@@ -8,13 +8,14 @@ import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 const poster = (code: string, name: string) => imageFor(code, 'sports', name);
 
 describe('sports artwork', () => {
-  it('ships six posters and the wide banner as web-sized JPEGs', () => {
+  it('ships seven posters and the wide banner as web-sized JPEGs', () => {
     expect(Object.keys(SPORTS_POSTERS)).toEqual([
       'football',
       'cricket',
       'ipl',
       'marathon',
       'tennis',
+      'badminton',
       'general',
     ]);
     for (const src of Object.values(SPORTS_POSTERS)) {
@@ -35,7 +36,7 @@ describe('sports artwork', () => {
     ['cricket', 'SPT-TEST-EDEN', 'Test Match: Day 1'],
     ['marathon', 'SPT-MARATHON-MUM', 'Mumbai Half Marathon'],
     ['general', 'SPT-KABADDI-HYD', 'Kabaddi League Night'],
-    ['general', 'SPT-BADMINTON-BLR', 'Badminton Premier Night'],
+    ['badminton', 'SPT-BADMINTON-BLR', 'Badminton Premier Night'],
     ['general', 'SPT-HOCKEY-DELHI', 'Hockey Legends Match'],
     ['general', 'SPT-CHESS-CHENNAI', 'Rapid Chess Open'],
     ['general', 'SPT-CYCLE-PUNE', 'Sunrise Cycling Challenge'],
