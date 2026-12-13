@@ -164,4 +164,17 @@ describe('the help centre layout', () => {
     expect(screen.queryByText('To your card.')).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Bookings' })).toBeInTheDocument();
   });
+
+  it('drops an answer that arrives after a new chat was started', async () => {
+    signIn();
+    let answer = (_: Response) => {};
+    vi.stubGlobal('fetch', () => new Promise<Response>((done) => (answer = done)));
+    const user = renderApp('/support');
+    await user.click(await screen.findByRole('button', { name: 'How do refunds work?' }));
+    await user.click(screen.getByRole('button', { name: 'New chat' }));
+    const data = { answer: 'Too late.', events: [], total: 0, filters: null, sources: [] };
+    answer(new Response(JSON.stringify({ data })));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(screen.queryByText('Too late.')).not.toBeInTheDocument();
+  });
 });
