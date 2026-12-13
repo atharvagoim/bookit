@@ -102,7 +102,7 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
                     seed={event.eventCode}
                     name={event.name}
                     category={event.category}
-                    className="h-12 w-9 shrink-0 rounded-md"
+                    className="h-12 w-8 shrink-0 rounded-md"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{event.name}</span>
