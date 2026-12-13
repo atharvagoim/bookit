@@ -28,7 +28,7 @@ async function edit(event = anEvent(), routes: Parameters<typeof mockApi>[0] = {
     ...routes,
   });
   const user = renderApp('/admin/events/e1/edit');
-  await screen.findByRole('heading', { name: 'Edit event' });
+  await screen.findByLabelText('Event name');
   return { calls, user };
 }
 
@@ -100,7 +100,7 @@ describe('searching the admin panel', () => {
   it('asks the server for matching events, from the first page', async () => {
     signIn('admin');
     const calls = mockApi({ ...admin, 'GET /api/admin/events': page([anEvent()]) });
-    const user = renderApp('/admin');
+    const user = renderApp('/admin/events');
     await screen.findByText('Jazz Night');
     await user.type(screen.getByRole('searchbox', { name: 'Search inventory' }), 'jazz');
     await waitFor(() =>

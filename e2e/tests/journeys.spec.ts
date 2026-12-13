@@ -66,7 +66,7 @@ test('admin creates an event, adds seats and edits it', async ({ page }) => {
   await page.getByRole('link', { name: `Edit ${eventName}` }).click();
   await page.getByLabel('Venue').fill('Skyline Terrace, Pune');
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('heading', { name: 'Admin dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible();
 });
 
 test('customer registers, searches, books and cancels', async ({ page }) => {
@@ -132,6 +132,12 @@ test('sold-out events cannot be booked and admins can delete only unbooked event
   await signInAdmin(page);
   await openAccountMenu(page);
   await page.getByRole('link', { name: 'Admin' }).click();
+  // The portal opens on its overview, with the booking above already counted.
+  await expect(page.getByRole('region', { name: 'Top events' })).toContainText('Eetha');
+  await page
+    .getByRole('navigation', { name: 'Admin sections' })
+    .getByRole('link', { name: 'Events' })
+    .click();
   await page.getByRole('button', { name: `Delete ${eventName}` }).click();
   await page.getByRole('button', { name: 'Delete event' }).click();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('has bookings');

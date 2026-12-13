@@ -97,7 +97,7 @@ describe('on a phone', () => {
       },
       'GET /api/admin/events': { body: { data: [], meta: { page: 1, limit: 20, total: 0 } } },
     });
-    renderApp('/admin');
+    renderApp('/admin/events');
     const tabs = await screen.findByRole('navigation', { name: 'Admin sections' });
     expect(tabs.className).toContain('overflow-x-auto');
   });

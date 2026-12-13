@@ -22,7 +22,7 @@ describe('admin forms', () => {
     await user.type(screen.getByLabelText('Total seats'), '300');
     await user.click(screen.getByRole('button', { name: 'Create event' }));
 
-    expect(await screen.findByRole('heading', { name: 'Admin dashboard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Events' })).toBeInTheDocument();
     expect(calls[0]!.body).toMatchObject({ eventCode: 'ROCK-1', totalSeats: 300 });
   });
 
@@ -52,7 +52,7 @@ describe('admin forms', () => {
       'POST /api/events/e1/add-seats': { body: { data: anEvent() } },
       'DELETE /api/events/e1': { status: 204 },
     });
-    const user = renderApp('/admin');
+    const user = renderApp('/admin/events');
 
     await user.click(await screen.findByRole('button', { name: 'Add seats to Jazz Night' }));
     await user.type(within(screen.getByRole('dialog')).getByRole('textbox'), '50');

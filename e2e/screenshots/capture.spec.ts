@@ -117,6 +117,9 @@ test('capture application screens', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
   await page.goto('/admin');
+  await expect(page.getByRole('group', { name: 'Revenue', exact: true })).toBeVisible();
+  await shot(page, '17-admin-overview');
+  await page.goto('/admin/events');
   await expect(page.getByText('events in total')).toBeVisible();
   await shot(page, '12-admin-inventory');
 

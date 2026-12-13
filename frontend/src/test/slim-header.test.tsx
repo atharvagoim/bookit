@@ -18,18 +18,14 @@ const routes = {
 };
 
 describe('a slim header where browsing is not the point', () => {
-  it.each(['/admin', '/admin/events/new'])(
-    'keeps only the logo and account menu on %s',
-    async (path) => {
-      signIn('admin');
-      mockApi(routes);
-      renderApp(path);
-      await screen.findAllByRole('heading');
-      expect(extras()).toEqual([null, null, null]);
-      expect(header().getByRole('link', { name: 'Bookit home' })).toBeInTheDocument();
-      expect(header().getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
-    },
-  );
+  it('gives admins a header with the page and their account, and no browsing tools', async () => {
+    signIn('admin');
+    mockApi(routes);
+    renderApp('/admin/events');
+    await screen.findByRole('heading', { level: 1, name: 'Events' });
+    expect(extras()).toEqual([null, null, null]);
+    expect(header().getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
+  });
 
   it('has no top bar at all on a booking page', async () => {
     signIn();

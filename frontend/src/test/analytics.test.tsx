@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { anEvent, mockApi, page, renderApp, signIn } from './utils';
+import { anOverview, mockApi, renderApp, signIn } from './utils';
 
 const analytics = 'POST /api/admin/ai/analytics';
 const answer = {
@@ -23,7 +23,7 @@ async function openPage() {
 describe('admin analytics page', () => {
   it('is a tab of the admin area', async () => {
     signIn('admin');
-    mockApi({ 'GET /api/admin/events': page([anEvent()]) });
+    mockApi({ 'GET /api/admin/overview': anOverview() });
     const user = renderApp('/admin');
     await user.click(await screen.findByRole('link', { name: 'Analytics' }));
     expect(await screen.findByLabelText('Ask about your business')).toBeInTheDocument();

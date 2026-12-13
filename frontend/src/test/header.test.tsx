@@ -275,7 +275,7 @@ describe('account menu', () => {
 
   it('adds the Admin link for admins only', async () => {
     signIn('admin');
-    mockApi({ ...events, 'GET /api/admin/events': page([anEvent()]) });
+    mockApi(events);
     const user = renderApp('/events');
     await openMenu(user);
     expect(header().getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');

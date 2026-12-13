@@ -95,3 +95,42 @@ export async function payByCard(
   await user.type(checkout.getByLabelText('CVV'), '123');
   await user.click(checkout.getByRole('button', { name: /^Pay / }));
 }
+
+/** Seven days of figures for the admin overview; the last day is the busiest. */
+export const anOverview = (overrides: object = {}) => ({
+  body: {
+    data: {
+      days: 30,
+      current: { revenue: '12000.00', bookings: 24, tickets: 60, cancellations: 3 },
+      previous: { revenue: '8000.00', bookings: 30, tickets: 60, cancellations: 0 },
+      daily: [1000, 0, 2000, 1500, 500, 2000, 5000].map((revenue, i) => ({
+        day: `2031-03-0${i + 1}`,
+        revenue: `${revenue}.00`,
+        bookings: revenue / 500,
+      })),
+      topEvents: [
+        {
+          id: 'e1',
+          name: 'Jazz Night',
+          eventCode: 'JAZZ-1',
+          category: 'concert',
+          cover: null,
+          revenue: '9000.00',
+          tickets: 36,
+        },
+      ],
+      nearlyFull: [
+        {
+          id: 'e2',
+          name: 'Laugh Lab',
+          eventCode: 'COM-1',
+          category: 'comedy',
+          cover: null,
+          totalSeats: 50,
+          availableSeats: 4,
+        },
+      ],
+      ...overrides,
+    },
+  },
+});

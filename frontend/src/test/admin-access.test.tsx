@@ -1,20 +1,20 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { sessionStore } from '../api/session-store';
-import { aBooking, anEvent, mockApi, page, renderApp, signIn } from './utils';
+import { aBooking, anOverview, mockApi, page, renderApp, signIn } from './utils';
 
 const me = 'GET /api/auth/me';
 const user = (role: 'customer' | 'admin') => ({
   body: { data: { id: 'u1', name: 'Test', email: 't@example.test', role } },
 });
-const adminEvents = { 'GET /api/admin/events': page([anEvent()]) };
+const adminEvents = { 'GET /api/admin/overview': anOverview() };
 
 describe('admin access', () => {
   it('lets an admin straight in without asking the server again', async () => {
     signIn('admin');
     const calls = mockApi(adminEvents);
     renderApp('/admin');
-    expect(await screen.findByRole('heading', { name: 'Admin dashboard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/api/auth/me')).toBe(false);
   });
 
@@ -29,7 +29,7 @@ describe('admin access', () => {
     expect(screen.getByText('t@example.test', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByText(/does not have the admin role/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to events' })).toHaveAttribute('href', '/events');
-    expect(screen.queryByRole('heading', { name: 'Admin dashboard' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Overview' })).not.toBeInTheDocument();
   });
 
   it('tells the project owner how admin access is granted', async () => {
@@ -44,7 +44,7 @@ describe('admin access', () => {
     mockApi({ [me]: user('admin'), ...adminEvents });
     const ui = renderApp('/admin');
 
-    expect(await screen.findByRole('heading', { name: 'Admin dashboard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
     expect(sessionStore.get()?.user.role).toBe('admin');
     await ui.click(screen.getByRole('button', { name: 'Account menu' }));
     expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe('admin access', () => {
 
     role = 'admin';
     await ui.click(screen.getByRole('button', { name: 'Check again' }));
-    expect(await screen.findByRole('heading', { name: 'Admin dashboard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
   });
 
   it('says so, and offers a retry, when the server cannot be asked', async () => {

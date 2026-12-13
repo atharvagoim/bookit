@@ -33,7 +33,7 @@ async function open(list = banners) {
     'POST /api/admin/banners/b2/move': ok,
   });
   const user = renderApp('/admin/banners');
-  await screen.findByRole('heading', { name: 'Home page banners' });
+  await screen.findByRole('heading', { level: 1, name: 'Banners' });
   const card = async (name: string) => within(await screen.findByRole('group', { name }));
   const made = (method: string, path: string) =>
     calls.find((c) => c.method === method && c.path === path);
