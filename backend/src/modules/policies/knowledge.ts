@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { packaged } from '../../shared/packaged.js';
 
 /** The customer policies, written as Markdown in `backend/policies/`. */
-const DIRECTORY = new URL('../../../policies/', import.meta.url);
+const directory = () => packaged(new URL('../../../policies/', import.meta.url), 'policies/');
 
 export interface PolicyDocument {
   slug: string;
@@ -20,8 +21,8 @@ export interface Passage {
   text: string;
 }
 
-function read(file: string): PolicyDocument {
-  const markdown = readFileSync(new URL(file, DIRECTORY), 'utf8').replaceAll('\r\n', '\n');
+function read(file: string, from: URL): PolicyDocument {
+  const markdown = readFileSync(new URL(file, from), 'utf8').replaceAll('\r\n', '\n');
   const [head = '', ...rest] = markdown.split('\n## ');
   const [title = '', ...intro] = head.split('\n');
   return {
@@ -39,11 +40,16 @@ function read(file: string): PolicyDocument {
 let loaded: PolicyDocument[] | undefined;
 
 /** Read once per process: the documents only change with a deployment. */
-export const loadPolicies = (): PolicyDocument[] =>
-  (loaded ??= readdirSync(DIRECTORY)
-    .filter((file) => file.endsWith('.md'))
-    .sort()
-    .map(read));
+export function loadPolicies(): PolicyDocument[] {
+  if (!loaded) {
+    const from = directory();
+    loaded = readdirSync(from)
+      .filter((file) => file.endsWith('.md'))
+      .sort()
+      .map((file) => read(file, from));
+  }
+  return loaded;
+}
 
 const STOP_WORDS = new Set(
   (

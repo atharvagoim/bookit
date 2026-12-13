@@ -1,5 +1,6 @@
 import { RazorpayGateway } from './modules/payments/razorpay-gateway.js';
 import { MockPaymentGateway } from './modules/payments/mock-gateway.js';
+import { attachDatabasePool } from '@vercel/functions';
 import { pino } from 'pino';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
@@ -21,6 +22,8 @@ const { db, pool } = createDatabase(
     lockTimeoutMs: env.DB_LOCK_TIMEOUT_MS,
   },
 );
+// On Vercel, lets idle connections close before the server is paused. Does nothing elsewhere.
+attachDatabasePool(pool);
 pool.on('error', () => logger.error('Idle database connection failed'));
 
 const app = createApp({
@@ -63,12 +66,17 @@ const app = createApp({
   }),
 });
 
-const server = app.listen({ port: env.PORT, backlog: env.LISTEN_BACKLOG }, () =>
-  logger.info({ port: env.PORT }, 'API listening'),
-);
+/** Vercel calls this itself, request by request. Anywhere else it listens on a port. */
+export default app;
 
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.on(signal, () => {
-    server.close(() => void pool.end().then(() => process.exit(0)));
-  });
+if (!process.env.VERCEL) {
+  const server = app.listen({ port: env.PORT, backlog: env.LISTEN_BACKLOG }, () =>
+    logger.info({ port: env.PORT }, 'API listening'),
+  );
+
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+    process.on(signal, () => {
+      server.close(() => void pool.end().then(() => process.exit(0)));
+    });
+  }
 }
