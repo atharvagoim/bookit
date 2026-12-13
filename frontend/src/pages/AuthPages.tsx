@@ -33,15 +33,23 @@ const HomeLogo = ({ className }: { className: string }) => (
   </Link>
 );
 
-/** The whole screen: the form, and beside it where there is room, the stage and the logo. */
+/** The stage fills the screen, with a see-through form over it and one logo at any width. */
 function Layout({ title, about, children }: { title: string; about: string; children: ReactNode }) {
   return (
-    <div data-auth-card className="grid min-h-dvh w-full lg:grid-cols-[minmax(28rem,2fr)_3fr]">
-      <section className="auth-panel dark-surface flex flex-col justify-center bg-[#101018] px-6 py-10 sm:px-10">
+    <div
+      data-auth-card
+      className="relative isolate grid min-h-dvh w-full lg:grid-cols-[minmax(28rem,2fr)_3fr]"
+    >
+      <img src="/auth/stage.jpg" alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
+      <section className="auth-panel dark-surface flex flex-col justify-center bg-[#101018]/70 px-6 py-10 backdrop-blur-xl sm:px-10">
         <div className="mx-auto w-full max-w-sm">
-          <HomeLogo className="-ml-3 h-14" />
-          <p className="text-muted mt-1 text-sm lg:hidden">{TAGLINE}</p>
-          <h1 className="mt-8 font-sans text-2xl font-semibold tracking-normal normal-case [font-stretch:100%]">
+          {/* Only where there is no second panel to carry the logo. */}
+          <div className="mb-8 lg:hidden">
+            <HomeLogo className="-ml-3 h-14" />
+            <p className="text-muted mt-1 text-sm">{TAGLINE}</p>
+          </div>
+          <h1 className="font-sans text-2xl font-semibold tracking-normal normal-case [font-stretch:100%]">
             {title}
           </h1>
           <p className="text-muted mt-1 mb-6 text-sm">{about}</p>
@@ -50,15 +58,9 @@ function Layout({ title, about, children }: { title: string; about: string; chil
       </section>
       <aside
         data-auth-showcase
-        className="relative isolate hidden flex-col items-center justify-center gap-4 overflow-hidden bg-[#05070f] p-10 text-center text-white lg:flex"
+        className="hidden flex-col items-center justify-center gap-4 p-10 text-center text-white lg:flex"
       >
-        <img
-          src="/auth/stage.jpg"
-          alt=""
-          className="absolute inset-0 -z-10 size-full object-cover"
-        />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
-        <LogoImage alt="" className="h-28 drop-shadow-2xl" />
+        <HomeLogo className="h-28 drop-shadow-2xl" />
         <p className="font-display text-3xl font-extrabold text-balance drop-shadow-lg">
           {TAGLINE}
         </p>
