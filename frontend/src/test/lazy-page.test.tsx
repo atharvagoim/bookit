@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act, render, screen } from '@testing-library/react';
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { lazyPage } from '../lib/lazy-page';
 
@@ -28,6 +28,43 @@ describe('a page fetched when needed', () => {
     await Page.preload();
     render(<Page />);
     expect(screen.getByText('The page')).toBeInTheDocument();
+  });
+});
+
+describe('when the code cannot be fetched', () => {
+  const gone = async (): Promise<{ Shown: typeof Shown }> => {
+    throw new Error('gone');
+  };
+  const open = async (Page: () => ReactNode, reload: () => void) => {
+    vi.stubGlobal('location', { ...window.location, reload });
+    await act(async () => {
+      render(
+        <Suspense fallback="Loading">
+          <Page />
+        </Suspense>,
+      );
+    });
+  };
+
+  it('fetching ahead fails quietly, and is tried again when the page is opened', async () => {
+    const load = vi.fn(gone).mockImplementationOnce(gone);
+    const Page = lazyPage(load, 'Shown');
+    const reload = vi.fn();
+    await expect(Page.preload()).rejects.toThrow('gone');
+    load.mockImplementation(async () => ({ Shown }));
+    await open(Page, reload);
+    expect(await screen.findByText('The page')).toBeInTheDocument();
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('an opened page reloads once, as a new release moves the files, then says what is wrong', async () => {
+    sessionStorage.clear();
+    const reload = vi.fn();
+    await open(lazyPage(gone, 'Shown'), reload);
+    expect(reload).toHaveBeenCalledTimes(1);
+    await open(lazyPage(gone, 'Shown'), reload);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(/could not be loaded/)).toBeInTheDocument();
   });
 });
 
