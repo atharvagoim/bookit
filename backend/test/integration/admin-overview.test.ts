@@ -97,6 +97,67 @@ describe('the admin overview', () => {
     expect((await overview(await h.createUser('admin'), '5000')).status).toBe(400);
   });
 
+  it('splits what was earned by category and by city, and says when people book', async () => {
+    const [admin, customer] = [await h.createUser('admin'), await h.createUser()];
+    const jazz = await h.createEvent({ venue: 'Blue Room, Bandra, Mumbai', ticketPrice: '100.00' });
+    const rock = await h.createEvent({ venue: 'Arena,  Mumbai ', ticketPrice: '50.00' });
+    const laughs = await h.createEvent({
+      venue: 'Cellar, Pune',
+      ticketPrice: '30.00',
+      category: 'workshop',
+    });
+    await book(customer, jazz.id, 2);
+    await book(customer, rock.id, 2, 7);
+    await book(customer, laughs.id, 1);
+    const lost = await book(customer, laughs.id, 5);
+    await h.api().post(`/api/bookings/${lost}/cancel`).set(customer.auth);
+
+    const { categories, cities, weekdays, daily } = (await overview(admin)).body.data;
+    expect(categories).toEqual([
+      { category: 'concert', revenue: '300.00', tickets: 4 },
+      { category: 'workshop', revenue: '30.00', tickets: 1 },
+    ]);
+    expect(cities).toEqual([
+      { city: 'Mumbai', revenue: '300.00', tickets: 4 },
+      { city: 'Pune', revenue: '30.00', tickets: 1 },
+    ]);
+    // Monday to Sunday, always all seven; today and a week ago are the same weekday.
+    expect(weekdays.map((d: { weekday: number }) => d.weekday)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(weekdays.map((d: { bookings: number }) => d.bookings).sort()).toEqual([
+      0, 0, 0, 0, 0, 0, 3,
+    ]);
+    expect(daily.at(-1)).toMatchObject({ bookings: 2, tickets: 3, cancellations: 1 });
+  });
+
+  it('groups upcoming events by how full they are', async () => {
+    const [admin, customer] = [await h.createUser('admin'), await h.createUser()];
+    await h.createEvent({ totalSeats: 10 });
+    const half = await h.createEvent({ totalSeats: 10 });
+    const full = await h.createEvent({ totalSeats: 2 });
+    const over = await h.createEvent({ totalSeats: 10 });
+    await book(customer, half.id, 5);
+    await book(customer, full.id, 2);
+    await h.startEvent(over.id);
+    expect((await overview(admin)).body.data.filling).toEqual([1, 0, 1, 1]);
+  });
+
+  it('lists the latest bookings, newest first', async () => {
+    const [admin, customer] = [await h.createUser('admin'), await h.createUser()];
+    const jazz = await h.createEvent({ name: 'Jazz', ticketPrice: '100.00' });
+    await book(customer, jazz.id, 1, 2);
+    const newest = await book(customer, jazz.id, 2);
+    const { latest } = (await overview(admin)).body.data;
+    expect(latest).toHaveLength(2);
+    expect(latest[0]).toMatchObject({
+      id: newest,
+      name: 'Jazz',
+      tickets: 2,
+      total: '200.00',
+      status: 'confirmed',
+    });
+    expect(Date.parse(latest[0].bookedAt)).toBeGreaterThan(Date.parse(latest[1].bookedAt));
+  });
+
   it('never includes who booked', async () => {
     const [admin, customer] = [await h.createUser('admin'), await h.createUser()];
     const jazz = await h.createEvent();
