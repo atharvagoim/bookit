@@ -22,49 +22,46 @@ export function Ticket({ booking, holder }: { booking: Booking; holder?: string 
   const cancelled = booking.status === 'cancelled';
   const reference = booking.id.slice(0, 8).toUpperCase();
   const places = seatSummary(booking);
-  // Half circles bitten out of both edges, at the tear.
-  const notch = 'bg-card absolute -top-3 size-6 rounded-full';
-
   return (
-    <article className="overflow-hidden rounded-2xl bg-stub">
-      <header className="dark-surface bg-night flex gap-3 p-4 text-white">
-        <EventImage
-          cover={event.cover}
-          seed={event.eventCode}
-          name={event.name}
-          category={event.category}
-          className="h-fit w-16 shrink-0 rounded-md"
-        />
-        <div className="min-w-0">
-          <p className="text-[0.65rem] font-semibold tracking-widest text-white/70 uppercase">
-            Bookit e-ticket · {categoryLabel(event.category)}
-          </p>
-          <h3 className="mt-1 text-lg leading-tight font-bold">{event.name}</h3>
-          <p className="mt-1 text-sm text-white/80">{event.venue}</p>
-        </div>
-      </header>
+    // Two pieces of paper meeting at the tear, each with its corners bitten out there.
+    <article className="ticket-paper">
+      <div className="tear-below rounded-t-2xl bg-white">
+        <header className="flex gap-3 p-4 pr-11">
+          <EventImage
+            cover={event.cover}
+            seed={event.eventCode}
+            name={event.name}
+            category={event.category}
+            className="h-fit w-14 shrink-0 rounded-md"
+          />
+          <div className="min-w-0">
+            <p className="text-muted text-[0.65rem] font-semibold tracking-widest uppercase">
+              Bookit e-ticket · {categoryLabel(event.category)}
+            </p>
+            <h3 className="mt-1 text-base leading-tight font-bold">{event.name}</h3>
+            <p className="text-muted mt-1 text-xs">{event.venue}</p>
+          </div>
+        </header>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 p-4">
-        <Fact label="Date" value={formatShortDate(event.eventDate)} />
-        <Fact label="Time" value={timeOf(event.eventDate)} />
-        {places && <Fact label="Seating" value={places} wide />}
-        {holder && <Fact label="Name" value={holder} />}
-        <Fact label="Paid" value={formatMoney(booking.totalPrice)} />
-        <Fact label="Booked" value={formatDate(booking.bookedAt)} wide />
-      </dl>
+        <dl className="border-line mx-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t py-3">
+          <Fact label="Date" value={formatShortDate(event.eventDate)} />
+          <Fact label="Time" value={timeOf(event.eventDate)} />
+          {places && <Fact label="Seating" value={places} wide />}
+          {holder && <Fact label="Name" value={holder} />}
+          <Fact label="Paid" value={formatMoney(booking.totalPrice)} />
+          <Fact label="Booked" value={formatDate(booking.bookedAt)} wide />
+        </dl>
+      </div>
 
-      <div className="relative border-t-2 border-dashed border-ink/20">
-        <span aria-hidden="true" className={`${notch} -left-3`} />
-        <span aria-hidden="true" className={`${notch} -right-3`} />
-        <div className="flex flex-col items-center gap-2 p-4 text-center">
-          <p className="poster text-2xl">Admits {booking.tickets}</p>
+      <div className="tear-above rounded-b-2xl bg-white">
+        <div className="mx-4 border-t-2 border-dashed border-zinc-300" />
+        <div className="flex flex-col items-center gap-1.5 p-3 text-center">
+          <p className="poster text-xl">Admits {booking.tickets}</p>
           {cancelled ? (
             <p className="text-flame-dark font-bold">This ticket was cancelled</p>
           ) : (
             <>
-              <div className="rounded-lg bg-white p-3">
-                <MockQr value={booking.id} className="size-36 fill-black" />
-              </div>
+              <MockQr value={booking.id} className="size-28 fill-black" />
               <p className="text-muted text-xs">Show this at the entry</p>
             </>
           )}

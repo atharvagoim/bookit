@@ -15,7 +15,6 @@
   --color-amber: #8a5a00;
   /* Dark in either theme: the footer, banners and ticket head. */
   --color-night: #0b0b0c;
-  --color-stub: #f4f4f5;
 }
 
 /* The same design after dark: only the colours change. */
@@ -32,7 +31,6 @@
   --color-moss: #5bd18a;
   --color-amber: #e8b04b;
   --color-night: #050507;
-  --color-stub: #24242b;
 }
 
 @utility btn {
@@ -164,4 +162,26 @@ dialog::backdrop {
     inset 0 1px 1px rgb(255 255 255 / 0.25),
     0 0 0 1px rgb(255 255 255 / 0.1),
     0 12px 28px rgb(0 0 0 / 0.5);
+}
+
+/* A ticket is printed on white, so it keeps the daytime colours after dark. */
+.ticket-paper {
+  --color-ink: #0b0b0c;
+  --color-muted: #66666b;
+  --color-line: #e4e4e7;
+  --color-flame-dark: #b8240f;
+  color: var(--color-ink);
+}
+
+/* Half circles cut out of both edges where the stub tears off. */
+.tear-below {
+  mask:
+    radial-gradient(circle at 0 100%, #0000 12px, #000 12.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 12px, #000 12.5px) right / 51% 100% no-repeat;
+}
+
+.tear-above {
+  mask:
+    radial-gradient(circle at 0 0, #0000 12px, #000 12.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 12px, #000 12.5px) right / 51% 100% no-repeat;
 }

@@ -108,7 +108,7 @@ export function MyBookingsPage() {
       )}
 
       {viewing && (
-        <Dialog title="Your ticket" onClose={() => setViewing(null)}>
+        <Dialog title="Your ticket" bare onClose={() => setViewing(null)}>
           <Ticket booking={viewing} holder={holder} />
         </Dialog>
       )}
