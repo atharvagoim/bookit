@@ -75,7 +75,7 @@ describe('managing an event’s cover', () => {
 
   it.each([
     ['a type it cannot show', file('a.gif', 'image/gif'), /jpeg, png or webp/i],
-    ['a file that is too big', file('a.jpg', 'image/jpeg', 3_200_000), /3 MB/i],
+    ['a picture too big to work with', file('a.jpg', 'image/jpeg', 16_000_000), /15 MB/i],
   ])('refuses %s before sending anything', async (_what, chosen, message) => {
     const { calls } = await edit();
     const user = (await import('@testing-library/user-event')).default.setup({
