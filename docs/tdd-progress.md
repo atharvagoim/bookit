@@ -146,6 +146,10 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Film booking on phones                    | 4         | `b813936`            | `e36f52c` | 3 of 4 failed first.                                                                                                            |
 | Live search suggestions                   | 9         | `b516f90`            | `123e3d1` | 8 of 9 failed first.                                                                                                            |
 | Suggestions when ready, gone on leaving   | 10        | `837eef3`            | `0db2d11` | 4 failed first. The recommendations were removed.                                                                               |
+| Ticket types for concerts and comedy      | 13        | `5d35fbf`            | `059dd4b` | 8 failed first. Two older stand tests moved to a sports example.                                                                |
+| Spider-Man film                           | 2         | `098b0bb`            | `f8556c6` | Failed first.                                                                                                                   |
+| City from location on opening             | 7         | `8614629`            | `6672ad0` | 4 failed first. An older test expecting no automatic question was removed.                                                      |
+| 3:4 event covers                          | 2         | `45d054e`            | `719fef1` | Both failed first.                                                                                                              |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
