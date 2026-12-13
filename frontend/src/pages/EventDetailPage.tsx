@@ -19,8 +19,11 @@ export function EventDetailPage() {
   }
   const data = event.data;
   const back = (
-    <Link to="/events" className="text-ink hover:text-brand text-sm font-semibold">
-      <span aria-hidden="true">← </span>Back
+    <Link
+      to="/events"
+      className="bg-ink hover:bg-ink/85 inline-flex min-h-11 items-center rounded-full px-6 text-sm font-semibold text-white"
+    >
+      Back
     </Link>
   );
 
