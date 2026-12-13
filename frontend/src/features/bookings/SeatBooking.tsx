@@ -8,6 +8,7 @@ import { formatDate, formatMoney, hasStarted, multiplyMoney } from '../../lib/fo
 import type { PaymentToken, EventDetails, SeatMap } from '../../lib/types';
 import { EventImage } from '../events/EventImage';
 import { Checkout } from './Checkout';
+import { keptChoice, useGuest } from './guest';
 import { PaidBill } from './PaidBill';
 import { usePaymentProvider } from './usePaymentProvider';
 
@@ -146,9 +147,10 @@ const Key = ({ label, look }: { label: string; look: string }) => (
 /** Pick seats under the screen, with the film and what it will cost alongside. */
 export function SeatBooking({ event }: { event: EventDetails }) {
   const queryClient = useQueryClient();
+  const { guest, signInFirst } = useGuest(event.id);
   // Looked up now, so the right checkout opens at once.
   usePaymentProvider();
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState(() => keptChoice<string[]>(event.id) ?? []);
   const [full, setFull] = useState(false);
   const [paying, setPaying] = useState(false);
   const map = useQuery({ queryKey: ['seats', event.id], queryFn: () => api.seatMap(event.id) });
@@ -299,12 +301,13 @@ export function SeatBooking({ event }: { event: EventDetails }) {
                 className="btn bg-brand hover:bg-brand/90 shrink-0 px-4 text-white"
                 disabled={!chosen.length || booking.isPending}
                 onClick={() => {
+                  if (guest) return signInFirst(chosen);
                   booking.reset();
                   if (Number(event.ticketPrice) > 0) setPaying(true);
                   else booking.mutate({ seats: chosen });
                 }}
               >
-                {booking.isPending ? 'Booking…' : 'Book seats'}
+                {guest ? 'Sign in to book' : booking.isPending ? 'Booking…' : 'Book seats'}
               </button>
             </div>
           </>

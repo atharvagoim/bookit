@@ -70,6 +70,10 @@ test('admin creates an event, adds seats and edits it', async ({ page }) => {
 });
 
 test('customer registers, searches, books and cancels', async ({ page }) => {
+  // A guest can look round; an account is asked for only on booking.
+  await page.goto('/events');
+  await page.getByRole('article').first().getByRole('link').click();
+  await expect(page.getByRole('button', { name: 'Sign in to book' })).toBeVisible();
   await page.goto('/register');
   await page.getByLabel('Full name').fill(customer.name);
   await page.getByLabel('Email').fill(customer.email);

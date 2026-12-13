@@ -10,7 +10,8 @@ import type {
   SeatMap,
   StandMap,
 } from '../lib/types';
-import { request } from './client';
+import { ApiError, request } from './client';
+import { sessionStore } from './session-store';
 
 export type EventPayload = Omit<EventDetails, 'id' | 'totalSeats' | 'availableSeats'>;
 type Data<T> = { data: T };
@@ -120,6 +121,21 @@ export interface AdminOverview {
   }[];
 }
 
+/**
+ * Reads the events: as whoever is signed in, or for a guest from the public copy of the same
+ * answers. Someone whose session has just ended carries on as a guest.
+ */
+async function browse<T>(path: string): Promise<T> {
+  if (sessionStore.get()) {
+    try {
+      return await request<T>(`/api/events${path}`);
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 401) || sessionStore.get()) throw error;
+    }
+  }
+  return request<T>(`/api/public/events${path}`);
+}
+
 export const api = {
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   register: (body: { name: string; email: string; password: string; age: number }) =>
@@ -148,15 +164,15 @@ export const api = {
     request<void>('/api/auth/account/sign-out-everywhere', { method: 'POST' }),
 
   searchEvents: (params: Record<string, string | number>) =>
-    request<Page<EventDetails>>(`/api/events/search?${query(params)}`),
+    browse<Page<EventDetails>>(`/search?${query(params)}`),
   myRecommendations: () =>
     unwrap(
       request<Data<{ basis: 'history' | 'random'; events: EventDetails[] }>>(
         '/api/recommendations',
       ),
     ),
-  upcomingEvents: (limit: number) => request<Page<EventDetails>>(`/api/events?limit=${limit}`),
-  event: (id: string) => unwrap(request<Data<EventDetails>>(`/api/events/${id}`)),
+  upcomingEvents: (limit: number) => browse<Page<EventDetails>>(`?limit=${limit}`),
+  event: (id: string) => unwrap(browse<Data<EventDetails>>(`/${id}`)),
   createEvent: (body: EventPayload & { totalSeats: number }) =>
     unwrap(request<Data<EventDetails>>('/api/events', { method: 'POST', body })),
   updateEvent: (id: string, body: EventPayload) =>
@@ -178,7 +194,7 @@ export const api = {
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
-  seatMap: (eventId: string) => unwrap(request<Data<SeatMap>>(`/api/events/${eventId}/seats`)),
+  seatMap: (eventId: string) => unwrap(browse<Data<SeatMap>>(`/${eventId}/seats`)),
   bookSeats: (eventId: string, seats: string[], idempotencyKey: string, payment?: PaymentToken) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
@@ -187,7 +203,7 @@ export const api = {
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
-  stands: (eventId: string) => unwrap(request<Data<StandMap>>(`/api/events/${eventId}/stands`)),
+  stands: (eventId: string) => unwrap(browse<Data<StandMap>>(`/${eventId}/stands`)),
   bookStand: (
     eventId: string,
     stand: string,

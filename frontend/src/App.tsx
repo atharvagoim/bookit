@@ -43,9 +43,9 @@ export function App() {
           <Route path="credits" element={<CreditsPage />} />
           <Route path="policies" element={<PoliciesPage />} />
           <Route path="policies/:slug" element={<PolicyPage />} />
+          <Route path="events" element={<EventsPage />} />
+          <Route path="events/:id" element={<EventDetailPage />} />
           <Route element={<RequireUser />}>
-            <Route path="events" element={<EventsPage />} />
-            <Route path="events/:id" element={<EventDetailPage />} />
             <Route path="account" element={<AccountPage />} />
             <Route path="bookings" element={<MyBookingsPage />} />
             <Route path="recommendations" element={<RecommendationsPage />} />

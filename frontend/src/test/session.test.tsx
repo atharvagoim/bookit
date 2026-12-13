@@ -88,7 +88,7 @@ describe('staying signed in', () => {
     mockApi({
       [REFRESH]: { status: 502, body: { error: { code: 'AUTH_PROVIDER_ERROR', message: 'x' } } },
     });
-    renderApp('/events');
+    renderApp('/bookings');
     await screen.findByRole('heading', { name: 'Sign in' });
     expect(localStorage.getItem(MARKER)).toBe('1');
   });
@@ -115,6 +115,8 @@ describe('staying signed in', () => {
     act(() => {
       window.dispatchEvent(new StorageEvent('storage', { key: MARKER, newValue: null }));
     });
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    // Still looking at the events, now as a guest.
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
   });
 });

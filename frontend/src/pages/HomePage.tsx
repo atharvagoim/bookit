@@ -24,14 +24,20 @@ function Welcome() {
         aria-hidden="true"
         className="from-ink via-ink/70 to-ink/30 absolute inset-0 -z-10 bg-gradient-to-t"
       />
-      <div className="flex min-h-[36rem] flex-col justify-end p-6 sm:p-10">
+      <div className="flex min-h-[28rem] flex-col justify-end p-6 sm:p-10">
         <h1 className="max-w-3xl text-6xl sm:text-8xl">Nights worth leaving home for.</h1>
         <p className="mt-4 max-w-xl text-lg text-white/85">
-          Concerts, festivals, movies, comedy and match days across India. Sign in to see what’s on
-          and reserve your seats.
+          Concerts, festivals, movies, comedy and match days across India. Look round freely; you
+          only need an account to book.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/register" className="btn-light">
+          <Link to="/events" className="btn-light">
+            Browse events
+          </Link>
+          <Link
+            to="/register"
+            className="btn-secondary border-white/40 text-white hover:border-white"
+          >
             Create an account
           </Link>
           <Link to="/login" className="btn-secondary border-white/40 text-white hover:border-white">
@@ -43,13 +49,16 @@ function Welcome() {
   );
 }
 
-function Discover() {
+/** `guest` leaves out what needs an account, and sits under the welcome. */
+function Discover({ guest }: { guest?: boolean }) {
+  const Title = guest ? 'h2' : 'h1';
   const upcoming = useQuery({
     queryKey: ['events', 'home'],
     queryFn: () => api.upcomingEvents(12),
   });
 
   if (upcoming.isPending) return <Loading label="Finding events" />;
+  if (upcoming.isError && guest) return null;
   if (upcoming.isError) {
     return <ErrorState error={upcoming.error} onRetry={() => void upcoming.refetch()} />;
   }
@@ -66,16 +75,16 @@ function Discover() {
 
   return (
     <>
-      <FeaturedBanner events={all} />
+      {!guest && <FeaturedBanner events={all} />}
 
       <section aria-labelledby="happening">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h1
+          <Title
             id="happening"
             className="text-[clamp(1.05rem,4.6vw,1.5rem)] whitespace-nowrap sm:text-3xl"
           >
             What’s happening across India?
-          </h1>
+          </Title>
           <Link
             to="/events"
             className="text-brand font-semibold underline-offset-4 hover:underline"
@@ -86,7 +95,7 @@ function Discover() {
         <EventGrid events={soon} />
       </section>
 
-      <MyRecommendations />
+      {!guest && <MyRecommendations />}
 
       {more.length > 0 && (
         <section aria-labelledby="more-to-explore" className="mt-12">
@@ -101,5 +110,13 @@ function Discover() {
 }
 
 export function HomePage() {
-  return useSession() ? <Discover /> : <Welcome />;
+  if (useSession()) return <Discover />;
+  return (
+    <div className="space-y-10">
+      <Welcome />
+      <div>
+        <Discover guest />
+      </div>
+    </div>
+  );
 }

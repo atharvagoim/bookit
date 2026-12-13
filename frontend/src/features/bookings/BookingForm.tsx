@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { api } from '../../api/endpoints';
 import { Notice } from '../../components/states';
 import { Checkout } from './Checkout';
+import { keptChoice, useGuest } from './guest';
 import { PaidBill } from './PaidBill';
 import { usePaymentProvider } from './usePaymentProvider';
 import { formatMoney, formatPrice, hasStarted, multiplyMoney } from '../../lib/format';
@@ -13,9 +14,10 @@ import type { PaymentToken, EventDetails } from '../../lib/types';
 const MAX_TICKETS_PER_BOOKING = 10;
 
 export function BookingForm({ event }: { event: EventDetails }) {
-  const [tickets, setTickets] = useState(1);
+  const kept = keptChoice<{ tickets: number; code?: string }>(event.id);
+  const [tickets, setTickets] = useState(kept?.tickets ?? 1);
   const [paying, setPaying] = useState(false);
-  const [code, setCode] = useState<string>();
+  const [code, setCode] = useState(kept?.code);
   const tiered = hasTiers(event);
   const types = useQuery({
     queryKey: ['stands', event.id],
@@ -29,6 +31,7 @@ export function BookingForm({ event }: { event: EventDetails }) {
   const tier = offered.find((s) => s.code === code && s.available > 0) ?? offered.at(-1);
   const price = tier?.price ?? event.ticketPrice;
   const queryClient = useQueryClient();
+  const { guest, signInFirst } = useGuest(event.id);
   // Looked up now, so the right checkout opens at once.
   usePaymentProvider();
   // One key per intended order, so retrying after a lost response cannot book twice.
@@ -76,6 +79,7 @@ export function BookingForm({ event }: { event: EventDetails }) {
   function submit(e: FormEvent) {
     e.preventDefault();
     if (!valid || booking.isPending) return;
+    if (guest) return signInFirst({ tickets, code });
     booking.reset();
     if (Number(price) > 0) setPaying(true);
     else booking.mutate({ quantity: tickets });
@@ -157,7 +161,7 @@ export function BookingForm({ event }: { event: EventDetails }) {
         {!paying && booking.isError && <Notice tone="error">{booking.error.message}</Notice>}
 
         <button type="submit" className="btn-primary w-full" disabled={!valid || booking.isPending}>
-          {booking.isPending ? 'Booking…' : 'Confirm booking'}
+          {guest ? 'Sign in to book' : booking.isPending ? 'Booking…' : 'Confirm booking'}
         </button>
       </form>
       {paying && (
