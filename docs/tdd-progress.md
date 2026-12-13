@@ -171,6 +171,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Tennis poster                             | 2         | `0fdd74a`            | `dc70660` | Both failed first.                                                                                                              |
 | Badminton poster and full-width banners   | 3         | `86cd94a`            | `fd0f278` | All failed first.                                                                                                               |
 | Slightly smaller banner                   | 1         | `e5968ee`            | `765b8db` | Failed first.                                                                                                                   |
+| No line under the top bar                 | 3         | `84373f0`            | `4c6c3de` | All failed first.                                                                                                               |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
