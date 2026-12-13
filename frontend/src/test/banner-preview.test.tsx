@@ -1,0 +1,74 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { anEvent, mockApi, page, renderApp, signIn } from './utils';
+
+const shows = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((name, i) =>
+  anEvent({ id: `s${i}`, name: `Show ${name}` }),
+);
+const chosen = shows.slice(0, 3).map((event, i) => ({ id: `b${i}`, image: null, event }));
+
+async function home(banners = chosen) {
+  signIn();
+  mockApi({
+    'GET /api/events': page(shows),
+    'GET /api/banners': { body: { data: banners } },
+  });
+  renderApp('/');
+  return within(await screen.findByRole('region', { name: 'Featured event' }));
+}
+const preview = (side: 'previous' | 'next') =>
+  document.querySelector<HTMLElement>(`[data-preview="${side}"]`)!;
+
+describe('the banner with its neighbours', () => {
+  it('shows part of the previous and next ones, on laptops and wider only', async () => {
+    const banner = await home();
+    for (const side of ['previous', 'next'] as const) {
+      expect(preview(side).className).toContain('hidden');
+      expect(preview(side).className).toContain('lg:block');
+      // Only a glimpse: not something to tab to or to have read out.
+      expect(preview(side)).toHaveAttribute('aria-hidden', 'true');
+      expect(preview(side)).toHaveAttribute('inert');
+    }
+    expect(preview('previous').textContent).toContain('Show Three');
+    expect(preview('next').textContent).toContain('Show Two');
+    // Narrowed, so the neighbours show on each side.
+    expect(preview('next').parentElement!.className).toContain('lg:w-[52%]');
+    expect(banner.getByRole('link')).toHaveAttribute('href', '/events/s0');
+
+    fireEvent.click(banner.getByRole('button', { name: 'Next banner' }));
+    expect(preview('previous').textContent).toContain('Show One');
+    expect(preview('next').textContent).toContain('Show Three');
+  });
+
+  it('runs the whole width of the page, without making it scroll sideways', async () => {
+    await home();
+    const region = screen.getByRole('region', { name: 'Featured event' });
+    // Out of the page's centred column, edge to edge.
+    expect(region.className).toContain('w-screen');
+    expect(region.className).toContain('mx-[calc(50%-50vw)]');
+    expect(screen.getByRole('main').parentElement!.className).toContain('overflow-x-clip');
+  });
+
+  it('turns to a neighbour when it is clicked', async () => {
+    const banner = await home();
+    fireEvent.click(preview('next').parentElement!.querySelector('[data-turn="next"]')!);
+    expect(banner.getByRole('link')).toHaveAttribute('href', '/events/s1');
+  });
+
+  it('has a dot for every banner', async () => {
+    const banner = await home();
+    expect(banner.getAllByRole('button', { name: /^Show banner / })).toHaveLength(3);
+  });
+
+  it('turns through up to five coming events when an admin has chosen none', async () => {
+    const banner = await home([]);
+    expect(banner.getAllByRole('button', { name: /^Show banner / })).toHaveLength(5);
+    expect(banner.getByRole('link')).toHaveAttribute('href', '/events/s0');
+  });
+
+  it('is just the one, with no previews, when there is only one', async () => {
+    const banner = await home([chosen[0]!]);
+    expect(banner.queryByRole('button', { name: /banner/i })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-preview]')).toBeNull();
+  });
+});

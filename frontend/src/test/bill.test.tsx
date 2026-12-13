@@ -32,6 +32,43 @@ describe('the bill', () => {
     expect(bill().getByRole('button', { name: 'Back' })).toBeInTheDocument();
   });
 
+  it('reads like a bill: who it is for, what it comes to, and no coupons yet', async () => {
+    const { bill } = await open();
+    expect(bill().getByRole('img', { name: 'Bookit' })).toHaveAttribute('src', '/bookit-logo.png');
+    expect(bill().getByText('t@example.test')).toBeInTheDocument();
+    const table = within(bill().getByRole('table', { name: 'Charges' }));
+    for (const heading of ['Item', 'Amount']) {
+      expect(table.getByRole('columnheader', { name: heading })).toBeInTheDocument();
+    }
+    for (const row of [/Subtotal.*₹500\.00/, /Discount.*₹0\.00/]) {
+      expect(table.getByRole('row', { name: row })).toBeInTheDocument();
+    }
+    // The total's cell is named by its label, so it is read through that.
+    expect(table.getByRole('rowheader', { name: 'Total' })).toBeInTheDocument();
+    expect(table.getByRole('status', { name: 'Amount due' })).toHaveTextContent('₹500.00');
+    const coupons = within(bill().getByRole('region', { name: 'Coupons and offers' }));
+    expect(coupons.getByText('No coupons are available right now.')).toBeInTheDocument();
+    expect(coupons.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('is part of the page, not a card floating on it', async () => {
+    const { bill } = await open();
+    const sheet = bill().getByRole('article');
+    for (const boxed of ['border', 'shadow', 'rounded', 'bg-card']) {
+      expect(sheet.className).not.toContain(boxed);
+    }
+    const top = bill().getByRole('img', { name: 'Bookit' }).closest('header')!;
+    expect(top.className).not.toContain('bg-ink');
+  });
+
+  it('has a black Back button with white text and no arrow', async () => {
+    const { bill } = await open();
+    const back = bill().getByRole('button', { name: 'Back' });
+    expect(back.className).toContain('bg-ink');
+    expect(back.className).toContain('text-white');
+    expect(back).toHaveTextContent(/^Back$/);
+  });
+
   it('goes back to the booking with the choice kept', async () => {
     const { user, bill } = await open();
     await user.click(bill().getByRole('button', { name: 'Back' }));

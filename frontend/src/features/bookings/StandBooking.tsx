@@ -142,18 +142,31 @@ export function StandBooking({ event }: { event: EventDetails }) {
                 </p>
                 <div role="group" aria-label="Number of tickets" className="mt-4">
                   <p className="mb-2 text-sm font-bold">No. of tickets</p>
-                  <div className="flex flex-wrap gap-2">
-                    {Array.from({ length: most }, (_, i) => i + 1).map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        aria-pressed={n === tickets}
-                        onClick={() => setWanted(n)}
-                        className="border-line aria-pressed:border-brand aria-pressed:bg-brand size-10 cursor-pointer rounded-lg border text-sm font-semibold aria-pressed:text-white"
-                      >
-                        {n}
-                      </button>
-                    ))}
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      className="btn-secondary w-12"
+                      aria-label="One ticket fewer"
+                      disabled={tickets <= 1}
+                      onClick={() => setWanted(tickets - 1)}
+                    >
+                      −
+                    </button>
+                    <output
+                      aria-label="Tickets chosen"
+                      className="font-display w-12 text-center text-2xl font-bold"
+                    >
+                      {tickets}
+                    </output>
+                    <button
+                      type="button"
+                      className="btn-secondary w-12"
+                      aria-label="One ticket more"
+                      disabled={tickets >= most}
+                      onClick={() => setWanted(tickets + 1)}
+                    >
+                      +
+                    </button>
                   </div>
                 </div>
                 <div className="border-line mt-4 border-t pt-4">

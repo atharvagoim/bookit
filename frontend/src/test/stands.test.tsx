@@ -62,8 +62,15 @@ describe('choosing a stand for a match', () => {
     await user.click(list.getByRole('button', { name: /Pavilion Stand/ }));
 
     const counts = within(yours().getByRole('group', { name: 'Number of tickets' }));
-    expect(counts.getAllByRole('button').map((b) => b.textContent)).toEqual(['1', '2', '3']);
-    await user.click(counts.getByRole('button', { name: '2' }));
+    const more = () => counts.getByRole('button', { name: 'One ticket more' });
+    const fewer = () => counts.getByRole('button', { name: 'One ticket fewer' });
+    expect(fewer()).toBeDisabled();
+    await user.click(more());
+    await user.click(more());
+    // Three are left in the stand, so the count stops there.
+    expect(more()).toBeDisabled();
+    await user.click(fewer());
+    expect(counts.getByRole('status', { name: 'Tickets chosen' })).toHaveTextContent('2');
     expect(yours().getByText('Tickets (2)')).toBeInTheDocument();
     expect(yours().getByRole('status', { name: 'Total price' })).toHaveTextContent('₹8,000.00');
   });
@@ -79,7 +86,7 @@ describe('choosing a stand for a match', () => {
       [BOOK]: { status: 201, body: { data: booked } },
     });
     await user.click(list.getByRole('button', { name: /Pavilion Stand/ }));
-    await user.click(yours().getByRole('button', { name: '2' }));
+    await user.click(yours().getByRole('button', { name: 'One ticket more' }));
     await user.click(yours().getByRole('button', { name: 'Book tickets' }));
     await payByCard(user);
 

@@ -15,6 +15,7 @@ export function PaidBill({ booking, onBack }: { booking: Booking; onBack: () => 
       line={{ item, quantity: booking.tickets, unitPrice: booking.unitPrice }}
       total={booking.totalPrice}
       totalLabel="Amount paid"
+      paid
       onBack={onBack}
     >
       <div role="status" className="space-y-3">

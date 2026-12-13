@@ -163,6 +163,15 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Razorpay (screens)                        | 5         | `aea89d1`            | `2409938` | All failed first.                                                                                                               |
 | Bill page and no home buttons             | 4         | `01f05f5`            | `b750f4b` | Older tests of the buttons, the Close button and the test-mode notice changed with it.                                          |
 | Black Back link                           | 3         | `7975ca8`            | `e76737a` | All failed first.                                                                                                               |
+| Ticket stepper, bill and Back button      | 7         | `a835894`            | `4d0bd32` | All failed first. One bill assertion was wrong and was corrected in a follow-up test commit.                                    |
+| Smaller banner with previews              | 5         | `614ab27`            | `9957bcd` | 3 of 5 failed first.                                                                                                            |
+| Bill on the page, with the logo           | 2         | `a2e2cc9`            | `8152f83` | Both failed first.                                                                                                              |
+| Content-based recommendations (API)       | 7         | `84986c1`            | `5d01d56` | All failed first.                                                                                                               |
+| Home sections and smaller hall            | 5         | `d7344fd`            | `0b156b9` | 4 of 5 failed first.                                                                                                            |
+| Tennis poster                             | 2         | `0fdd74a`            | `dc70660` | Both failed first.                                                                                                              |
+| Badminton poster and full-width banners   | 3         | `86cd94a`            | `fd0f278` | All failed first.                                                                                                               |
+| Slightly smaller banner                   | 1         | `e5968ee`            | `765b8db` | Failed first.                                                                                                                   |
+| No line under the top bar                 | 3         | `84373f0`            | `4c6c3de` | All failed first.                                                                                                               |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 

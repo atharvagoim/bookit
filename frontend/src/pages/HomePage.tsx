@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 import { api } from '../api/endpoints';
 import { EmptyState, ErrorState, Loading } from '../components/states';
 import { useSession } from '../features/auth/useSession';
+import { EventRow } from '../features/events/EventRow';
+import { MyRecommendations } from '../features/events/MyRecommendations';
 import { EventGrid } from '../features/events/EventGrid';
 import { FeaturedBanner } from '../features/events/FeaturedBanner';
 import { PHOTOS } from '../lib/photos';
@@ -78,12 +80,14 @@ function Discover() {
         <EventGrid events={soon} />
       </section>
 
+      <MyRecommendations />
+
       {more.length > 0 && (
         <section aria-labelledby="more-to-explore" className="mt-12">
-          <h2 id="more-to-explore" className="mb-6 text-5xl">
+          <h2 id="more-to-explore" className="mb-6 text-3xl whitespace-nowrap sm:text-5xl">
             More to explore
           </h2>
-          <EventGrid events={more} />
+          <EventRow events={more} />
         </section>
       )}
     </>

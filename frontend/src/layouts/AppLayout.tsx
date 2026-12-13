@@ -31,14 +31,14 @@ export function AppLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <a
         href="#main"
         className="bg-ink sr-only z-10 p-3 text-white focus:not-sr-only focus:absolute"
       >
         Skip to content
       </a>
-      <header className="border-line border-b">
+      <header>
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-3 sm:gap-x-6 px-4 py-3">
           <div className="order-1">
             <Logo />

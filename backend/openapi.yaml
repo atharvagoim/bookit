@@ -707,6 +707,13 @@ paths:
         '502': { description: The AI returned an unusable response }
         '503': { description: AI not configured or temporarily unavailable }
   /api/recommendations:
+    get:
+      tags:
+        - Events
+      summary: Events picked for you from your bookings, or at random without any
+      responses:
+        '200': { description: 'basis (history or random) and events' }
+        '401': { description: Missing, invalid or expired token }
     post:
       tags:
         - Events

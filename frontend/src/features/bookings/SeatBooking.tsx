@@ -59,16 +59,16 @@ function Hall({
           Larger seats
         </button>
       </div>
-      <div className="max-h-[34rem] overflow-auto py-1">
+      <div className="max-h-[28rem] overflow-auto py-1">
         <div
           role="group"
           aria-label="Seats"
-          className={`mx-auto w-full max-w-xl space-y-1 sm:space-y-2 ${large ? 'min-w-[34rem]' : ''}`}
+          className={`mx-auto w-full max-w-md space-y-1 ${large ? 'min-w-[34rem]' : ''}`}
         >
           {map.rows.map((row) => (
             <div
               key={row.label}
-              className={`grid items-center gap-0.5 sm:gap-1.5 ${SPACING}`}
+              className={`grid items-center gap-0.5 sm:gap-1 ${SPACING}`}
               style={{ gridTemplateColumns: COLUMNS }}
             >
               <span className="text-muted text-center text-xs font-semibold">{row.label}</span>
@@ -114,7 +114,7 @@ function Hall({
 
 /** A curved screen with its light falling towards the seats. */
 const Screen = () => (
-  <div className="mx-auto mb-4 max-w-xl text-center">
+  <div className="mx-auto mb-3 max-w-md text-center">
     <svg viewBox="0 0 400 46" className="w-full" aria-hidden="true">
       <defs>
         <linearGradient id="screen-light" x1="0" y1="0" x2="0" y2="1">

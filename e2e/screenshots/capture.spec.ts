@@ -76,7 +76,7 @@ test('capture application screens', async ({ page }) => {
     .getByRole('group', { name: 'Select a stand' })
     .getByRole('button', { name: /Pavilion/ })
     .click();
-  await page.getByRole('button', { name: '2', exact: true }).click();
+  await page.getByRole('button', { name: 'One ticket more' }).click();
   await shot(page, '06-cricket-stands');
 
   await openEvent(page, 'Monsoon Sessions Live');
