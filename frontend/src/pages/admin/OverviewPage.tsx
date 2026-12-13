@@ -231,9 +231,9 @@ function Latest({ bookings }: { bookings: AdminOverview['latest'] }) {
       about="Newest first"
       empty={!bookings.length && 'No bookings yet.'}
     >
-      <ul className="divide-line -mt-2 divide-y">
+      <ul className="divide-line divide-y">
         {bookings.map((booking) => (
-          <li key={booking.id} className="flex items-center gap-3 py-2 text-sm">
+          <li key={booking.id} className="flex items-center gap-3 py-2 text-sm first:pt-0">
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{booking.name}</p>
               <p className="text-muted text-xs">

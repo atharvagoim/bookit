@@ -1,26 +1,12 @@
+import { Suspense } from 'react';
 import { Link, Route, Routes } from 'react-router';
-import { EmptyState } from './components/states';
+import { EmptyState, Loading } from './components/states';
 import { RequireAdmin, RequireUser } from './features/auth/guards';
 import { SessionGate } from './features/auth/SessionGate';
-import { AdminLayout } from './layouts/AdminLayout';
 import { AppLayout } from './layouts/AppLayout';
-import { AnalyticsPage } from './pages/admin/AnalyticsPage';
-import { CreditsPage } from './pages/CreditsPage';
-import { BannersPage } from './pages/admin/BannersPage';
-import { BookingsOverviewPage } from './pages/admin/BookingsOverviewPage';
-import { EventEditorPage } from './pages/admin/EventEditorPage';
-import { InsightsPage } from './pages/admin/InsightsPage';
-import { InventoryPage } from './pages/admin/InventoryPage';
-import { OverviewPage } from './pages/admin/OverviewPage';
-import { LoginPage, RegisterPage } from './pages/AuthPages';
-import { EventDetailPage } from './pages/EventDetailPage';
 import { EventsPage } from './pages/EventsPage';
+import { pages } from './pages';
 import { HomePage } from './pages/HomePage';
-import { AccountPage } from './pages/AccountPage';
-import { MyBookingsPage } from './pages/MyBookingsPage';
-import { PoliciesPage, PolicyPage } from './pages/PolicyPages';
-import { RecommendationsPage } from './pages/RecommendationsPage';
-import { SupportPage } from './pages/SupportPage';
 
 function NotFound() {
   return (
@@ -35,37 +21,39 @@ function NotFound() {
 export function App() {
   return (
     <SessionGate>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<HomePage />} />
-          <Route path="login" element={<LoginPage />} />
-          <Route path="register" element={<RegisterPage />} />
-          <Route path="credits" element={<CreditsPage />} />
-          <Route path="policies" element={<PoliciesPage />} />
-          <Route path="policies/:slug" element={<PolicyPage />} />
-          <Route path="events" element={<EventsPage />} />
-          <Route path="events/:id" element={<EventDetailPage />} />
-          <Route element={<RequireUser />}>
-            <Route path="account" element={<AccountPage />} />
-            <Route path="bookings" element={<MyBookingsPage />} />
-            <Route path="recommendations" element={<RecommendationsPage />} />
-            <Route path="support" element={<SupportPage />} />
-            <Route element={<RequireAdmin />}>
-              <Route element={<AdminLayout />}>
-                <Route path="admin" element={<OverviewPage />} />
-                <Route path="admin/events" element={<InventoryPage />} />
-                <Route path="admin/banners" element={<BannersPage />} />
-                <Route path="admin/analytics" element={<AnalyticsPage />} />
-                <Route path="admin/insights" element={<InsightsPage />} />
-                <Route path="admin/bookings" element={<BookingsOverviewPage />} />
-                <Route path="admin/events/new" element={<EventEditorPage />} />
-                <Route path="admin/events/:id/edit" element={<EventEditorPage />} />
+      <Suspense fallback={<Loading label="Loading" />}>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="login" element={<pages.Login />} />
+            <Route path="register" element={<pages.Register />} />
+            <Route path="credits" element={<pages.Credits />} />
+            <Route path="policies" element={<pages.Policies />} />
+            <Route path="policies/:slug" element={<pages.Policy />} />
+            <Route path="events" element={<EventsPage />} />
+            <Route path="events/:id" element={<pages.EventDetail />} />
+            <Route element={<RequireUser />}>
+              <Route path="account" element={<pages.Account />} />
+              <Route path="bookings" element={<pages.MyBookings />} />
+              <Route path="recommendations" element={<pages.Recommendations />} />
+              <Route path="support" element={<pages.Support />} />
+              <Route element={<RequireAdmin />}>
+                <Route element={<pages.AdminLayout />}>
+                  <Route path="admin" element={<pages.Overview />} />
+                  <Route path="admin/events" element={<pages.Inventory />} />
+                  <Route path="admin/banners" element={<pages.Banners />} />
+                  <Route path="admin/analytics" element={<pages.Analytics />} />
+                  <Route path="admin/insights" element={<pages.Insights />} />
+                  <Route path="admin/bookings" element={<pages.AdminBookings />} />
+                  <Route path="admin/events/new" element={<pages.EventEditor />} />
+                  <Route path="admin/events/:id/edit" element={<pages.EventEditor />} />
+                </Route>
               </Route>
             </Route>
+            <Route path="*" element={<NotFound />} />
           </Route>
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
+        </Routes>
+      </Suspense>
     </SessionGate>
   );
 }

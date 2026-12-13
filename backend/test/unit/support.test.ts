@@ -18,7 +18,7 @@ function setup(bookings: SupportBooking[], reply: unknown = { answer: 'You can c
   const complete = vi
     .fn<(request: CompletionRequest) => Promise<string>>()
     .mockResolvedValue(typeof reply === 'string' ? reply : JSON.stringify(reply));
-  const listMine = vi.fn().mockResolvedValue(bookings);
+  const listMine = vi.fn(async (_userId: string, limit: number) => bookings.slice(0, limit));
   const service = new SupportService({ complete } satisfies LlmProvider, { listMine });
   return { service, complete, listMine };
 }
@@ -36,7 +36,7 @@ describe('SupportService', () => {
   it('loads only the asking user’s bookings', async () => {
     const { service, listMine } = setup([]);
     await service.ask('user-1', 'Hi');
-    expect(listMine).toHaveBeenCalledWith('user-1');
+    expect(listMine).toHaveBeenCalledWith('user-1', 10);
   });
 
   it('gives the model the booking policies and the limits of its role', async () => {

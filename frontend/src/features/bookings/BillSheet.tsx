@@ -60,7 +60,7 @@ export function BillSheet({
     >
       <div className="mx-auto max-w-3xl px-4 py-4 sm:py-6">
         <header className="border-line flex items-center justify-between gap-4 border-b pb-4">
-          <LogoImage alt="Bookit" className="h-10 sm:h-12" />
+          <LogoImage alt="Bookit" className="h-8 sm:h-9" />
           <button
             type="button"
             onClick={onBack}

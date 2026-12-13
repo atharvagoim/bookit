@@ -34,7 +34,7 @@ describe('the bill', () => {
 
   it('reads like a bill: who it is for, what it comes to, and no coupons yet', async () => {
     const { bill } = await open();
-    expect(bill().getByRole('img', { name: 'Bookit' })).toHaveAttribute('src', '/bookit-logo.png');
+    expect(bill().getByRole('img', { name: 'Bookit' })).toHaveAttribute('src', '/bookit-logo.webp');
     expect(bill().getByText('t@example.test')).toBeInTheDocument();
     const table = within(bill().getByRole('table', { name: 'Charges' }));
     for (const heading of ['Item', 'Amount']) {

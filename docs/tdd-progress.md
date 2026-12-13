@@ -369,3 +369,20 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
   starting as a guest; they were run with longer waits.
 - The assessment lists the event endpoints as protected, so they were left so; guests use a separate
   read-only route, and a test checks that the protected ones still answer 401.
+
+## Leaner and faster
+
+Measured first, and only what the numbers supported was changed.
+
+- **N+1:** a new test counts the statements each list sends with one row and with seven. Moving a
+  banner was the only one that grew (5 to 8); it is now a single statement. Seven lists were already
+  constant.
+- **Waiting in turn:** the seats, covers and refunds of a list of bookings are read side by side, and
+  the assistant reads at most ten bookings, while the model is planning rather than after it.
+- **First download:** 595 KB to 370 KB of JavaScript (184 to 118 KB compressed), by fetching every
+  page but the first two when opened. If a page cannot be fetched it reloads once, then says so.
+- **Pictures:** 45 posters from 7.3 MB to 3.8 MB, at the size they are shown; the logo from 166 KB to
+  24 KB, trimmed of the empty border that negative margins had been working round.
+- **Removed:** margins that only undid the padding round them, one type, one helper, one style and two
+  icons that nothing used, and exports nothing imported.
+- **Checks:** backend 607 and frontend 530 tests, and the 4 journeys with the usual waits.

@@ -119,8 +119,8 @@ function Layout({
         <div className="mx-auto w-full max-w-sm">
           {/* Only where there is no second panel to carry the logo. */}
           <div className="mb-8 lg:hidden">
-            <HomeLogo className="-ml-3 h-14" />
-            <p className="text-muted mt-1 text-sm">{TAGLINE}</p>
+            <HomeLogo className="h-11" />
+            <p className="text-muted mt-3 text-sm">{TAGLINE}</p>
           </div>
           <h1 className="font-sans text-2xl font-semibold tracking-normal normal-case [font-stretch:100%]">
             {title}
@@ -139,7 +139,7 @@ function Layout({
         data-auth-showcase
         className="hidden flex-col items-center justify-center gap-4 p-10 text-center text-white lg:flex"
       >
-        <HomeLogo className="h-28 drop-shadow-2xl" />
+        <HomeLogo className="h-22 drop-shadow-2xl" />
         <p className="font-display text-3xl font-extrabold text-balance drop-shadow-lg">
           {TAGLINE}
         </p>

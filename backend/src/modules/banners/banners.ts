@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import type { Database } from '../../db/client.js';
@@ -123,14 +123,12 @@ export function bannerAdminRoutes(db: Database) {
     const to = from + (direction === 'up' ? -1 : 1);
     if (to >= 0 && to < order.length) {
       [order[from], order[to]] = [order[to]!, order[from]!];
-      await db.transaction(async (tx) => {
-        for (const [index, bannerRow] of order.entries()) {
-          await tx
-            .update(banners)
-            .set({ position: index + 1 })
-            .where(eq(banners.id, bannerRow));
-        }
-      });
+      // Every position in one statement, however many banners there are.
+      const ids = sql.join(
+        order.map((bannerRow) => sql`${bannerRow}::uuid`),
+        sql`, `,
+      );
+      await db.update(banners).set({ position: sql`array_position(array[${ids}], ${banners.id})` });
     }
     res.status(204).end();
   });

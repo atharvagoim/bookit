@@ -6,7 +6,7 @@
 export const TEST_CARDS = { approved: '4111 1111 1111 1111', declined: '4000 0000 0000 0002' };
 export const TEST_UPI = { approved: 'success@mock', declined: 'failure@mock' };
 
-export type Method =
+type Method =
   { kind: 'card'; number: string; expiry: string; cvv: string } | { kind: 'upi'; id: string };
 
 const digits = (value: string) => value.replace(/\s/g, '');

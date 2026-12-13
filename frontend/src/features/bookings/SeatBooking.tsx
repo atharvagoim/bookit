@@ -116,7 +116,7 @@ function Hall({
 
 /** A curved screen with its light falling towards the seats. */
 const Screen = () => (
-  <div className="mx-auto mb-2 max-w-[18rem] text-center">
+  <div className="relative mx-auto mb-2 max-w-[18rem] text-center">
     <svg viewBox="0 0 400 46" className="w-full" aria-hidden="true">
       <defs>
         <linearGradient id="screen-light" x1="0" y1="0" x2="0" y2="1">
@@ -133,7 +133,9 @@ const Screen = () => (
         strokeLinecap="round"
       />
     </svg>
-    <p className="text-muted -mt-3 text-xs font-bold tracking-[0.5em] uppercase">Screen</p>
+    <p className="text-muted absolute inset-x-0 bottom-0 text-xs font-bold tracking-[0.5em] uppercase">
+      Screen
+    </p>
   </div>
 );
 

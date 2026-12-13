@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
+import { Loading } from '../components/states';
 import { useSession } from '../features/auth/useSession';
 import { useSignOut } from '../features/auth/useSignOut';
 import { AccountMenu } from '../features/header/AccountMenu';
@@ -86,7 +88,9 @@ export function AdminLayout() {
         </header>
         <main id="main" className="px-4 py-6 sm:px-8">
           <div key={pathname} className="page-enter">
-            <Outlet />
+            <Suspense fallback={<Loading label="Loading" />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

@@ -169,6 +169,5 @@ export const payments = pgTable('payments', {
   createdAt: timestamptz('created_at').notNull().defaultNow(),
 });
 
-export type ProfileRow = typeof profiles.$inferSelect;
 export type EventRow = typeof events.$inferSelect;
 export type BookingRow = typeof bookings.$inferSelect;

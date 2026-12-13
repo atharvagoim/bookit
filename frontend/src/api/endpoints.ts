@@ -53,7 +53,7 @@ export interface AssistantReply {
   sources: { slug: string; title: string; section: string }[];
 }
 
-export interface PolicySummary {
+interface PolicySummary {
   slug: string;
   title: string;
   summary: string;
@@ -88,7 +88,7 @@ const unwrap = <T>(promise: Promise<Data<T>>) => promise.then((response) => resp
 const query = (params: Record<string, string | number>) =>
   new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString();
 
-export type RegisterResult =
+type RegisterResult =
   { requiresEmailConfirmation: true } | ({ requiresEmailConfirmation: false } & Session);
 
 type OverviewEvent = Pick<EventDetails, 'id' | 'name' | 'eventCode' | 'category' | 'cover'>;

@@ -37,10 +37,10 @@ const COLUMNS: { title: string; links: [label: string, to: string][] }[] = [
 
 export function Footer() {
   return (
-    <footer className="dark-surface bg-night mt-16 border-t border-white/10 text-white">
+    <footer className="dark-surface bg-night mt-10 sm:mt-16 border-t border-white/10 text-white">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-          <LogoImage alt="Bookit" className="-ml-3 h-14" />
+          <LogoImage alt="Bookit" className="h-11" />
           <p className="mt-4 max-w-xs text-sm text-white/70">
             Concerts, festivals, movies, comedy, sport and workshops across India. Find it, book it,
             be there.

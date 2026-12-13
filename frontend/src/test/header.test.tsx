@@ -338,7 +338,7 @@ describe('Bookit logo artwork', () => {
     // Decorative: the link already has a name, so the image has an empty alt.
     const image = link.querySelector('img');
     expect(image).toHaveAttribute('alt', '');
-    expect(image).toHaveAttribute('src', '/bookit-logo.png');
+    expect(image).toHaveAttribute('src', '/bookit-logo.webp');
     expect(image).toHaveAttribute('width');
     expect(image).toHaveAttribute('height');
   });
@@ -347,14 +347,18 @@ describe('Bookit logo artwork', () => {
     mockApi({});
     renderApp('/');
     const image = within(screen.getByRole('contentinfo')).getByRole('img', { name: 'Bookit' });
-    expect(image).toHaveAttribute('src', '/bookit-logo.png');
+    expect(image).toHaveAttribute('src', '/bookit-logo.webp');
   });
 
-  it('ships a web-sized copy of the logo with the original proportions', () => {
-    const { width, height, bytes } = pngSize('bookit-logo.png');
-    expect(width / height).toBeCloseTo(2172 / 724, 1);
-    expect(width).toBeGreaterThanOrEqual(400);
-    expect(bytes).toBeLessThan(250_000);
+  it('ships a small copy of the logo, without empty margins to work round', () => {
+    const bytes = readFileSync(publicFile('bookit-logo.webp'));
+    expect(bytes.toString('latin1', 8, 12)).toBe('WEBP');
+    expect(bytes.length).toBeLessThan(40_000);
+    mockApi({});
+    renderApp('/');
+    const image = header().getByRole('link', { name: 'Bookit home' }).querySelector('img')!;
+    // The drawing itself is 685 by 206.
+    expect(image.width / image.height).toBeCloseTo(685 / 206, 1);
   });
 
   it('uses the ticket from the logo as the tab icon', () => {

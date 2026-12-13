@@ -19,22 +19,13 @@ export const formatDate = (iso: string) =>
 
 export const hasStarted = (iso: string) => new Date(iso).getTime() <= Date.now();
 
-export const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 /** Value for <input type="datetime-local">, in the viewer's time zone. */
 export function toLocalInput(iso: string): string {
   const date = new Date(iso);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
-
-/** Events are stored as "venue, city"; the city is whatever follows the last comma. */
-export const cityOf = (venue: string): string => {
-  const parts = venue
-    .split(',')
-    .map((part) => part.trim())
-    .filter(Boolean);
-  return parts.at(-1) ?? venue.trim();
-};
 
 /** "Sat, 22 Mar", for the strip on a poster. */
 export const formatShortDate = (iso: string) =>

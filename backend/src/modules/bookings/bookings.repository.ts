@@ -35,13 +35,14 @@ export async function markCancelled(tx: Transaction, id: string, cancelledAt: Da
   return row!;
 }
 
-export function listForUser(db: Executor, userId: string) {
-  return db
+export function listForUser(db: Executor, userId: string, limit?: number) {
+  const found = db
     .select({ booking: bookings, event: events })
     .from(bookings)
     .innerJoin(events, eq(bookings.eventId, events.id))
     .where(eq(bookings.userId, userId))
     .orderBy(desc(bookings.bookedAt));
+  return limit === undefined ? found : found.limit(limit);
 }
 
 export async function listAll(db: Executor, { page, limit }: Pagination) {

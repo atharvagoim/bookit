@@ -83,7 +83,7 @@ describe('the assistant', () => {
   it('includes only the caller’s own bookings', async () => {
     replies({ searchEvents: false });
     await service.ask('u1', 'What have I booked?');
-    expect(listMine).toHaveBeenCalledWith('u1');
+    expect(listMine).toHaveBeenCalledWith('u1', 10);
   });
 
   it('carries the chat so far, fenced off as data', async () => {
