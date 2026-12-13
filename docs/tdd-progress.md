@@ -253,3 +253,11 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
   menu and button colours were updated, and one test fake gained the four new methods.
 - **Not verified:** the real Supabase calls. Migration `0006_account_sync.sql` has only been applied
   to the local test database.
+
+## Banner arrows, the ticket's close button, and booking emails
+
+- **RED:** two frontend tests (no arrows; the ticket opens without focusing Close) failed, and two of
+  four email tests failed (the other two describe what must not happen, so they passed already).
+- **GREEN:** frontend 451 passed, backend 575 passed. Emails are sent over SMTP with `nodemailer`,
+  only when `SMTP_URL` and `MAIL_FROM` are set, and never hold up or undo a booking.
+- **Not verified:** no real email has been sent, because no SMTP account is configured.
