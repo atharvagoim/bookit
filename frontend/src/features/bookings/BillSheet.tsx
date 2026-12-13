@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { useSession } from '../auth/useSession';
+import { LogoImage } from '../header/Logo';
 import { formatDate, formatMoney } from '../../lib/format';
 
 export interface BillLine {
@@ -56,25 +57,26 @@ export function BillSheet({
       aria-label={label}
       className="bg-paper text-ink fixed inset-0 z-50 overflow-y-auto"
     >
-      <div className="mx-auto max-w-xl px-4 py-5">
-        <button
-          type="button"
-          onClick={onBack}
-          className="bg-ink hover:bg-ink/85 min-h-11 cursor-pointer rounded-full px-6 text-sm font-semibold text-white"
-        >
-          Back
-        </button>
+      <div className="mx-auto max-w-3xl px-4 py-4 sm:py-6">
+        <header className="border-line flex items-center justify-between gap-4 border-b pb-4">
+          <LogoImage alt="Bookit" className="h-10 sm:h-12" />
+          <button
+            type="button"
+            onClick={onBack}
+            className="bg-ink hover:bg-ink/85 min-h-11 cursor-pointer rounded-full px-6 text-sm font-semibold text-white"
+          >
+            Back
+          </button>
+        </header>
 
-        <article className="bg-card border-line mt-4 overflow-hidden rounded-2xl border shadow-sm">
-          <header className="bg-ink flex items-center justify-between gap-4 px-5 py-4 text-white">
-            <p className="font-display text-2xl font-extrabold">Bookit</p>
-            <div className="text-right">
-              <h2 className="text-lg font-bold">Your bill</h2>
-              <p className="text-xs text-white/70">{formatDate(new Date().toISOString())}</p>
-            </div>
-          </header>
+        {/* Set straight on the page: no card around it. */}
+        <article className="mt-6">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+            <h2 className="text-4xl font-extrabold">Your bill</h2>
+            <p className="text-muted text-sm">{formatDate(new Date().toISOString())}</p>
+          </div>
 
-          <div className="space-y-5 p-5">
+          <div className="space-y-6">
             <div className="grid gap-4 text-sm sm:grid-cols-2">
               <div>
                 <p className="text-muted text-xs font-bold tracking-widest uppercase">Billed to</p>

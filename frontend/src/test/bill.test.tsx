@@ -57,7 +57,8 @@ describe('the bill', () => {
     for (const boxed of ['border', 'shadow', 'rounded', 'bg-card']) {
       expect(sheet.className).not.toContain(boxed);
     }
-    expect(sheet.querySelector('header')!.className).not.toContain('bg-ink');
+    const top = bill().getByRole('img', { name: 'Bookit' }).closest('header')!;
+    expect(top.className).not.toContain('bg-ink');
   });
 
   it('has a black Back button with white text and no arrow', async () => {
