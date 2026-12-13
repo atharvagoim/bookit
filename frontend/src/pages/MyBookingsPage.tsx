@@ -54,59 +54,69 @@ export function MyBookingsPage() {
           </Link>
         </EmptyState>
       ) : (
-        <ul className="space-y-2">
-          {bookings.data.map((booking) => (
-            <li
-              key={booking.id}
-              className="panel hover:border-ink/40 relative flex items-center gap-3 p-2.5 sm:p-3"
-            >
-              <EventImage
-                cover={booking.event.cover}
-                seed={booking.event.eventCode}
-                name={booking.event.name}
-                category={booking.event.category}
-                className="h-fit w-14 shrink-0 rounded-md"
-              />
-              <div className="min-w-0 flex-1">
-                <h2 className="truncate text-base font-bold">{booking.event.name}</h2>
-                <p className="text-muted truncate text-xs">
-                  <Icon name="calendar" className="mr-1.5" />
-                  {formatDate(booking.event.eventDate)} · {booking.event.venue}
-                </p>
-                <p className="truncate text-xs">
-                  {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''} ·{' '}
-                  {booking.seats?.length ? `${seatSummary(booking)} · ` : ''}
-                  <strong>{formatMoney(booking.totalPrice)}</strong>
-                </p>
-              </div>
-              <div className="flex shrink-0 flex-col items-end gap-1.5">
-                <span
-                  className={`text-[0.65rem] font-bold uppercase ${booking.status === 'confirmed' ? 'text-moss' : 'text-muted'}`}
-                >
-                  {booking.status}
-                  {booking.refunded && ' · refunded'}
-                </span>
-                {booking.cancellable && (
-                  <button
-                    type="button"
-                    // Above the row's own button, which covers everything else.
-                    className="btn-danger relative z-10 min-h-9 px-3 text-xs"
-                    aria-label={`Cancel booking for ${booking.event.name}`}
-                    onClick={() => setPending(booking)}
+        <ul className="space-y-3">
+          {bookings.data.map((booking) => {
+            const cancelled = booking.status === 'cancelled';
+            return (
+              <li
+                key={booking.id}
+                className="panel hover:border-ink/25 relative flex items-center gap-4 p-3 transition-shadow hover:shadow-md"
+              >
+                <EventImage
+                  cover={booking.event.cover}
+                  seed={booking.event.eventCode}
+                  name={booking.event.name}
+                  category={booking.event.category}
+                  className={`h-fit w-14 shrink-0 rounded-lg ${cancelled ? 'opacity-60 grayscale' : ''}`}
+                />
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <h2
+                    className={`truncate font-sans text-base font-semibold tracking-normal normal-case [font-stretch:100%] ${cancelled ? 'text-muted' : ''}`}
                   >
-                    <Icon name="close" className="mr-1" />
-                    Cancel
-                  </button>
-                )}
-              </div>
-              <button
-                type="button"
-                aria-label={`View ticket for ${booking.event.name}`}
-                onClick={() => setViewing(booking)}
-                className="absolute inset-0 cursor-pointer rounded-2xl"
-              />
-            </li>
-          ))}
+                    {booking.event.name}
+                  </h2>
+                  <p className="text-muted truncate text-xs">
+                    <Icon name="calendar" className="mr-1.5" />
+                    {formatDate(booking.event.eventDate)} · {booking.event.venue}
+                  </p>
+                  <p className="text-muted truncate text-xs">
+                    <Icon name="ticket" className="mr-1.5" />
+                    {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''} ·{' '}
+                    {booking.seats?.length ? `${seatSummary(booking)} · ` : ''}
+                    <strong className="text-ink font-semibold">
+                      {formatMoney(booking.totalPrice)}
+                    </strong>
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${cancelled ? 'bg-ink/5 text-muted' : 'bg-moss/10 text-moss'}`}
+                  >
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                    {booking.status}
+                    {booking.refunded && ' · refunded'}
+                  </span>
+                  {booking.cancellable && (
+                    <button
+                      type="button"
+                      // Above the row's own button, which covers everything else.
+                      className="text-muted hover:text-flame-dark relative z-10 min-h-8 cursor-pointer px-1 text-xs font-semibold underline-offset-4 hover:underline"
+                      aria-label={`Cancel booking for ${booking.event.name}`}
+                      onClick={() => setPending(booking)}
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  aria-label={`View ticket for ${booking.event.name}`}
+                  onClick={() => setViewing(booking)}
+                  className="absolute inset-0 cursor-pointer rounded-2xl"
+                />
+              </li>
+            );
+          })}
         </ul>
       )}
 
