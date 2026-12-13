@@ -1,8 +1,6 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router';
-import { api } from '../api/endpoints';
-import { sessionStore } from '../api/session-store';
+import { Link, Outlet, useLocation } from 'react-router';
 import { useAutoCity } from '../features/header/useAutoCity';
+import { useSignOut } from '../features/auth/useSignOut';
 import { useSession } from '../features/auth/useSession';
 import { AskAiButton } from '../features/support/AskAiButton';
 import { Footer } from '../features/footer/Footer';
@@ -23,16 +21,7 @@ export function AppLayout() {
   const browsing = !SLIM_HEADER.test(pathname);
   const session = useSession();
   useAutoCity(session?.user.id);
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-
-  async function signOut() {
-    await navigate('/');
-    // Signed out here even if the server cannot be told; its cookie then expires on its own.
-    if (sessionStore.remembered()) void api.logout().catch(() => {});
-    sessionStore.set(null);
-    queryClient.clear();
-  }
+  const signOut = useSignOut();
 
   // Signing in and up have the whole screen to themselves.
   if (signingIn) {

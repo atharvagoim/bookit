@@ -9,6 +9,7 @@ import { sessionStore } from '../api/session-store';
 import { Field } from '../components/Field';
 import { Notice } from '../components/states';
 import { useSession } from '../features/auth/useSession';
+import { useSignOut } from '../features/auth/useSignOut';
 import type { Session, User } from '../lib/types';
 
 const password = z.string().min(8, 'Use at least 8 characters').max(72);
@@ -161,6 +162,16 @@ function Password() {
   );
 }
 
+function Leave() {
+  const signOut = useSignOut();
+  return (
+    <button type="button" className="btn-danger w-full" onClick={() => void signOut()}>
+      <Icon name="logout" />
+      Sign out
+    </button>
+  );
+}
+
 function Devices() {
   // Signing out empties the session, and the page guard takes it from there.
   const leave = useMutation({
@@ -197,6 +208,7 @@ export function AccountPage() {
       <Email user={user} />
       <Password />
       <Devices />
+      <Leave />
     </div>
   );
 }

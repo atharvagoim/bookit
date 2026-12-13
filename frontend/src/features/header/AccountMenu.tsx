@@ -104,7 +104,7 @@ export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => 
               close();
               onSignOut();
             }}
-            className={`${item} w-full cursor-pointer text-left`}
+            className={`${item} text-flame-dark hover:bg-flame/10 w-full cursor-pointer text-left`}
           >
             <Icon name="logout" className="mr-1.5" />
             Sign out
