@@ -36,7 +36,7 @@ describe('help page', () => {
     });
     const user = renderApp('/support');
     await user.type(await screen.findByLabelText('Your question'), 'Can I cancel?');
-    await user.click(screen.getByRole('button', { name: 'Ask' }));
+    await user.click(screen.getByRole('button', { name: 'Send' }));
 
     expect(await screen.findByText('You can cancel it any time.')).toBeInTheDocument();
     expect(calls[0]!.body).toEqual({ question: 'Can I cancel?', history: [] });
@@ -59,7 +59,7 @@ describe('help page', () => {
     });
     const user = renderApp('/support');
     await user.type(await screen.findByLabelText('Your question'), 'Hi there');
-    await user.click(screen.getByRole('button', { name: 'Ask' }));
+    await user.click(screen.getByRole('button', { name: 'Send' }));
 
     expect(await screen.findByText('<img src=x onerror=alert(1)> hello')).toBeInTheDocument();
     expect(document.querySelector('img[src="x"]')).toBeNull();
@@ -79,7 +79,7 @@ describe('help page', () => {
     signIn();
     const calls = mockApi({});
     const user = renderApp('/support');
-    await user.click(await screen.findByRole('button', { name: 'Ask' }));
+    await user.click(await screen.findByRole('button', { name: 'Send' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/type a question/i);
     expect(calls).toHaveLength(0);
   });
@@ -94,7 +94,7 @@ describe('help page', () => {
     });
     const user = renderApp('/support');
     await user.type(await screen.findByLabelText('Your question'), 'Can I cancel?');
-    await user.click(screen.getByRole('button', { name: 'Ask' }));
+    await user.click(screen.getByRole('button', { name: 'Send' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('AI features are not set up');
     expect(screen.getByLabelText('Your question')).toHaveValue('Can I cancel?');
@@ -136,7 +136,7 @@ describe('the help centre layout', () => {
       expect(group.getByRole('button', { name: question })).toBeInTheDocument();
     }
     expect(
-      chat.getByRole('button', { name: 'Ask' }).querySelector('[data-icon="send"]'),
+      chat.getByRole('button', { name: 'Send' }).querySelector('[data-icon="send"]'),
     ).not.toBeNull();
     expect(chat.getByText(/AI-generated and can be wrong/)).toBeInTheDocument();
   });

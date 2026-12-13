@@ -19,7 +19,7 @@ describe.each([
     const main = open(path);
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Ask the assistant' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ask me' })).not.toBeInTheDocument();
     expect(main.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
     expect(main.getAllByRole('link', { name: 'Bookit home' })[0]).toHaveAttribute('href', '/');
     expect(main.getAllByText('Find it, book it, be there.').length).toBeGreaterThan(0);
