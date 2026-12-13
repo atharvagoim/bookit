@@ -318,3 +318,7 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
   ring, smaller side banners and themed menus (6). Frontend: 484 passed.
 - Fixed on the way: the city, category and sort menus stayed white in dark mode.
 - Animations stop for people who ask their device for less motion.
+
+## Smaller theatre map
+
+- **RED:** one test failed; **GREEN:** frontend 484 passed, checked in a browser.
