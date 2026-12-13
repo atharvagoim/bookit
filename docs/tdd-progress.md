@@ -306,3 +306,8 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 
 - **RED:** three header tests failed; **GREEN:** frontend 475 passed, checked in a browser at 390px
   and 1280px with no sideways scrolling.
+
+## Full-screen sign-in
+
+- **RED:** two tests (the card fills the screen, with the photograph as its second panel) failed;
+  **GREEN:** frontend 477 passed, checked in a browser from 320px to 1280px.
