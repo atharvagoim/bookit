@@ -19,8 +19,8 @@ export function EventImage({
   shape?: 'wide' | 'portrait';
 }) {
   const [failed, setFailed] = useState(false);
-  // Posters and photos come in several shapes; every cover is shown as 3:4.
-  const cover = `aspect-[3/4] ${className}`;
+  // Posters and photos come in several shapes; every cover is shown as 2:3.
+  const cover = `aspect-[2/3] ${className}`;
   if (failed) {
     return <EventArt seed={seed} category={category} shape={shape} className={cover} />;
   }
