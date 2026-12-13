@@ -273,3 +273,12 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 - **RED:** two tests (no box round the ticket; white in either theme) failed; 5 passed.
 - **GREEN:** the popup is the ticket itself. Frontend: 454 passed, with lint and format clean, and
   checked in a browser at 390px.
+
+## Icons, plain headings, booking rows, Help, back arrow and empty totals
+
+- **Icons:** the icon tests were committed before being run. They were run afterwards against the
+  previous code, where all four failed. The implementation commit for this step is `eb25bed`.
+- **RED then GREEN** for each of the others: headings without icons (2 failing), tidier booking rows
+  and Help page (4), the back arrow and no browse card (5), no dash before anything is chosen (1).
+- Two test mistakes were fixed in their own commits: two icon tests mocked the wrong request, and the
+  arrow test matched a hover style as if it were a background.

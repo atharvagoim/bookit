@@ -116,6 +116,14 @@ npm run dev:backend             # http://localhost:4000
 npm run dev:frontend            # http://localhost:5173
 ```
 
+### Accounts, tickets and email
+
+- **Account settings** (from the profile menu): change name, email or password, and sign out of all
+  devices. The same menu has a **dark mode** switch.
+- **Tickets:** tapping a booking opens its ticket, with a QR picture that is a mock and scans as
+  nothing.
+- **Booking email:** sent when `SMTP_URL` and `MAIL_FROM` are set. No real email has been sent yet.
+
 ## 9. Supabase setup
 
 1. Create a project. Copy the project URL and **publishable** key into `backend/.env`.
@@ -148,6 +156,7 @@ npm run dev:frontend            # http://localhost:5173
 | `PORT`, `TRUST_PROXY`, `LOG_LEVEL`         | backend       | Server                                                              |
 | `GROQ_API_KEY`                             | backend       | Optional. Switches the AI features on. Server-side only             |
 | `GROQ_MODEL`, `GROQ_TIMEOUT_MS`            | backend       | Optional. Defaults `qwen/qwen3.8-27b` and 15000                     |
+| `SMTP_URL`, `MAIL_FROM`                    | backend       | Optional. Booking emails over SMTP. Set both or neither             |
 | `VITE_API_URL`                             | frontend      | API base URL (public)                                               |
 
 The backend validates these at startup.

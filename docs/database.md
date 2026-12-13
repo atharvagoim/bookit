@@ -70,6 +70,7 @@ erDiagram
 - Foreign keys from bookings restrict deletion.
 - A seat has one holder per event (a unique index over seats not yet released).
 - An event's cover is deleted with the event.
+- A changed name or email in Supabase Auth is copied to the profile (migration `0006_account_sync`).
 
 ## Access
 
