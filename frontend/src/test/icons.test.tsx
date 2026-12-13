@@ -33,7 +33,6 @@ describe('icons', () => {
     expectIcons(bar, 'link', [
       ['Account settings', 'user'],
       ['My bookings', 'ticket'],
-      ['For you', 'sparkle'],
       ['Help', 'help'],
     ]);
     expectIcons(bar, 'switch', [['Dark mode', 'moon']]);

@@ -185,3 +185,15 @@ dialog::backdrop {
     radial-gradient(circle at 0 0, #0000 12px, #000 12.5px) left / 51% 100% no-repeat,
     radial-gradient(circle at 100% 0, #0000 12px, #000 12.5px) right / 51% 100% no-repeat;
 }
+
+/* The sign-in card is dark in either theme, so its fields and button take their own colours. */
+.auth-panel {
+  --color-card: #1c1c26;
+  --color-paper: #101018;
+  --color-ink: #ffffff;
+  --color-muted: #b6b6c2;
+  --color-line: #33333f;
+  --color-flame-dark: #ff9b8c;
+  color: #ffffff;
+  color-scheme: dark;
+}

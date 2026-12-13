@@ -242,7 +242,7 @@ describe('account menu', () => {
     mockApi(events);
     renderApp('/events');
     await screen.findByRole('button', { name: 'Account menu' });
-    for (const name of ['My bookings', 'For you', 'Help', 'Sign out']) {
+    for (const name of ['My bookings', 'Help', 'Sign out']) {
       expect(header().queryByRole('link', { name })).not.toBeInTheDocument();
     }
     expect(screen.getByRole('button', { name: 'Account menu' })).toHaveAttribute(
@@ -268,10 +268,7 @@ describe('account menu', () => {
       'href',
       '/bookings',
     );
-    expect(header().getByRole('link', { name: 'For you' })).toHaveAttribute(
-      'href',
-      '/recommendations',
-    );
+    expect(header().queryByRole('link', { name: 'For you' })).not.toBeInTheDocument();
     expect(header().getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/support');
     expect(header().queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
   });

@@ -24,12 +24,16 @@ async function openPage() {
 }
 
 describe('recommendations page', () => {
-  it('is reachable from the navigation', async () => {
+  it('is reached from the footer, not the account menu', async () => {
     signIn();
     mockApi({ 'GET /api/events/search': page([anEvent()]) });
     const user = renderApp('/events');
     await user.click(await screen.findByRole('button', { name: 'Account menu' }));
-    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'For you' }));
+    const menu = within(screen.getByRole('banner'));
+    expect(menu.queryByRole('link', { name: 'For you' })).not.toBeInTheDocument();
+    await user.click(
+      within(screen.getByRole('contentinfo')).getByRole('link', { name: 'For you' }),
+    );
     expect(await screen.findByRole('heading', { name: 'Recommended for you' })).toBeInTheDocument();
   });
 

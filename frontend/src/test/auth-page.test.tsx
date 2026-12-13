@@ -1,0 +1,50 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { mockApi, renderApp } from './utils';
+
+function open(path: string) {
+  mockApi({});
+  renderApp(path);
+  return within(screen.getByRole('main'));
+}
+
+describe.each([
+  ['/login', 'Sign in', 'Create an account', '/register'],
+  ['/register', 'Create your account', 'Sign in', '/login'],
+])('the %s page', (path, title, other, to) => {
+  it('is a page of its own, with the logo, tagline and stage photo', () => {
+    const main = open(path);
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ask AI' })).not.toBeInTheDocument();
+    expect(main.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(main.getAllByRole('link', { name: 'Bookit home' })[0]).toHaveAttribute('href', '/');
+    expect(main.getAllByText('Find it, book it, be there.').length).toBeGreaterThan(0);
+    expect(document.querySelector('img[src="/auth/stage.jpg"]')).not.toBeNull();
+    expect(existsSync(resolve(__dirname, '../../public/auth/stage.jpg'))).toBe(true);
+    expect(main.getByRole('link', { name: other })).toHaveAttribute('href', to);
+  });
+
+  it('is one card on a phone, with the second panel only where there is room', () => {
+    open(path);
+    const panel = document.querySelector('[data-auth-showcase]')!;
+    expect(panel.className).toContain('hidden');
+    expect(panel.className).toContain('lg:flex');
+  });
+});
+
+describe('creating an account', () => {
+  it('links the terms and the privacy policy', () => {
+    const main = open('/register');
+    expect(main.getByRole('link', { name: 'Terms of use' })).toHaveAttribute(
+      'href',
+      '/policies/terms-of-use',
+    );
+    expect(main.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
+      'href',
+      '/policies/privacy',
+    );
+  });
+});

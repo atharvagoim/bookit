@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { mockApi, renderApp } from './utils';
 
 describe('the top bar', () => {
-  it.each(['/', '/login', '/credits'])('has no line under it on %s', (path) => {
+  it.each(['/', '/policies', '/credits'])('has no line under it on %s', (path) => {
     mockApi({});
     renderApp(path);
     expect(screen.getByRole('banner').className).not.toMatch(/(^| )border/);

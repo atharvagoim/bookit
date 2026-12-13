@@ -293,3 +293,11 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 - **RED:** one test (the date is not on the poster) failed; **GREEN:** the date sits under it.
 - A full coverage run overran the 5 second wait in the live search tests (7 failures), though they
   passed alone and without coverage. The test time limits were raised.
+
+## Account menu without "For you", and the sign-in pages
+
+- **RED:** two menu tests and five sign-in page tests failed first.
+- **GREEN:** frontend 475 passed, after updating one older test that expected a top bar on the sign-in
+  page. Checked in a browser at 320px, 390px and 1280px.
+- The stage photograph in `public/auth` was supplied by the project owner; its rights are not
+  recorded and should be confirmed before a public deployment.
