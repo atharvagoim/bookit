@@ -243,3 +243,13 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 - **GREEN:** compact rows, and a ticket with the show, date, time, seats, holder, amount, reference
   and a QR picture. The QR is a mock: nothing can be scanned from it. Frontend: 444 tests passed,
   with lint, typecheck and format clean; checked in a browser at 390px and 1280px.
+
+## Account settings and dark mode
+
+- **RED:** eight API tests (name, email, password, sign out everywhere) failed, and the account page
+  tests could not load because the page and theme did not exist. One API test was then corrected, in
+  its own commit: a name change follows the sign-in token, not the cookie.
+- **GREEN:** backend 571 passed, frontend 450 passed. Five older tests that described the previous
+  menu and button colours were updated, and one test fake gained the four new methods.
+- **Not verified:** the real Supabase calls. Migration `0006_account_sync.sql` has only been applied
+  to the local test database.
