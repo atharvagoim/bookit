@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mockApi, page, anEvent, renderApp, signIn } from './utils';
 
 const ask = 'POST /api/assistant/ask';
@@ -121,14 +121,47 @@ describe('the help centre layout', () => {
     expect(main.queryByRole('link', { name: 'Browse events' })).not.toBeInTheDocument();
   });
 
-  it('lays the assistant out as a clear form', async () => {
+  it('is a chat window that greets you, with ready-made questions by subject', async () => {
     const main = await help();
-    expect(main.getByRole('heading', { name: 'Ask a question' })).toBeInTheDocument();
-    expect(main.getByText('Common questions')).toBeInTheDocument();
-    expect(main.getByText('Your question').className).not.toContain('sr-only');
-    const ask = main.getByRole('button', { name: 'Ask' });
-    expect(ask.className).toContain('btn-primary');
-    expect(ask.className).not.toContain('w-full');
-    expect(main.getByText(/AI-generated and can be wrong/)).toBeInTheDocument();
+    const chat = within(main.getByRole('region', { name: 'Bookit assistant' }));
+    expect(chat.getByRole('log', { name: 'Conversation' })).toHaveTextContent(
+      /^Hi .*how can we help/,
+    );
+    for (const [subject, question] of [
+      ['Bookings', 'Can I cancel my booking?'],
+      ['Find events', 'Comedy shows this month'],
+      ['Payments and privacy', 'How do refunds work?'],
+    ]) {
+      const group = within(chat.getByRole('group', { name: subject }));
+      expect(group.getByRole('button', { name: question })).toBeInTheDocument();
+    }
+    expect(
+      chat.getByRole('button', { name: 'Ask' }).querySelector('[data-icon="send"]'),
+    ).not.toBeNull();
+    expect(chat.getByText(/AI-generated and can be wrong/)).toBeInTheDocument();
+  });
+
+  it('shows your question and typing dots at once, then the answer, and can start again', async () => {
+    signIn();
+    let answer = (_: Response) => {};
+    vi.stubGlobal('fetch', () => new Promise<Response>((done) => (answer = done)));
+    const user = renderApp('/support');
+    await user.click(await screen.findByRole('button', { name: 'How do refunds work?' }));
+    const log = within(screen.getByRole('log'));
+    expect(log.getByText('How do refunds work?')).toBeInTheDocument();
+    expect(log.getByRole('status', { name: 'Typing' })).toBeInTheDocument();
+
+    const data = { answer: 'To your card.', events: [], total: 0, filters: null, sources: [] };
+    answer(new Response(JSON.stringify({ data })));
+    expect(await log.findByText('To your card.')).toBeInTheDocument();
+    expect(log.queryByRole('status', { name: 'Typing' })).not.toBeInTheDocument();
+    // Follow-ups stay one tap away.
+    expect(
+      within(screen.getByRole('group', { name: 'More questions' })).getAllByRole('button').length,
+    ).toBeGreaterThan(2);
+
+    await user.click(screen.getByRole('button', { name: 'New chat' }));
+    expect(screen.queryByText('To your card.')).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Bookings' })).toBeInTheDocument();
   });
 });
