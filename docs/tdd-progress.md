@@ -311,3 +311,10 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 
 - **RED:** two tests (the card fills the screen, with the photograph as its second panel) failed;
   **GREEN:** frontend 477 passed, checked in a browser from 320px to 1280px.
+
+## See-through sign-in, animations, purple focus and smaller side banners
+
+- **RED then GREEN:** the see-through card with one logo (4 failing first); animations, purple focus
+  ring, smaller side banners and themed menus (6). Frontend: 484 passed.
+- Fixed on the way: the city, category and sort menus stayed white in dark mode.
+- Animations stop for people who ask their device for less motion.
