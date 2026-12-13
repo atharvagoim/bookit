@@ -104,7 +104,7 @@ describe('on a phone', () => {
   it('does not call an empty order free', async () => {
     await openHall();
     const total = screen.getByRole('status', { name: 'Total price' });
-    expect(total).toHaveTextContent('—');
+    expect(total.textContent).toBe(''); // no dash either
     expect(total).not.toHaveTextContent('Free');
   });
 
