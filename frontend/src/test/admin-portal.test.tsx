@@ -104,6 +104,81 @@ describe('the overview', () => {
     );
   });
 
+  const chart = async (name: string) => within(await screen.findByRole('region', { name }));
+  const read = (list: ReturnType<typeof within>) =>
+    list.getAllByRole('listitem').map((item) => item.textContent);
+
+  it('splits revenue by category and by city, each bar to scale and written out', async () => {
+    await open();
+    const categories = await chart('Revenue by category');
+    expect(read(categories)).toEqual(['Movies36 tickets₹9,000', 'Comedy24 tickets₹3,000']);
+    const widths = categories
+      .getAllByRole('listitem')
+      .map((item) => item.querySelector<HTMLElement>('[style]')!.style.width);
+    expect(widths[0]).toBe('100%');
+    expect(parseFloat(widths[1]!)).toBeCloseTo(33.33, 1);
+    expect(read(await chart('Revenue by city'))).toEqual([
+      'Mumbai40 tickets₹8,000',
+      'Pune20 tickets₹4,000',
+    ]);
+  });
+
+  it('shows which days people book on, and how full the coming events are', async () => {
+    await open();
+    expect(read(await chart('When people book'))).toEqual([
+      '2Mon',
+      '1Tue',
+      '0Wed',
+      '4Thu',
+      '9Fri',
+      '6Sat',
+      '2Sun',
+    ]);
+    expect(read(await chart('How full upcoming events are'))).toEqual([
+      '12Under 25%',
+      '525–49%',
+      '350–74%',
+      '275% or more',
+    ]);
+  });
+
+  it('draws a small trend in each figure card', async () => {
+    await open();
+    for (const name of ['Bookings', 'Tickets sold', 'Cancellations']) {
+      const card = await screen.findByRole('group', { name });
+      expect(card.querySelector('[data-sparkline]'), name).not.toBeNull();
+    }
+  });
+
+  it('lists the latest bookings, with a way to all of them', async () => {
+    await open();
+    const latest = await chart('Latest bookings');
+    expect(latest.getAllByRole('listitem')[0]).toHaveTextContent(/Jazz Night.*2 tickets.*₹500/);
+    expect(latest.getByText('Cancelled')).toBeInTheDocument();
+    expect(latest.getByRole('link', { name: 'See all' })).toHaveAttribute(
+      'href',
+      '/admin/bookings',
+    );
+  });
+
+  it('says so where a chart has nothing to draw', async () => {
+    await open('/admin', {
+      [OVERVIEW]: anOverview({
+        categories: [],
+        cities: [],
+        weekdays: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, bookings: 0 })),
+        filling: [0, 0, 0, 0],
+        latest: [],
+      }),
+    });
+    expect((await chart('Revenue by city')).getByText('No sales in this period.')).toBeVisible();
+    expect((await chart('When people book')).getByText('No sales in this period.')).toBeVisible();
+    expect(
+      (await chart('How full upcoming events are')).getByText('No upcoming events.'),
+    ).toBeVisible();
+    expect((await chart('Latest bookings')).getByText('No bookings yet.')).toBeVisible();
+  });
+
   it('explains itself before the first booking', async () => {
     await open('/admin', { [OVERVIEW]: anOverview({ topEvents: [], nearlyFull: [] }) });
     expect(await screen.findByText('Nothing has sold in this period yet.')).toBeInTheDocument();
