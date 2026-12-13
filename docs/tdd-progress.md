@@ -150,6 +150,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Spider-Man film                           | 2         | `098b0bb`            | `f8556c6` | Failed first.                                                                                                                   |
 | City from location on opening             | 7         | `8614629`            | `6672ad0` | 4 failed first. An older test expecting no automatic question was removed.                                                      |
 | 3:4 event covers                          | 2         | `45d054e`            | `719fef1` | Both failed first.                                                                                                              |
+| Taller 2:3 covers                         | 2         | `b182f12`            | `5f02ece` | Failed first; replaces 3:4.                                                                                                     |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
