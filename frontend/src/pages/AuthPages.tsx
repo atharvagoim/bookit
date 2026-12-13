@@ -33,14 +33,12 @@ const HomeLogo = ({ className }: { className: string }) => (
   </Link>
 );
 
-/** A stage fills the screen; the form sits on it, with the logo beside it where there is room. */
+/** The whole screen: the form, and beside it where there is room, the stage and the logo. */
 function Layout({ title, about, children }: { title: string; about: string; children: ReactNode }) {
   return (
-    <div className="dark-surface relative isolate flex min-h-dvh items-center justify-center bg-[#05070f] p-4 sm:p-8">
-      <img src="/auth/stage.jpg" alt="" className="absolute inset-0 -z-10 size-full object-cover" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
-      <div className="grid w-full max-w-md overflow-hidden rounded-[2rem] border border-white/20 shadow-2xl lg:max-w-4xl lg:grid-cols-[26rem_1fr]">
-        <section className="auth-panel bg-[#101018]/90 p-6 backdrop-blur-xl sm:p-10">
+    <div data-auth-card className="grid min-h-dvh w-full lg:grid-cols-[minmax(28rem,2fr)_3fr]">
+      <section className="auth-panel dark-surface flex flex-col justify-center bg-[#101018] px-6 py-10 sm:px-10">
+        <div className="mx-auto w-full max-w-sm">
           <HomeLogo className="-ml-3 h-14" />
           <p className="text-muted mt-1 text-sm lg:hidden">{TAGLINE}</p>
           <h1 className="mt-8 font-sans text-2xl font-semibold tracking-normal normal-case [font-stretch:100%]">
@@ -48,17 +46,23 @@ function Layout({ title, about, children }: { title: string; about: string; chil
           </h1>
           <p className="text-muted mt-1 mb-6 text-sm">{about}</p>
           {children}
-        </section>
-        <aside
-          data-auth-showcase
-          className="hidden flex-col items-center justify-center gap-4 border-l border-white/15 bg-white/5 p-10 text-center text-white lg:flex"
-        >
-          <LogoImage alt="" className="h-28 drop-shadow-2xl" />
-          <p className="font-display text-3xl font-extrabold text-balance drop-shadow-lg">
-            {TAGLINE}
-          </p>
-        </aside>
-      </div>
+        </div>
+      </section>
+      <aside
+        data-auth-showcase
+        className="relative isolate hidden flex-col items-center justify-center gap-4 overflow-hidden bg-[#05070f] p-10 text-center text-white lg:flex"
+      >
+        <img
+          src="/auth/stage.jpg"
+          alt=""
+          className="absolute inset-0 -z-10 size-full object-cover"
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
+        <LogoImage alt="" className="h-28 drop-shadow-2xl" />
+        <p className="font-display text-3xl font-extrabold text-balance drop-shadow-lg">
+          {TAGLINE}
+        </p>
+      </aside>
     </div>
   );
 }
