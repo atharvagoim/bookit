@@ -33,6 +33,11 @@ describe('the top of a booking page', () => {
     expect(header.className).toContain('bg-[#7a2ff0]');
     expect(header.className).toContain('text-white');
     expect(header.className).not.toContain('border-b');
+    // Edge to edge, hard against the top of the page.
+    for (const part of ['w-screen', 'mx-[calc(50%-50vw)]', '-mt-6']) {
+      expect(header.className).toContain(part);
+    }
+    expect(header.className).not.toContain('rounded');
     // Kept to a readable width rather than spread across the screen.
     expect(header.parentElement!.className).toContain('max-w-5xl');
   });
