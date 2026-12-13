@@ -1,15 +1,15 @@
 import { Icon } from '../../components/Icon';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { api } from '../../api/endpoints';
 import { Dialog } from '../../components/Dialog';
 import { Field } from '../../components/Field';
 import { Pagination } from '../../components/Pagination';
 import { EmptyState, ErrorState, Loading, Notice } from '../../components/states';
 import { formatDate, formatMoney, hasStarted } from '../../lib/format';
+import { EventImage } from '../../features/events/EventImage';
 import type { EventDetails } from '../../lib/types';
-import { AdminNav } from './AdminNav';
 
 type Action = { kind: 'seats' | 'delete'; event: EventDetails };
 
@@ -80,11 +80,106 @@ function ActionDialog({
   );
 }
 
+const STATES = {
+  Past: 'bg-ink/5 text-muted',
+  'On sale': 'bg-moss/10 text-moss',
+  'Sold out': 'bg-flame/10 text-flame-dark',
+};
+
+function EventRow({
+  event,
+  onAct,
+}: {
+  event: EventDetails;
+  onAct: (kind: Action['kind']) => void;
+}) {
+  const sold = event.totalSeats - event.availableSeats;
+  const state = hasStarted(event.eventDate)
+    ? 'Past'
+    : event.availableSeats
+      ? 'On sale'
+      : 'Sold out';
+  return (
+    <li className="grid items-center gap-x-6 gap-y-3 p-4 md:grid-cols-[minmax(0,2fr)_minmax(8rem,1fr)_auto]">
+      <div className="flex min-w-0 items-center gap-4">
+        <EventImage
+          cover={event.cover}
+          seed={event.eventCode}
+          name={event.name}
+          category={event.category}
+          className="h-16 w-11 shrink-0 rounded-lg object-cover"
+        />
+        <div className="min-w-0">
+          <h2 className="truncate font-sans text-base font-semibold tracking-normal normal-case [font-stretch:100%]">
+            {event.name}
+          </h2>
+          <p className="text-muted truncate text-xs">
+            {event.eventCode} · {formatDate(event.eventDate)}
+          </p>
+          <p className="mt-1 flex items-center gap-2 text-xs font-semibold">
+            {formatMoney(event.ticketPrice)}
+            <span className={`rounded-full px-2 py-0.5 ${STATES[state]}`}>{state}</span>
+          </p>
+        </div>
+      </div>
+      <div>
+        <p className="mb-1.5 text-xs tabular-nums">
+          <strong>{sold}</strong> sold ·{' '}
+          <span className="text-muted">
+            {event.availableSeats} of {event.totalSeats} left
+          </span>
+        </p>
+        <div
+          role="meter"
+          aria-label={`Seats sold for ${event.name}`}
+          aria-valuemin={0}
+          aria-valuemax={event.totalSeats || 1}
+          aria-valuenow={sold}
+          className="bg-brand/15 h-2 overflow-hidden rounded-full"
+        >
+          <div
+            className="bg-brand h-full rounded-full"
+            style={{ width: `${(sold / (event.totalSeats || 1)) * 100}%` }}
+          />
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="btn-secondary min-h-9 px-3.5 text-xs"
+          aria-label={`Add seats to ${event.name}`}
+          onClick={() => onAct('seats')}
+        >
+          Add seats
+        </button>
+        <Link
+          to={`/admin/events/${event.id}/edit`}
+          className="btn-secondary min-h-9 px-3.5 text-xs"
+          aria-label={`Edit ${event.name}`}
+        >
+          Edit
+        </Link>
+        <button
+          type="button"
+          className="btn-danger min-h-9 w-9 px-0"
+          title="Delete"
+          aria-label={`Delete ${event.name}`}
+          onClick={() => onAct('delete')}
+        >
+          <Icon name="trash" />
+        </button>
+      </div>
+    </li>
+  );
+}
+
 export function InventoryPage() {
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
+  // The overview links here with an event's code already filled in.
+  const asked = useSearchParams()[0].get('q') ?? '';
+  const [search, setSearch] = useState(asked);
   // Asked for once the typing pauses, not at every letter.
-  const [term, setTerm] = useState('');
+  const [term, setTerm] = useState(asked);
   useEffect(() => {
     const timer = setTimeout(() => {
       setTerm(search.trim());
@@ -103,14 +198,6 @@ export function InventoryPage() {
 
   return (
     <section>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold">Admin dashboard</h1>
-        <Link to="/admin/events/new" className="btn-primary">
-          <Icon name="plus" className="mr-1.5" />
-          New event
-        </Link>
-      </div>
-      <AdminNav />
       <input
         type="search"
         aria-label="Search inventory"
@@ -138,66 +225,10 @@ export function InventoryPage() {
       ) : (
         <>
           <p className="text-muted mb-4 text-sm">{events.data.meta.total} events in total</p>
-          <ul className="space-y-3">
-            {events.data.data.map((event) => {
-              const sold = event.totalSeats - event.availableSeats;
-              return (
-                <li
-                  key={event.id}
-                  className="panel grid items-center gap-4 p-5 md:grid-cols-[2fr_1.2fr_auto]"
-                >
-                  <div>
-                    <h2 className="text-lg font-bold">{event.name}</h2>
-                    <p className="text-muted text-sm">
-                      {event.eventCode} · {formatDate(event.eventDate)}
-                      {hasStarted(event.eventDate) && ' · Past'}
-                    </p>
-                    <p className="text-sm">{formatMoney(event.ticketPrice)}</p>
-                  </div>
-                  <div>
-                    <p className="mb-1 text-sm">
-                      <strong>{sold}</strong> sold · {event.availableSeats} of {event.totalSeats}{' '}
-                      left
-                    </p>
-                    <meter
-                      className="h-3 w-full"
-                      min={0}
-                      max={event.totalSeats || 1}
-                      value={sold}
-                      aria-label={`Seats sold for ${event.name}`}
-                    />
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      aria-label={`Add seats to ${event.name}`}
-                      onClick={() => setAction({ kind: 'seats', event })}
-                    >
-                      <Icon name="plus" className="mr-1.5" />
-                      Add seats
-                    </button>
-                    <Link
-                      to={`/admin/events/${event.id}/edit`}
-                      className="btn-secondary"
-                      aria-label={`Edit ${event.name}`}
-                    >
-                      <Icon name="edit" className="mr-1.5" />
-                      Edit
-                    </Link>
-                    <button
-                      type="button"
-                      className="btn-danger"
-                      aria-label={`Delete ${event.name}`}
-                      onClick={() => setAction({ kind: 'delete', event })}
-                    >
-                      <Icon name="trash" className="mr-1.5" />
-                      Delete
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
+          <ul className="panel divide-line divide-y">
+            {events.data.data.map((event) => (
+              <EventRow key={event.id} event={event} onAct={(kind) => setAction({ kind, event })} />
+            ))}
           </ul>
           <Pagination meta={events.data.meta} onChange={setPage} />
         </>

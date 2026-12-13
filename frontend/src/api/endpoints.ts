@@ -90,6 +90,16 @@ const query = (params: Record<string, string | number>) =>
 export type RegisterResult =
   { requiresEmailConfirmation: true } | ({ requiresEmailConfirmation: false } & Session);
 
+type OverviewEvent = Pick<EventDetails, 'id' | 'name' | 'eventCode' | 'category' | 'cover'>;
+export interface AdminOverview {
+  days: number;
+  current: Record<'bookings' | 'tickets' | 'cancellations', number> & { revenue: string };
+  previous: AdminOverview['current'];
+  daily: { day: string; revenue: string; bookings: number }[];
+  topEvents: (OverviewEvent & { revenue: string; tickets: number })[];
+  nearlyFull: (OverviewEvent & { totalSeats: number; availableSeats: number })[];
+}
+
 export const api = {
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   register: (body: { name: string; email: string; password: string; age: number }) =>
@@ -198,6 +208,8 @@ export const api = {
   removeBannerImage: (id: string) =>
     request<void>(`/api/admin/banners/${id}/image`, { method: 'DELETE' }),
   removeBanner: (id: string) => request<void>(`/api/admin/banners/${id}`, { method: 'DELETE' }),
+  adminOverview: (days: number) =>
+    unwrap(request<Data<AdminOverview>>(`/api/admin/overview?days=${days}`)),
   adminEvents: (page: number, q = '') =>
     request<Page<EventDetails>>(
       `/api/admin/events?page=${page}&limit=20${q ? `&q=${encodeURIComponent(q)}` : ''}`,

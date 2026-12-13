@@ -4,7 +4,6 @@ import { api } from '../../api/endpoints';
 import { Pagination } from '../../components/Pagination';
 import { EmptyState, ErrorState, Loading } from '../../components/states';
 import { formatDate, formatMoney } from '../../lib/format';
-import { AdminNav } from './AdminNav';
 
 export function BookingsOverviewPage() {
   const [page, setPage] = useState(1);
@@ -15,8 +14,6 @@ export function BookingsOverviewPage() {
 
   return (
     <section>
-      <h1 className="mb-4 text-3xl font-extrabold">Admin dashboard</h1>
-      <AdminNav />
       {bookings.isPending ? (
         <Loading label="Loading bookings" />
       ) : bookings.isError ? (
@@ -30,7 +27,11 @@ export function BookingsOverviewPage() {
               <thead className="text-muted border-line border-b">
                 <tr>
                   {['Customer', 'Event', 'Tickets', 'Total', 'Booked', 'Status'].map((heading) => (
-                    <th key={heading} scope="col" className="px-4 py-3 font-semibold">
+                    <th
+                      key={heading}
+                      scope="col"
+                      className={`px-4 py-3 text-xs font-medium ${heading === 'Tickets' || heading === 'Total' ? 'text-right' : ''}`}
+                    >
                       {heading}
                     </th>
                   ))}
@@ -40,14 +41,26 @@ export function BookingsOverviewPage() {
                 {bookings.data.data.map((booking) => (
                   <tr key={booking.id}>
                     <td className="px-4 py-3">
-                      {booking.customer?.name}
-                      <span className="text-muted block">{booking.customer?.email}</span>
+                      <span className="block font-semibold">{booking.customer?.name}</span>
+                      <span className="text-muted text-xs">{booking.customer?.email}</span>
                     </td>
                     <td className="px-4 py-3">{booking.event.name}</td>
-                    <td className="px-4 py-3">{booking.tickets}</td>
-                    <td className="px-4 py-3">{formatMoney(booking.totalPrice)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{booking.tickets}</td>
+                    <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                      {formatMoney(booking.totalPrice)}
+                    </td>
                     <td className="px-4 py-3">{formatDate(booking.bookedAt)}</td>
-                    <td className="px-4 py-3 font-semibold capitalize">{booking.status}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${
+                          booking.status === 'confirmed'
+                            ? 'bg-moss/10 text-moss'
+                            : 'bg-ink/5 text-muted'
+                        }`}
+                      >
+                        {booking.status}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>

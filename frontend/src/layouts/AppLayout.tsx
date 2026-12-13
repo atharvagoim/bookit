@@ -23,6 +23,9 @@ export function AppLayout() {
   useAutoCity(session?.user.id);
   const signOut = useSignOut();
 
+  // Admins get the portal's own layout; anyone else is told why they cannot, in this one.
+  if (!browsing && session?.user.role === 'admin') return <Outlet />;
+
   // Signing in and up have the whole screen to themselves.
   if (signingIn) {
     return (

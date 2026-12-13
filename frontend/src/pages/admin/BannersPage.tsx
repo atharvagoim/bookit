@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../../api/endpoints';
 import { ErrorState, Loading, Notice } from '../../components/states';
-import { AdminNav } from './AdminNav';
 import { BannerImage } from '../../features/admin/BannerImage';
 import { EventPicker } from '../../features/admin/EventPicker';
 import { BannerSlide } from '../../features/events/BannerSlide';
@@ -22,8 +21,6 @@ export function BannersPage() {
 
   return (
     <section>
-      <h1 className="mb-4 text-3xl font-extrabold">Home page banners</h1>
-      <AdminNav />
       <p className="text-muted mb-4 text-sm">
         Banners slide one after another in this order. Without any, the home page shows an event
         coming soon. An image of your own should be wide (16:9); without one the banner is made from

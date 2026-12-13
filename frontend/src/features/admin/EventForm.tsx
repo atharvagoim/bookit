@@ -152,7 +152,7 @@ export function EventForm({
         </Notice>
       )}
       <div className="flex justify-end gap-3">
-        <Link to="/admin" className="btn-secondary">
+        <Link to="/admin/events" className="btn-secondary">
           Back
         </Link>
         <button type="submit" className="btn-primary" disabled={saving}>

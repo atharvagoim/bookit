@@ -4,7 +4,6 @@ import { api, type InsightsAnswer } from '../../api/endpoints';
 import { Field } from '../../components/Field';
 import { ResultTable } from '../../components/ResultTable';
 import { Notice } from '../../components/states';
-import { AdminNav } from './AdminNav';
 
 const PERIODS = [7, 30, 90] as const;
 
@@ -67,8 +66,6 @@ export function InsightsPage() {
 
   return (
     <section>
-      <h1 className="mb-4 text-3xl font-extrabold">Admin dashboard</h1>
-      <AdminNav />
       <form onSubmit={submit} className="panel grid gap-4 p-6 sm:grid-cols-[1fr_auto] sm:items-end">
         <Field label="Period">
           <select className="input" value={days} onChange={(e) => setDays(Number(e.target.value))}>

@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router';
 import { EmptyState } from './components/states';
 import { RequireAdmin, RequireUser } from './features/auth/guards';
 import { SessionGate } from './features/auth/SessionGate';
+import { AdminLayout } from './layouts/AdminLayout';
 import { AppLayout } from './layouts/AppLayout';
 import { AnalyticsPage } from './pages/admin/AnalyticsPage';
 import { CreditsPage } from './pages/CreditsPage';
@@ -10,6 +11,7 @@ import { BookingsOverviewPage } from './pages/admin/BookingsOverviewPage';
 import { EventEditorPage } from './pages/admin/EventEditorPage';
 import { InsightsPage } from './pages/admin/InsightsPage';
 import { InventoryPage } from './pages/admin/InventoryPage';
+import { OverviewPage } from './pages/admin/OverviewPage';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { EventDetailPage } from './pages/EventDetailPage';
 import { EventsPage } from './pages/EventsPage';
@@ -49,13 +51,16 @@ export function App() {
             <Route path="recommendations" element={<RecommendationsPage />} />
             <Route path="support" element={<SupportPage />} />
             <Route element={<RequireAdmin />}>
-              <Route path="admin" element={<InventoryPage />} />
-              <Route path="admin/banners" element={<BannersPage />} />
-              <Route path="admin/analytics" element={<AnalyticsPage />} />
-              <Route path="admin/insights" element={<InsightsPage />} />
-              <Route path="admin/bookings" element={<BookingsOverviewPage />} />
-              <Route path="admin/events/new" element={<EventEditorPage />} />
-              <Route path="admin/events/:id/edit" element={<EventEditorPage />} />
+              <Route element={<AdminLayout />}>
+                <Route path="admin" element={<OverviewPage />} />
+                <Route path="admin/events" element={<InventoryPage />} />
+                <Route path="admin/banners" element={<BannersPage />} />
+                <Route path="admin/analytics" element={<AnalyticsPage />} />
+                <Route path="admin/insights" element={<InsightsPage />} />
+                <Route path="admin/bookings" element={<BookingsOverviewPage />} />
+                <Route path="admin/events/new" element={<EventEditorPage />} />
+                <Route path="admin/events/:id/edit" element={<EventEditorPage />} />
+              </Route>
             </Route>
           </Route>
           <Route path="*" element={<NotFound />} />
