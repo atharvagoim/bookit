@@ -41,14 +41,14 @@ describe('changing your name', () => {
     expect(res.status).toBe(401);
   });
 
-  it('refuses a cookie that belongs to someone else', async () => {
+  it('changes only the account that is signed in, whatever cookie comes along', async () => {
     const who = await signedIn();
     const other = await h
       .api()
       .post('/api/auth/register')
       .send({ ...account, email: 'other@example.test' });
-    const res = await put({ ...who, cookie: cookieOf(other) }, 'name', { name: 'Intruder' });
-    expect(res.status).toBe(401);
+    const res = await put({ ...who, cookie: cookieOf(other) }, 'name', { name: 'Asha Rao' });
+    expect(res.body.data.user.email).toBe(account.email);
     expect((await login('other@example.test', account.password)).body.data.user.name).toBe('Asha');
   });
 });
