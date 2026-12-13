@@ -63,7 +63,7 @@ export function BannerCarousel({ banners }: { banners: Slide[] }) {
     >
       <div className={many ? 'overflow-hidden' : undefined}>
         {/* Just over half the page, with the neighbours running to its edges. */}
-        <div className="relative mx-auto grid lg:w-[52%]">
+        <div data-banner-frame className="relative mx-4 grid lg:mx-auto lg:w-[52%]">
           {/* Stacked in one cell and moved sideways. Keyed by place on the track, so a slide
               keeps its element, and glides, as it moves from one side to the middle and on. */}
           {(many ? [-2, -1, 0, 1, 2] : [0]).map((away) => {

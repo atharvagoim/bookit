@@ -4,7 +4,7 @@ import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
 const ask = 'POST /api/assistant/ask';
 const events = { 'GET /api/events/search': page([anEvent()]) };
-const launcher = () => screen.getByRole('button', { name: 'Ask' });
+const launcher = () => screen.getByRole('button', { name: 'Ask the assistant' });
 
 async function open(routes: Parameters<typeof mockApi>[0] = {}) {
   signIn();
@@ -114,6 +114,6 @@ describe('floating Ask AI button', () => {
     mockApi({});
     renderApp(path);
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByRole('button', { name: 'Ask' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ask the assistant' })).not.toBeInTheDocument();
   });
 });

@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useSession } from '../auth/useSession';
@@ -5,16 +6,6 @@ import { AssistantChat, useAssistantChat } from './AssistantChat';
 
 /** Pages where the button would be in the way or would repeat what is already there. */
 const HIDDEN_ON = new Set(['/support', '/login', '/register']);
-
-const Sparkle = () => (
-  <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-    <path
-      d="M12 2l2.2 6.3L20.5 10.5l-6.3 2.2L12 19l-2.2-6.3L3.5 10.5l6.3-2.2z"
-      fill="currentColor"
-    />
-    <path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z" fill="currentColor" />
-  </svg>
-);
 
 function Panel({
   chat,
@@ -33,7 +24,7 @@ function Panel({
     >
       <div className="mb-2 flex items-center justify-between">
         <p id={titleId} className="text-brand flex items-center gap-2 font-bold">
-          <Sparkle /> Ask AI
+          <Icon name="help" className="text-xl" /> Ask
         </p>
         <button
           type="button"
@@ -95,13 +86,14 @@ export function AskAiButton() {
       <button
         ref={button}
         type="button"
+        // Other pages have an "Ask" button of their own; this tells them apart when read aloud.
+        aria-label="Ask the assistant"
         aria-expanded={shown}
         onClick={toggle}
-        className="liquid-glass text-brand flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 sm:px-5 font-bold transition-transform hover:scale-105"
+        className="liquid-glass flex min-h-12 text-white cursor-pointer items-center justify-center gap-2 rounded-full px-5 font-bold transition-transform hover:scale-105"
       >
-        <Sparkle />
-        {/* Only the icon on a phone, where the words would cover the page. */}
-        <span className="sr-only sm:not-sr-only">Ask AI</span>
+        <Icon name="help" className="text-xl" />
+        <span>Ask</span>
       </button>
     </div>
   );

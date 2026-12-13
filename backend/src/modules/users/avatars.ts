@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import express, { type RequestHandler } from 'express';
 import type { Database } from '../../db/client.js';
 import { avatars } from '../../db/schema.js';
-import { notFound } from '../../shared/errors.js';
+import { AppError, notFound, PG_UNDEFINED_TABLE, pgErrorCode } from '../../shared/errors.js';
 import { parseId } from '../../shared/validation.js';
 import { pictureOf, TYPES } from '../events/covers.js';
 import type { AuthenticatedUser } from './users.repository.js';
@@ -36,10 +36,16 @@ export async function saveAvatar(
   req: Parameters<typeof pictureOf>[0],
 ) {
   const picture = { ...pictureOf(req), updatedAt: new Date() };
-  await db
-    .insert(avatars)
-    .values({ userId, ...picture })
-    .onConflictDoUpdate({ target: avatars.userId, set: picture });
+  try {
+    await db
+      .insert(avatars)
+      .values({ userId, ...picture })
+      .onConflictDoUpdate({ target: avatars.userId, set: picture });
+  } catch (error) {
+    // The code is here but its migration has not been run yet.
+    if (pgErrorCode(error) !== PG_UNDEFINED_TABLE) throw error;
+    throw new AppError(503, 'PHOTOS_NOT_READY', 'Profile photos are not switched on yet');
+  }
 }
 
 export const removeAvatar = (db: Database, userId: string) =>

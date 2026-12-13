@@ -18,7 +18,7 @@ export function BannerSlide({ event, image }: { event: EventDetails; image?: str
   return (
     <Link
       to={`/events/${event.id}`}
-      className="dark-surface bg-night relative isolate flex aspect-video items-center gap-4 overflow-hidden p-3 text-white sm:gap-6 lg:rounded-3xl sm:px-16 sm:py-6"
+      className="dark-surface bg-night relative isolate flex aspect-video items-center gap-4 overflow-hidden p-3 text-white sm:gap-6 rounded-2xl lg:rounded-3xl sm:px-16 sm:py-6"
     >
       {image ? (
         <>
