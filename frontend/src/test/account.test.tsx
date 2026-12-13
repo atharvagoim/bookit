@@ -48,6 +48,10 @@ async function account(routes: Parameters<typeof mockApi>[0] = {}) {
   const calls = mockApi(routes);
   const user = renderApp('/account');
   await screen.findByRole('heading', { level: 1, name: 'Account settings' });
+  // Sections are closed until their title is pressed.
+  for (const name of ['Profile', 'Email', 'Password', 'Devices']) {
+    await user.click(screen.getByRole('button', { name }));
+  }
   const section = (name: string) => within(screen.getByRole('region', { name }));
   return { user, calls, section };
 }
