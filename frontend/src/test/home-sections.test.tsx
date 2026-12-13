@@ -19,7 +19,7 @@ async function home(mine?: { basis: 'history' | 'random'; events: typeof picks }
   renderApp('/');
   await screen.findByRole('heading', { name: 'More to explore' });
   // The picks are a request of their own and may arrive after the rest.
-  if (mine?.events.length) await screen.findByRole('region', { name: 'My recommendations' });
+  if (mine?.events.length) await screen.findByRole('region', { name: 'Our recommendations' });
 }
 const section = (name: string) => screen.getByRole('region', { name });
 
@@ -37,10 +37,10 @@ describe('“More to explore” on a phone', () => {
   });
 });
 
-describe('“My recommendations” on the home page', () => {
+describe('“Our recommendations” on the home page', () => {
   it('shows picks made from your bookings, saying so', async () => {
     await home({ basis: 'history', events: picks });
-    const mine = within(section('My recommendations'));
+    const mine = within(section('Our recommendations'));
     expect(mine.getByText('Based on what you’ve booked')).toBeInTheDocument();
     expect(mine.getAllByRole('article')).toHaveLength(2);
     expect(mine.getByRole('list').className).toContain('overflow-x-auto');
@@ -49,13 +49,13 @@ describe('“My recommendations” on the home page', () => {
   it('says the picks are random until you have booked something', async () => {
     await home({ basis: 'random', events: picks });
     expect(
-      within(section('My recommendations')).getByText('A random pick until you book something'),
+      within(section('Our recommendations')).getByText('A random pick until you book something'),
     ).toBeInTheDocument();
   });
 
   it('is left out when there is nothing to show', async () => {
     await home({ basis: 'random', events: [] });
-    expect(screen.queryByRole('region', { name: 'My recommendations' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Our recommendations' })).not.toBeInTheDocument();
   });
 });
 
