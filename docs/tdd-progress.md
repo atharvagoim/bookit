@@ -261,3 +261,9 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 - **GREEN:** frontend 451 passed, backend 575 passed. Emails are sent over SMTP with `nodemailer`,
   only when `SMTP_URL` and `MAIL_FROM` are set, and never hold up or undo a booking.
 - **Not verified:** no real email has been sent, because no SMTP account is configured.
+
+## Smaller home page headings
+
+- **RED:** two tests expecting the smaller size failed.
+- **GREEN:** all three section headings are smaller. One older layout test still named the old size
+  and was updated. Frontend: 451 of 452 passed on the full run, and that one passed once updated.
