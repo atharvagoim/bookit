@@ -308,16 +308,18 @@ describe('account menu', () => {
     const user = renderApp('/events');
     await openMenu(user);
     await user.click(screen.getByRole('button', { name: 'Sign out' }));
-    expect(await header().findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    expect(await header().findByRole('link', { name: 'Login' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
   });
 
-  it('shows Sign in and Join us instead of a menu to visitors', async () => {
+  it('shows visitors one purple Login button instead of a menu', async () => {
     mockApi({});
     renderApp('/');
     const bar = header();
-    expect(bar.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    expect(bar.getByRole('link', { name: 'Join us' })).toHaveAttribute('href', '/register');
+    const login = bar.getByRole('link', { name: 'Login' });
+    expect(login).toHaveAttribute('href', '/login');
+    expect(login.className).toContain('btn-brand');
+    expect(bar.queryByRole('link', { name: /Sign in|Join us/ })).not.toBeInTheDocument();
     expect(bar.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
   });
 });
