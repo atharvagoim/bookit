@@ -183,7 +183,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
     else if (chosen.length < MAX_SEATS) setPicked([...chosen, seat]);
   }
 
-  const total = chosen.length ? formatMoney(multiplyMoney(event.ticketPrice, chosen.length)) : '—';
+  const total = chosen.length ? formatMoney(multiplyMoney(event.ticketPrice, chosen.length)) : '';
   const confirmed = booking.data;
 
   return (

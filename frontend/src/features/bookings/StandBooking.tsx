@@ -49,7 +49,7 @@ export function StandBooking({ event }: { event: EventDetails }) {
   const stand = map.data?.stands.find((s) => s.code === code && s.available > 0);
   const most = stand ? Math.min(stand.available, MAX_TICKETS) : 0;
   const tickets = Math.min(wanted, most);
-  const total = stand ? formatMoney(multiplyMoney(stand.price, tickets)) : '—';
+  const total = stand ? formatMoney(multiplyMoney(stand.price, tickets)) : '';
   const confirmed = booking.data;
 
   return (

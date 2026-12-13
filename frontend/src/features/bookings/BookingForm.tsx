@@ -150,7 +150,7 @@ export function BookingForm({ event }: { event: EventDetails }) {
             {valid ? `${tickets} × ${formatMoney(price)}` : 'Total'}
           </span>
           <output aria-label="Total price" className="font-display text-2xl font-extrabold">
-            {valid ? formatMoney(multiplyMoney(price, tickets)) : '—'}
+            {valid ? formatMoney(multiplyMoney(price, tickets)) : ''}
           </output>
         </div>
 
