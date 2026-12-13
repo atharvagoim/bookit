@@ -23,6 +23,7 @@ const PATHS = {
   mail: 'M3 6h18v12H3zm0 1 9 7 9-7',
   lock: 'M6 11h12v9H6zm2 0V8a4 4 0 0 1 8 0v3',
   device: 'M7 3h10v18H7zm4 15h2',
+  back: 'M19 12H5m7-7-7 7 7 7',
   close: 'M6 6l12 12M18 6 6 18',
   check: 'M5 12.500 10 17l9-10',
   plus: 'M12 5v14M5 12h14',

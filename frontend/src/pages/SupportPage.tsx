@@ -5,7 +5,6 @@ import { AssistantChat, useAssistantChat } from '../features/support/AssistantCh
 const PLACES: { name: string; to: string; icon: IconName; about: string }[] = [
   { name: 'My bookings', to: '/bookings', icon: 'ticket', about: 'See tickets or cancel' },
   { name: 'Policies', to: '/policies', icon: 'shield', about: 'Booking, refunds and privacy' },
-  { name: 'Browse events', to: '/events', icon: 'compass', about: 'Find something to book' },
 ];
 
 export function SupportPage() {
@@ -18,7 +17,7 @@ export function SupportPage() {
         <p className="text-muted mt-1">Answers about your bookings, our policies and events.</p>
       </header>
 
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-2">
         {PLACES.map(({ name, to, icon, about }) => (
           <li
             key={to}

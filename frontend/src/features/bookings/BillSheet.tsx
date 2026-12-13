@@ -64,9 +64,10 @@ export function BillSheet({
           <button
             type="button"
             onClick={onBack}
-            className="bg-ink hover:bg-ink/85 min-h-11 cursor-pointer rounded-full px-6 text-sm font-semibold text-paper"
+            aria-label="Back"
+            className="text-ink hover:bg-ink/5 -ml-2 inline-grid size-11 cursor-pointer place-items-center rounded-full text-2xl"
           >
-            Back
+            <Icon name="back" />
           </button>
         </header>
 

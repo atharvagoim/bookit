@@ -22,9 +22,10 @@ export function EventDetailPage() {
   const back = (
     <Link
       to="/events"
-      className="bg-ink hover:bg-ink/85 inline-flex min-h-11 items-center rounded-full px-6 text-sm font-semibold text-paper"
+      aria-label="Back"
+      className="text-ink hover:bg-ink/5 -ml-2 inline-grid size-11 cursor-pointer place-items-center rounded-full text-2xl"
     >
-      Back
+      <Icon name="back" />
     </Link>
   );
 
