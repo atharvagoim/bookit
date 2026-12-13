@@ -26,9 +26,6 @@ export function BannerSlide({ event, image }: { event: EventDetails; image?: str
           <span className="sr-only">
             {event.name} · {event.venue} · {price}
           </span>
-          <span className="btn-light absolute right-3 bottom-3 min-h-9 sm:right-6 sm:bottom-6">
-            Book now
-          </span>
         </>
       ) : (
         <>
@@ -53,7 +50,6 @@ export function BannerSlide({ event, image }: { event: EventDetails; image?: str
               {formatShortDate(event.eventDate)} · {event.venue}
             </span>
             <span className="mt-1 block text-sm font-semibold sm:text-lg">{price}</span>
-            <span className="btn-light mt-2 min-h-9 sm:mt-4">Book now</span>
           </span>
         </>
       )}
