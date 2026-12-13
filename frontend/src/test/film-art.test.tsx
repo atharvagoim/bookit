@@ -9,7 +9,7 @@ const films = [
   ['Vrushakarma', 'vrushakarma'],
   ['Idupu Kayitham', 'idupu-kayitham'],
   ['Maatrubhumi: May War Rest in Peace', 'maatrubhumi'],
-  ['Yeh Prem Mol Liya', 'yeh-prem-mol-liya'],
+  ['Spider-Man: Brand New Day', 'spider-man-brand-new-day'],
   ['Mayan: Beyond the Shadows', 'mayan'],
   ['The Hunger Games: Sunrise on the Reaping', 'hunger-games'],
   ['Godzilla Minus Zero', 'godzilla'],

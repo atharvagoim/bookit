@@ -83,7 +83,7 @@ describe('sample events', () => {
       'Vrushakarma',
       'Idupu Kayitham',
       'Maatrubhumi: May War Rest in Peace',
-      'Yeh Prem Mol Liya',
+      'Spider-Man: Brand New Day',
       'Mayan: Beyond the Shadows',
       'The Hunger Games: Sunrise on the Reaping',
       'Godzilla Minus Zero',
