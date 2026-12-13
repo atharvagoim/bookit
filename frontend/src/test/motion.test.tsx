@@ -43,3 +43,14 @@ describe('the header menus', () => {
     expect(menuPanel).not.toContain('bg-white');
   });
 });
+
+describe('the search box in the top bar', () => {
+  it('is ringed once, in purple, round the whole pill', () => {
+    mockApi({});
+    renderApp('/');
+    const box = screen.getByRole('searchbox', { name: 'Search events' });
+    expect(box).toHaveAttribute('data-bare');
+    expect(box.parentElement!.className).toContain('focus-within:ring-brand');
+    expect(css).toMatch(/input\[data-bare\]:focus-visible \{\s*outline: none;/);
+  });
+});
