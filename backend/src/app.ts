@@ -48,7 +48,7 @@ import { cachedUserLookup } from './modules/users/user-cache.js';
 import { myRecommendationsHandler } from './modules/recommendations/recommendations.routes.js';
 import { bannerAdminRoutes, bannerImage, bannerList } from './modules/banners/banners.js';
 import { deleteCover, getCover, putCover } from './modules/events/covers.js';
-import { eventRoutes } from './modules/events/events.routes.js';
+import { eventReadRoutes, eventRoutes } from './modules/events/events.routes.js';
 import { adminListSchema } from './modules/events/events.validators.js';
 import { EventCache, type EventCacheTtls } from './modules/events/events.cache.js';
 import { EventsService } from './modules/events/events.service.js';
@@ -218,6 +218,15 @@ export function createApp({
     eventRoutes(events, { put: putCover(db, eventCache), remove: deleteCover(db, eventCache) }),
   );
   app.use('/api/events', requireUser, eventsRouter);
+
+  // For guests: the same answers as above, without an account. /api/events itself stays protected,
+  // as the assessment asks, and booking always needs signing in.
+  const guests = Router();
+  guests.use(limiter('guest-search', limits.search, MINUTE));
+  guests.get('/:id/seats', seatMapHandler(bookings));
+  guests.get('/:id/stands', standsHandler(bookings));
+  guests.use(eventReadRoutes(events));
+  app.use('/api/public/events', guests);
   app.use('/api/bookings', requireUser, bookingRoutes(bookings));
 
   const support = Router();

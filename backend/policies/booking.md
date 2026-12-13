@@ -4,7 +4,7 @@ How to book tickets on Bookit.
 
 ## Accounts and signing in
 
-You need a Bookit account and must be signed in to see events and book tickets.
+Anyone can browse events. You need a Bookit account, and must be signed in, to book tickets.
 
 ## Tickets per booking
 

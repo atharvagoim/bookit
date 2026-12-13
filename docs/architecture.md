@@ -51,7 +51,8 @@ CHECK constraints back every inventory rule at the database level.
 
 | Decision                                        | Reason                                                                 |
 | ----------------------------------------------- | ---------------------------------------------------------------------- |
-| All event endpoints need a token                | The assessment lists them under "Events (Protected)"                   |
+| All `/api/events` endpoints need a token        | The assessment lists them under "Events (Protected)"                   |
+| Guests read `/api/public/events`                | Browsing without an account, without loosening the protected endpoints |
 | Roles are read from `profiles` on every request | A token claim or request body cannot grant admin                       |
 | Profiles are created by a database trigger      | No service-role key is needed                                          |
 | `PUT /events/:id` cannot change seat counts     | Inventory changes only through add-seats and bookings                  |

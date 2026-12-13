@@ -15,6 +15,7 @@ Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 | `PUT /api/auth/account/email`                | User          | `{ email, password }`; `pending` while the new address awaits confirmation       |
 | `PUT /api/auth/account/password`             | User          | `{ currentPassword, newPassword }`; ends other sessions                          |
 | `POST /api/auth/account/sign-out-everywhere` | User          | Ends every session                                                               |
+| `GET /api/public/events...`                  | Anyone        | The same answers as the five `GET /api/events...` reads below, for guests        |
 | `GET /api/events`                            | User          | Upcoming, `page`, `limit`                                                        |
 | `POST /api/auth/refresh`, `/logout`          | Cookie        | Renews the access token, or ends the session                                     |
 | `POST /api/assistant/ask`                    | User          | `{ question, history? }`. Returns the answer, matching events and policy sources |
