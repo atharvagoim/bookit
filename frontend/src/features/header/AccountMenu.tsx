@@ -65,10 +65,6 @@ export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => 
             <Icon name="ticket" className="mr-1.5" />
             My bookings
           </Link>
-          <Link to="/recommendations" className={item} onClick={close}>
-            <Icon name="sparkle" className="mr-1.5" />
-            For you
-          </Link>
           <Link to="/support" className={item} onClick={close}>
             <Icon name="help" className="mr-1.5" />
             Help
