@@ -59,7 +59,7 @@ export function RevenueChart({ daily }: { daily: Day[] }) {
   return (
     <div>
       {table ? (
-        <div className="bg-card border-line h-44 overflow-auto rounded-xl border">
+        <div className="bg-card border-line h-32 sm:h-40 overflow-auto rounded-xl border">
           <table aria-label="Revenue by day" className="w-full text-left text-xs tabular-nums">
             <thead className="bg-card text-muted sticky top-0">
               <tr>
@@ -80,7 +80,7 @@ export function RevenueChart({ daily }: { daily: Day[] }) {
           </table>
         </div>
       ) : (
-        <div className="flex h-44 gap-2">
+        <div className="flex h-32 sm:h-40 gap-2">
           <div
             aria-hidden="true"
             className="text-muted flex flex-col justify-between pb-5 text-right text-[0.65rem] tabular-nums"

@@ -106,7 +106,7 @@ describe('the overview', () => {
 
   const chart = async (name: string) => within(await screen.findByRole('region', { name }));
   const read = (list: ReturnType<typeof within>) =>
-    list.getAllByRole('listitem').map((item) => item.textContent);
+    list.getAllByRole('listitem').map((item: HTMLElement) => item.textContent);
 
   it('splits revenue by category and by city, each bar to scale and written out', async () => {
     await open();
@@ -114,7 +114,7 @@ describe('the overview', () => {
     expect(read(categories)).toEqual(['Movies36 tickets₹9,000', 'Comedy24 tickets₹3,000']);
     const widths = categories
       .getAllByRole('listitem')
-      .map((item) => item.querySelector<HTMLElement>('[style]')!.style.width);
+      .map((item: HTMLElement) => item.querySelector<HTMLElement>('[style]')!.style.width);
     expect(widths[0]).toBe('100%');
     expect(parseFloat(widths[1]!)).toBeCloseTo(33.33, 1);
     expect(read(await chart('Revenue by city'))).toEqual([
@@ -135,10 +135,10 @@ describe('the overview', () => {
       '2Sun',
     ]);
     expect(read(await chart('How full upcoming events are'))).toEqual([
-      '12Under 25%',
+      '120–24%',
       '525–49%',
       '350–74%',
-      '275% or more',
+      '275–100%',
     ]);
   });
 

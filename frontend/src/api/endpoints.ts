@@ -95,9 +95,29 @@ export interface AdminOverview {
   days: number;
   current: Record<'bookings' | 'tickets' | 'cancellations', number> & { revenue: string };
   previous: AdminOverview['current'];
-  daily: { day: string; revenue: string; bookings: number }[];
+  daily: {
+    day: string;
+    revenue: string;
+    bookings: number;
+    tickets: number;
+    cancellations: number;
+  }[];
   topEvents: (OverviewEvent & { revenue: string; tickets: number })[];
   nearlyFull: (OverviewEvent & { totalSeats: number; availableSeats: number })[];
+  categories: { category: string; revenue: string; tickets: number }[];
+  cities: { city: string; revenue: string; tickets: number }[];
+  /** 1 is Monday. All seven are always there. */
+  weekdays: { weekday: number; bookings: number }[];
+  /** Upcoming events under 25%, 50%, 75% and up to 100% full. */
+  filling: number[];
+  latest: {
+    id: string;
+    name: string;
+    tickets: number;
+    total: string;
+    status: Booking['status'];
+    bookedAt: string;
+  }[];
 }
 
 export const api = {
