@@ -62,7 +62,7 @@ function PasswordField({ error, ...input }: { error?: string } & ComponentProps<
 
 function Legal() {
   return (
-    <footer className="text-muted mt-8 border-t border-white/10 pt-5 text-center text-xs">
+    <div className="text-muted mt-8 border-t border-white/10 pt-5 text-center text-xs">
       <p>By continuing you agree to the policies below.</p>
       <nav aria-label="Legal" className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
         {POLICIES.map(([name, slug]) => (
@@ -72,7 +72,7 @@ function Legal() {
         ))}
       </nav>
       <p className="mt-3">© {new Date().getFullYear()} Bookit</p>
-    </footer>
+    </div>
   );
 }
 
