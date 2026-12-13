@@ -49,6 +49,13 @@ describe('the ticket', () => {
     expect(ticket.getByRole('img', { name: 'Ticket QR code' })).toBeInTheDocument();
   });
 
+  it('opens without a ring round the close button', async () => {
+    const { open } = await myBookings();
+    await open('Ramayana');
+    // The dialog takes the focus; tabbing still reaches Close, ring and all.
+    expect(screen.getByRole('dialog')).toHaveFocus();
+  });
+
   it('has a code of its own for each booking', async () => {
     const { user, open } = await myBookings();
     await open('Ramayana');

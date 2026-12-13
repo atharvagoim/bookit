@@ -24,15 +24,12 @@ async function home(banners = slides) {
 afterEach(() => vi.useRealTimers());
 
 describe('the sliding banners', () => {
-  it('show one at a time, moving with the arrows and dots', async () => {
+  it('show one at a time, moving with the dots and with no arrows', async () => {
     const banner = await home();
     const link = () => banner().getByRole('link');
     expect(link()).toHaveAttribute('href', '/events/j1');
-    fireEvent.click(banner().getByRole('button', { name: 'Next banner' }));
-    expect(link()).toHaveAttribute('href', '/events/c1');
-    fireEvent.click(banner().getByRole('button', { name: 'Next banner' }));
-    expect(link()).toHaveAttribute('href', '/events/j1');
-    fireEvent.click(banner().getByRole('button', { name: 'Previous banner' }));
+    expect(banner().queryByRole('button', { name: /Next|Previous/ })).not.toBeInTheDocument();
+    fireEvent.click(banner().getByRole('button', { name: 'Show banner 2' }));
     expect(link()).toHaveAttribute('href', '/events/c1');
     fireEvent.click(banner().getByRole('button', { name: 'Show banner 1' }));
     expect(link()).toHaveAttribute('href', '/events/j1');
@@ -44,7 +41,7 @@ describe('the sliding banners', () => {
     expect(banner().getByRole('link').querySelector('img')!.getAttribute('src')).toContain(
       '/api/banners/b2/image?v=1',
     );
-    expect(banner().queryByRole('button', { name: 'Next banner' })).not.toBeInTheDocument();
+    expect(banner().queryByRole('button', { name: /banner/ })).not.toBeInTheDocument();
   });
 
   it('moves on by itself, and waits while pointed at', async () => {

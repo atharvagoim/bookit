@@ -35,7 +35,7 @@ describe('the banner with its neighbours', () => {
     expect(preview('next').parentElement!.className).toContain('lg:w-[52%]');
     expect(banner.getByRole('link')).toHaveAttribute('href', '/events/s0');
 
-    fireEvent.click(banner.getByRole('button', { name: 'Next banner' }));
+    fireEvent.click(banner.getByRole('button', { name: 'Show banner 2' }));
     expect(preview('previous').textContent).toContain('Show One');
     expect(preview('next').textContent).toContain('Show Three');
   });
@@ -46,7 +46,7 @@ describe('the banner with its neighbours', () => {
     const from = coming.style.transform;
     expect(coming.className).toContain('transition-[transform,opacity,visibility]');
 
-    fireEvent.click(banner.getByRole('button', { name: 'Next banner' }));
+    fireEvent.click(banner.getByRole('button', { name: 'Show banner 2' }));
     // The very same slide has travelled to the middle, and the one before it to the side.
     expect(coming).not.toHaveAttribute('aria-hidden');
     expect(coming.style.transform).not.toBe(from);
