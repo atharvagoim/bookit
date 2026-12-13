@@ -31,6 +31,8 @@ describe('live search in the top bar', () => {
     await user.type(box, 'jaz');
     const link = await screen.findByRole('link', { name: /Jazz Night/ });
     expect(link).toHaveAttribute('href', '/events/j1');
+    // The small cover keeps the 2:3 shape of the others.
+    expect(link.querySelector('img')!.className).toContain('h-12 w-8');
     expect(
       within(list()!).getByRole('link', { name: 'See all results for “jaz”' }),
     ).toHaveAttribute('href', '/events?name=jaz');
