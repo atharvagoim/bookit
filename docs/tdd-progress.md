@@ -287,3 +287,9 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 
 - **RED:** four tests (a header with the way back and three steps, and a narrower seat map) failed.
 - **GREEN:** frontend 466 passed; checked in a browser at 390px and 1280px.
+
+## Date under the poster, and coverage timeouts
+
+- **RED:** one test (the date is not on the poster) failed; **GREEN:** the date sits under it.
+- A full coverage run overran the 5 second wait in the live search tests (7 failures), though they
+  passed alone and without coverage. The test time limits were raised.

@@ -27,12 +27,12 @@ export function EventCard({ event }: { event: EventDetails }) {
             {badge}
           </span>
         )}
-        <p className="bg-night absolute inset-x-0 bottom-0 px-3 py-2 text-sm text-white">
-          <Icon name="calendar" className="mr-1.5" />
-          {formatShortDate(event.eventDate)}
-        </p>
       </div>
-      <h3 className="mt-3 line-clamp-2 font-sans text-base leading-snug font-semibold sm:text-lg">
+      <p className="text-brand mt-2 text-xs font-semibold tracking-wide uppercase">
+        <Icon name="calendar" className="mr-1.5" />
+        {formatShortDate(event.eventDate)}
+      </p>
+      <h3 className="mt-1 line-clamp-2 font-sans text-base leading-snug font-semibold sm:text-lg">
         <Link to={`/events/${event.id}`} className="after:absolute after:inset-0">
           {event.name}
         </Link>
