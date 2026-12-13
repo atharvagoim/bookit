@@ -12,7 +12,7 @@ Bookings cannot be cancelled once the event has started.
 
 ## Payments and refunds
 
-Payments on Bookit are simulated: checkout accepts test cards and test UPI IDs only and no money is taken, so there are no real payments or refunds. Never enter real card details, and do not send money to anyone claiming to sell tickets for Bookit.
+Bookit does not take payment in real money: checkout runs in test mode, either a simulation or Razorpay’s test mode. Never enter real card or bank details, and do not send money to anyone claiming to sell tickets for Bookit. When you cancel a booking that was paid through checkout, the full amount is refunded the same way; if the refund cannot be made automatically, the booking is still cancelled and My bookings does not show it as refunded.
 
 ## Changes or cancellation by the organiser
 

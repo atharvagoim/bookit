@@ -214,8 +214,16 @@ with a unique index so one cannot have two holders.
 | UPI            | `success@mock`        | `failure@mock`        |
 
 Use any future expiry date and any 3-digit CVV. Other card numbers are refused in the browser, so a
-real one cannot be entered, and only a token reaches the API. A real provider would also need a
-hold-then-confirm step, stored payment records and refunds.
+real one cannot be entered, and only a token reaches the API.
+**Razorpay (test mode).** Set `RAZORPAY_KEY_ID` (`rzp_test_...`) and `RAZORPAY_KEY_SECRET` in
+`backend/.env` and restart the backend; checkout then opens Razorpay's window instead of the mock.
+The server makes the order for the amount it calculates, checks the signature, buyer, event and
+amount, and captures only once the seats are reserved. Each payment can be used once, and
+cancelling refunds it. Live keys are refused.
+
+Not done, and needed before taking real money: webhooks (a payment made just as the browser closes
+is not booked, though Razorpay releases an uncaptured payment), a retry for failed refunds, and not
+holding the event's row lock while calling Razorpay.
 
 ## 11c. Redis (optional)
 

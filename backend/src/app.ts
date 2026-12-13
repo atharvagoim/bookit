@@ -38,6 +38,7 @@ import {
   bookingRoutes,
   seatMapHandler,
   standsHandler,
+  orderHandler,
 } from './modules/bookings/bookings.routes.js';
 import { BookingsService } from './modules/bookings/bookings.service.js';
 import { cachedUserLookup } from './modules/users/user-cache.js';
@@ -198,6 +199,7 @@ export function createApp({
     ),
   );
   eventsRouter.post('/:id/book', limiter('book', limits.book, MINUTE), bookEventHandler(bookings));
+  eventsRouter.post('/:id/order', limiter('order', limits.book, MINUTE), orderHandler(bookings));
   eventsRouter.get('/:id/seats', seatMapHandler(bookings));
   eventsRouter.get('/:id/stands', standsHandler(bookings));
   eventsRouter.use(
@@ -237,6 +239,10 @@ export function createApp({
   app.use('/api/recommendations', requireUser, recommendations);
 
   app.get('/api/banners', requireUser, bannerList(db, clock));
+  // Which checkout the browser should show.
+  app.get('/api/payments/config', requireUser, (_req, res) => {
+    res.json({ data: { provider: payments?.provider ?? 'none' } });
+  });
 
   const admin = Router();
   admin.use('/banners', bannerAdminRoutes(db));

@@ -38,6 +38,21 @@ export function standsHandler(service: BookingsService): RequestHandler {
   };
 }
 
+/** POST /api/events/:id/order. An order with the payment provider for what would be booked. */
+export function orderHandler(service: BookingsService): RequestHandler {
+  return async (req, res) => {
+    const { tickets, seats, stand } = parse(bookSchema, req.body);
+    const order = await service.order({
+      userId: currentUser(req).id,
+      eventId: parseId(req.params.id, 'Event'),
+      tickets,
+      seats,
+      stand,
+    });
+    res.json({ data: order });
+  };
+}
+
 export function bookingRoutes(service: BookingsService): Router {
   const router = Router();
 

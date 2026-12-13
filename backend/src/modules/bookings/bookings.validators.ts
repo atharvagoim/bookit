@@ -25,7 +25,17 @@ export const bookSchema = z
       .string()
       .regex(/^[A-Z]{2,10}$/, 'Choose a stand')
       .optional(),
-    payment: z.string().max(100).optional(),
+    // A mock token, or the three values Razorpay's checkout window returns.
+    payment: z
+      .union([
+        z.string().max(100),
+        z.object({
+          orderId: z.string().max(60),
+          paymentId: z.string().max(60),
+          signature: z.string().max(200),
+        }),
+      ])
+      .optional(),
   })
   .superRefine((body, context) => {
     const wrong = (message: string) =>

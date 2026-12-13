@@ -45,7 +45,7 @@ export const BOOKING_POLICIES: readonly Policy[] = [
   {
     id: 'payments',
     title: 'Payments and refunds',
-    text: 'This application does not process payments for real: checkout is a simulation that takes no money, so there are no refunds.',
+    text: 'This application does not take payment in real money: checkout runs in test mode. A paid booking that is cancelled is refunded in full in that test mode.',
   },
 ];
 

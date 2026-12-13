@@ -21,6 +21,7 @@ Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 | `POST /api/events/:id/book`          | User          | `{ "tickets": 2 }`, optional `Idempotency-Key`                                   |
 | `GET /api/events/:id/seats`          | User          | Films only. The hall and taken seats; book them with `{ seats: ["A1"] }`         |
 | `GET /api/events/:id/stands`         | User          | Cricket and football. Book with `{ stand: "PAV", tickets: 2 }`                   |
+| `POST /api/events/:id/order`         | User          | Razorpay only: an order for what would be booked                                 |
 | `PUT`/`DELETE /api/events/:id/cover` | Admin         | Add, change or remove a cover; `GET` it without signing in                       |
 | `GET /api/admin/events?q=`           | Admin         | Search the inventory by name or code                                             |
 | `GET /api/banners`                   | User          | The home page banners                                                            |

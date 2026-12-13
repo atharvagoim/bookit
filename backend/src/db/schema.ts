@@ -145,6 +145,20 @@ export const banners = pgTable('banners', {
   updatedAt: timestamptz('updated_at').notNull().defaultNow(),
 });
 
+/** What was paid for a booking. Holds the provider's references, never card or bank details. */
+export const payments = pgTable('payments', {
+  bookingId: uuid('booking_id')
+    .primaryKey()
+    .references(() => bookings.id, { onDelete: 'cascade' }),
+  provider: text('provider').notNull(),
+  /** Unique, so one payment can never pay for two bookings. */
+  paymentId: text('payment_id').notNull().unique(),
+  orderId: text('order_id'),
+  amount: numeric('amount', { precision: 16, scale: 2 }).notNull(),
+  refundId: text('refund_id'),
+  createdAt: timestamptz('created_at').notNull().defaultNow(),
+});
+
 export type ProfileRow = typeof profiles.$inferSelect;
 export type EventRow = typeof events.$inferSelect;
 export type BookingRow = typeof bookings.$inferSelect;

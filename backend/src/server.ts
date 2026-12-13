@@ -1,3 +1,4 @@
+import { RazorpayGateway } from './modules/payments/razorpay-gateway.js';
 import { MockPaymentGateway } from './modules/payments/mock-gateway.js';
 import { pino } from 'pino';
 import { createApp } from './app.js';
@@ -23,8 +24,11 @@ pool.on('error', () => logger.error('Idle database connection failed'));
 
 const app = createApp({
   db,
-  // No real provider is connected: checkout is a simulation and takes no money.
-  payments: new MockPaymentGateway(),
+  // Razorpay in test mode when its keys are set; otherwise a simulation. No money moves either way.
+  payments:
+    env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET
+      ? new RazorpayGateway(env.RAZORPAY_KEY_ID, env.RAZORPAY_KEY_SECRET)
+      : new MockPaymentGateway(),
   logger,
   corsOrigins: env.CORS_ORIGINS,
   trustProxy: env.TRUST_PROXY,

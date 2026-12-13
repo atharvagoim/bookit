@@ -919,6 +919,32 @@ paths:
         - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
       responses:
         '204': { description: Removed }
+  /api/payments/config:
+    get:
+      tags:
+        - Bookings
+      summary: Which checkout is in use
+      responses:
+        '200': { description: 'provider: mock, razorpay or none' }
+  /api/events/{id}/order:
+    post:
+      tags:
+        - Bookings
+      summary: Make a Razorpay order for what would be booked; nothing is held
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The booking request without payment
+      responses:
+        '200': { description: 'orderId, amount in paise, currency and the public key ID' }
+        '404': { description: The provider needs no order }
+        '409': { description: Cannot be booked }
+        '502': { description: The payment service is unavailable }
   /api/assistant/ask:
     post:
       tags:
