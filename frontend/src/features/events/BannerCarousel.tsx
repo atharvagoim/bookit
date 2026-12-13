@@ -38,10 +38,7 @@ export function BannerCarousel({ banners }: { banners: Slide[] }) {
     return () => clearInterval(timer);
   }, [many, held, count, turn]);
 
-  const arrow =
-    'absolute top-1/2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-black/45 text-xl text-white backdrop-blur hover:bg-black/70 sm:size-11';
-
-  /** Where a neighbour shows: looked at, or clicked to turn to it. Keyboards use the arrows. */
+  /** Where a neighbour shows: looked at, or clicked to turn to it. Keyboards use the dots. */
   const turner = (side: 'previous' | 'next', by: number) => (
     <div
       data-turn={side}
@@ -89,26 +86,6 @@ export function BannerCarousel({ banners }: { banners: Slide[] }) {
           })}
           {many && turner('previous', -1)}
           {many && turner('next', 1)}
-          {many && (
-            <>
-              <button
-                type="button"
-                aria-label="Previous banner"
-                onClick={() => step(-1)}
-                className={`${arrow} left-2 sm:left-3`}
-              >
-                ‹
-              </button>
-              <button
-                type="button"
-                aria-label="Next banner"
-                onClick={() => step(1)}
-                className={`${arrow} right-2 sm:right-3`}
-              >
-                ›
-              </button>
-            </>
-          )}
         </div>
       </div>
       {many && (

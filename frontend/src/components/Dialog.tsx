@@ -16,14 +16,17 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
+    // Not the close button, which would open with a ring round it.
+    dialog?.focus();
   }, []);
 
   return (
     <dialog
       ref={ref}
+      tabIndex={-1}
       aria-labelledby={titleId}
       onClose={onClose}
-      className="bg-card text-ink m-auto max-h-[90dvh] w-[min(28rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl p-4 sm:p-6"
+      className="bg-card text-ink m-auto outline-none max-h-[90dvh] w-[min(28rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl p-4 sm:p-6"
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <h2 id={titleId} className="text-xl font-bold">
