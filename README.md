@@ -7,6 +7,21 @@
 > simulated, and the AI features have only been spot-checked against the live Groq API. CI runs on
 > every push ([workflow](.github/workflows)).
 
+## Contributors
+
+**This project has one author: Atharva Goim**, who wrote it with help from Claude, an AI assistant
+(see [My AI Usage](#14-my-ai-usage)).
+
+> **Known issue: GitHub's contributor list is wrong.** It shows **Andrey Sitnik** (`ai`), who has never
+> worked on this project and has no access to it.
+>
+> - **Why:** earlier AI-assisted commits end with `Co-authored-by: Claude <AI@users.noreply.github.com>`, the
+>   address the assessment gives. GitHub reads it as the account named `ai`, which is his.
+> - **Check it:** `git log --format="%an" | sort -u` lists every commit author, and he is not among them.
+> - **What changed:** commits since 13 December 2026 use Claude's own address, `noreply@anthropic.com`.
+> - **Why he is still listed:** removing him would mean rewriting the commit history, which is kept
+>   exactly as it happened.
+
 ## 1. Project overview
 
 A full-stack application for discovering events and booking tickets, with an admin area for
@@ -315,10 +330,7 @@ catalogue (not a live Supabase project). Regenerate them with
   the product, not a development tool.
 - **TO COMPLETE:** any other tool used, including any used to draft the generation specification.
 
-**About the contributor list:** GitHub shows the user `ai` (Andrey Sitnik) as a contributor. He is not one.
-Earlier commits carry the co-author address the assessment gives, `AI@users.noreply.github.com`, and GitHub
-takes that for the account named `ai`. Later commits use Claude's own address, `noreply@anthropic.com`. The
-earlier ones are left as they are, because the history is not rewritten.
+GitHub also lists a person who had no part in this: see [Contributors](#contributors).
 
 **How it was used so far**
 
