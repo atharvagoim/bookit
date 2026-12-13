@@ -159,6 +159,8 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | 16:9 banner                               | 1         | `a6ad9e8`            | `92854ad` | Failed first.                                                                                                                   |
 | Banner management (API)                   | 6         | `a275086`            | `b5c0cc6` | All failed first.                                                                                                               |
 | Banner management (screens)               | 8         | `05bb5f7`            | `1a65d58` | All failed first.                                                                                                               |
+| Razorpay (API)                            | 25        | `b7909b4`            | `1d7316a` | Against a stand-in for Razorpay; not yet run with real test keys.                                                               |
+| Razorpay (screens)                        | 5         | `aea89d1`            | `2409938` | All failed first.                                                                                                               |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
