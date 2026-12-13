@@ -110,15 +110,15 @@ describe('the help centre layout', () => {
     return within(screen.getByRole('main'));
   }
 
-  it('offers the three places people usually want', async () => {
+  it('offers your bookings and the policies, without a browse card', async () => {
     const main = await help();
     for (const [name, to] of [
       ['My bookings', '/bookings'],
       ['Policies', '/policies'],
-      ['Browse events', '/events'],
     ]) {
       expect(main.getByRole('link', { name })).toHaveAttribute('href', to);
     }
+    expect(main.queryByRole('link', { name: 'Browse events' })).not.toBeInTheDocument();
   });
 
   it('lays the assistant out as a clear form', async () => {

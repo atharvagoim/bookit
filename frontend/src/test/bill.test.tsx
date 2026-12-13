@@ -61,12 +61,13 @@ describe('the bill', () => {
     expect(top.className).not.toContain('bg-ink');
   });
 
-  it('has a black Back button with white text and no arrow', async () => {
+  it('has just a black arrow to go back', async () => {
     const { bill } = await open();
     const back = bill().getByRole('button', { name: 'Back' });
-    expect(back.className).toContain('bg-ink');
-    expect(back.className).toContain('text-paper'); // white in light, dark in dark
-    expect(back).toHaveTextContent(/^Back$/);
+    expect(back.querySelector('svg')).toHaveAttribute('data-icon', 'back');
+    expect(back.textContent).toBe('');
+    expect(back.className).toContain('text-ink');
+    expect(back.className).not.toContain('bg-ink');
   });
 
   it('goes back to the booking with the choice kept', async () => {
