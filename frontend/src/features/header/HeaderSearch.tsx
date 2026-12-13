@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { formatPrice, formatShortDate } from '../../lib/format';
 import { useSession } from '../auth/useSession';
@@ -7,8 +7,8 @@ import { eventsUrl, useCity } from './useCity';
 import { useSuggestions } from './useSuggestions';
 
 /**
- * A search box for event names that lists matches as you type, and suggestions before that.
- * Press Enter for the full results; the chosen city is applied throughout.
+ * A search box for event names that lists matches as you type. Press Enter for the full results;
+ * the chosen city is applied throughout.
  */
 export function HeaderSearch({ className = '' }: { className?: string }) {
   const navigate = useNavigate();
@@ -20,19 +20,10 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const shown = openOn === location.key && signedIn;
-  const setOpen = (open: boolean) => setOpenOn(open ? location.key : null);
-  const { searching, loading, title, events } = useSuggestions(text, city, shown);
+  const open = openOn === location.key && signedIn;
+  const setOpen = (next: boolean) => setOpenOn(next ? location.key : null);
+  const found = useSuggestions(text, city, open);
   const term = text.trim();
-
-  useEffect(() => {
-    if (!shown) return;
-    const away = (e: MouseEvent) => {
-      if (!form.current?.contains(e.target as Node)) setOpenOn(null);
-    };
-    document.addEventListener('mousedown', away);
-    return () => document.removeEventListener('mousedown', away);
-  }, [shown]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -44,11 +35,12 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
   function keys(e: KeyboardEvent) {
     if (e.key === 'Escape') {
       e.preventDefault();
-      setOpen(false);
+      // Focus first: focusing the box would otherwise reopen the list.
       input.current?.focus();
+      setOpen(false);
       return;
     }
-    if (!shown || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    if (!found || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
     e.preventDefault();
     const links = [...form.current!.querySelectorAll('a')];
     const at = links.indexOf(document.activeElement as HTMLAnchorElement);
@@ -64,6 +56,10 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
       aria-label="Site search"
       onSubmit={submit}
       onKeyDown={keys}
+      // Leaving the search altogether, by click or by Tab, puts the list away.
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
       className={`relative ${className}`}
     >
       <div className="bg-line/60 focus-within:ring-ink flex items-center gap-2 rounded-full px-4 focus-within:ring-2">
@@ -88,14 +84,15 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
         />
       </div>
 
-      {shown && (
+      {found && (
         <section
           aria-label="Search suggestions"
+          // Keeps the box focused while a suggestion is pressed, so it is not closed first.
+          onMouseDown={(e) => e.preventDefault()}
           className="border-line text-ink absolute inset-x-0 top-full z-30 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border bg-white p-2 shadow-xl"
         >
-          {!searching && <h2 className="text-muted px-3 py-1 text-sm">{title}</h2>}
           <ul>
-            {events.map((event) => (
+            {found.events.map((event) => (
               <li key={event.id}>
                 <Link
                   to={`/events/${event.id}`}
@@ -120,15 +117,16 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
               </li>
             ))}
           </ul>
-          <p role="status" className="text-muted px-3 text-sm empty:hidden">
-            {loading ? 'Searching…' : searching && !events.length && `No events match “${term}”`}
-          </p>
-          {searching && events.length > 0 && (
+          {found.events.length === 0 ? (
+            <p role="status" className="text-muted px-3 py-2 text-sm">
+              No events match “{found.term}”
+            </p>
+          ) : (
             <Link
-              to={eventsUrl(city, { name: term })}
+              to={eventsUrl(city, { name: found.term })}
               className="text-brand hover:bg-line/60 focus:bg-line/60 block rounded-xl px-3 py-2 text-sm font-semibold"
             >
-              See all results for “{term}”
+              See all results for “{found.term}”
             </Link>
           )}
         </section>
