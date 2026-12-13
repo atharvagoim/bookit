@@ -90,3 +90,23 @@ describe('loadEnv: Redis', () => {
     );
   });
 });
+
+describe('Razorpay settings', () => {
+  const base = {
+    DATABASE_URL: 'postgres://u:p@localhost:5432/db',
+    SUPABASE_URL: 'https://x.supabase.co',
+    SUPABASE_PUBLISHABLE_KEY: 'k',
+    CORS_ORIGINS: 'http://localhost:5173',
+  };
+  const test = { RAZORPAY_KEY_ID: 'rzp_test_abc123', RAZORPAY_KEY_SECRET: 's' };
+
+  it('accepts test keys, or none', () => {
+    expect(loadEnv({ ...base, ...test }).RAZORPAY_KEY_ID).toBe('rzp_test_abc123');
+    expect(loadEnv(base).RAZORPAY_KEY_ID).toBeUndefined();
+  });
+
+  it('refuses live keys and half a pair', () => {
+    expect(() => loadEnv({ ...base, ...test, RAZORPAY_KEY_ID: 'rzp_live_abc' })).toThrow();
+    expect(() => loadEnv({ ...base, RAZORPAY_KEY_ID: 'rzp_test_abc' })).toThrow();
+  });
+});

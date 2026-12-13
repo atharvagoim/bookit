@@ -44,6 +44,7 @@ describe('Row Level Security', () => {
     'DELETE FROM bookings',
     'DELETE FROM booking_seats',
     'DELETE FROM banners',
+    'DELETE FROM payments',
   ])('stops a signed-in user running: %s', async (query) => {
     const user = await h.createUser();
     await expect(asSupabaseUser(user.id, query)).rejects.toThrow(/permission denied/);
