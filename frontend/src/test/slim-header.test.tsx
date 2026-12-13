@@ -25,7 +25,7 @@ describe('a slim header where browsing is not the point', () => {
     expect(header().getByRole('link', { name: 'Bookit home' })).toBeInTheDocument();
   });
 
-  it.each(['/events/e1', '/admin', '/admin/events/new'])(
+  it.each(['/admin', '/admin/events/new'])(
     'keeps only the logo and account menu on %s',
     async (path) => {
       signIn('admin');
@@ -37,6 +37,16 @@ describe('a slim header where browsing is not the point', () => {
       expect(header().getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
     },
   );
+
+  it('has no top bar at all on a booking page', async () => {
+    signIn();
+    mockApi(routes);
+    renderApp('/events/e1');
+    await screen.findByRole('list', { name: 'Booking steps' });
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    // The way back is still there.
+    expect(screen.getByRole('link', { name: 'Back' })).toBeInTheDocument();
+  });
 
   it('keeps everything on the events list', async () => {
     signIn();

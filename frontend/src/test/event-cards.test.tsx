@@ -78,3 +78,16 @@ describe('poster cards', () => {
     expect(screen.getAllByRole('article')).toHaveLength(6);
   });
 });
+
+describe('the date on a card', () => {
+  it('sits under the poster, not on top of it', async () => {
+    signIn();
+    mockApi({ 'GET /api/events/search': page([anEvent()]) });
+    renderApp('/events');
+    const card = await screen.findByRole('article');
+    const poster = card.querySelector('img, svg:not([data-icon])')!.parentElement!;
+    const date = card.querySelector('[data-icon="calendar"]')!.parentElement!;
+    expect(poster).not.toContainElement(date);
+    expect(date.className).not.toMatch(/(^| )(absolute|bg-night)( |$)/);
+  });
+});

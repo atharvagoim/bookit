@@ -70,10 +70,16 @@ function Discover() {
 
       <section aria-labelledby="happening">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h1 id="happening" className="text-2xl sm:text-3xl">
+          <h1
+            id="happening"
+            className="text-[clamp(1.05rem,4.6vw,1.5rem)] whitespace-nowrap sm:text-3xl"
+          >
             What’s happening across India?
           </h1>
-          <Link to="/events" className="font-semibold underline-offset-4 hover:underline">
+          <Link
+            to="/events"
+            className="text-brand font-semibold underline-offset-4 hover:underline"
+          >
             Browse all events
           </Link>
         </div>

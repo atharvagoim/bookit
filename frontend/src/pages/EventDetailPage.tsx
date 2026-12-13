@@ -1,7 +1,8 @@
 import { Icon, categoryIcon } from '../components/Icon';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { api } from '../api/endpoints';
+import { BookingHeader } from '../features/bookings/BookingHeader';
 import { ErrorState, Loading } from '../components/states';
 import { BookingForm } from '../features/bookings/BookingForm';
 import { SeatBooking } from '../features/bookings/SeatBooking';
@@ -19,21 +20,11 @@ export function EventDetailPage() {
     return <ErrorState error={event.error} onRetry={() => void event.refetch()} />;
   }
   const data = event.data;
-  const back = (
-    <Link
-      to="/events"
-      aria-label="Back"
-      className="text-ink hover:bg-ink/5 -ml-2 inline-grid size-11 cursor-pointer place-items-center rounded-full text-2xl"
-    >
-      <Icon name="back" />
-    </Link>
-  );
-
   // Films are booked by seat, so they get the hall instead of a ticket count.
   if (data.category === 'theatre') {
     return (
-      <article>
-        {back}
+      <article className="mx-auto max-w-5xl">
+        <BookingHeader title="Select your seats" />
         <SeatBooking key={data.id} event={data} />
       </article>
     );
@@ -41,17 +32,17 @@ export function EventDetailPage() {
 
   if (groundOf(data)) {
     return (
-      <article>
-        {back}
+      <article className="mx-auto max-w-5xl">
+        <BookingHeader title="Choose your stand" />
         <StandBooking key={data.id} event={data} />
       </article>
     );
   }
 
   return (
-    <article>
-      {back}
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
+    <article className="mx-auto max-w-5xl">
+      <BookingHeader title="Book tickets" />
+      <div className="mt-5 grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div>
           <p className="text-muted text-xs font-bold tracking-widest uppercase">
             <Icon name={categoryIcon(data.category)} className="mr-1.5" />

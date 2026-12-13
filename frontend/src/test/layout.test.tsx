@@ -131,7 +131,7 @@ describe('on a phone', () => {
     });
     renderApp('/');
     const heading = await screen.findByRole('heading', { level: 1 });
-    expect(heading.className).toContain('text-2xl');
+    expect(heading.className).toContain('text-[clamp(1.05rem,4.6vw,1.5rem)]');
     expect(heading.parentElement!.className).toContain('flex-wrap');
   });
 

@@ -53,7 +53,7 @@ export function StandBooking({ event }: { event: EventDetails }) {
   const confirmed = booking.data;
 
   return (
-    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)_17rem] lg:grid-rows-[auto_1fr]">
+    <div className="mt-5 grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)_17rem] lg:grid-rows-[auto_1fr]">
       <section aria-label="Match" className="panel p-5 lg:col-start-1 lg:row-start-1">
         <div className="flex gap-4 lg:block">
           <EventImage

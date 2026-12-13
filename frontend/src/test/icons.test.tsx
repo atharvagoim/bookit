@@ -15,18 +15,18 @@ function expectIcons(within_: ReturnType<typeof within>, role: string, icons: [s
 const events = { 'GET /api/events/search': page([anEvent()]) };
 
 describe('icons', () => {
-  it('mark the top bar and the account menu, without changing their names', async () => {
+  it('mark the account menu, but not the categories, without changing their names', async () => {
     signIn();
     mockApi(events);
     const user = renderApp('/events');
     await screen.findByRole('article');
     const top = within(screen.getByRole('navigation', { name: 'Browse' }));
-    expectIcons(top, 'link', [
-      ['Events', 'calendar'],
-      ['Concerts', 'music'],
-      ['Sports', 'trophy'],
-      ['Movies', 'film'],
-    ]);
+    // The categories read as plain words, at a size that suits a phone.
+    for (const name of ['Events', 'Concerts', 'Sports', 'Movies']) {
+      const link = top.getByRole('link', { name });
+      expect(iconIn(link), name).toBeUndefined();
+      expect(link.className, name).toContain('text-[clamp(0.875rem,4vw,1rem)]');
+    }
 
     await user.click(screen.getByRole('button', { name: 'Account menu' }));
     const bar = within(screen.getByRole('banner'));
@@ -40,7 +40,7 @@ describe('icons', () => {
     expectIcons(bar, 'button', [['Sign out', 'logout']]);
   });
 
-  it('sit beside the venue on a card and the titles of filters and footer', async () => {
+  it('sit beside the venue on a card and the titles of filters, but not the footer’s', async () => {
     signIn();
     mockApi(events);
     renderApp('/events');
@@ -54,8 +54,8 @@ describe('icons', () => {
       expect(iconIn(screen.getByText(title!, { selector: 'h2, h3, p' })), title).toBe(icon);
     }
     const footer = within(screen.getByRole('contentinfo'));
-    expect(iconIn(footer.getByText('Explore'))).toBe('compass');
-    expect(iconIn(footer.getByText('Policies'))).toBe('shield');
+    expect(iconIn(footer.getByText('Explore'))).toBeUndefined();
+    expect(iconIn(footer.getByText('Policies'))).toBeUndefined();
   });
 
   it('are left off the headings of a page', async () => {
@@ -65,7 +65,7 @@ describe('icons', () => {
       'GET /api/recommendations': { body: { data: { basis: 'random', events: [anEvent()] } } },
     });
     renderApp('/');
-    await screen.findByRole('heading', { name: 'My recommendations' });
+    await screen.findByRole('heading', { name: 'Our recommendations' });
     for (const heading of within(screen.getByRole('main')).getAllByRole('heading')) {
       expect(iconIn(heading), heading.textContent!).toBeUndefined();
     }
