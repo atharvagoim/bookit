@@ -1,6 +1,12 @@
 import { screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
+
+vi.mock('../lib/crop-image', async (original) => ({
+  ...(await original<typeof import('../lib/crop-image')>()),
+  cropToFile: vi.fn(async () => new File(['cropped'], 'cover.jpg', { type: 'image/jpeg' })),
+  loadPicture: vi.fn(async () => ({ url: 'blob:picked', width: 800, height: 1200 })),
+}));
 
 const admin = {
   'GET /api/auth/me': {
@@ -30,8 +36,9 @@ describe('managing an event’s cover', () => {
     const { calls, user } = await edit();
     expect(screen.queryByRole('button', { name: 'Remove cover' })).not.toBeInTheDocument();
     await user.upload(screen.getByLabelText('Add cover'), file('a.png', 'image/png'));
+    await user.click(await screen.findByRole('button', { name: 'Save cover' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
-    expect(calls.find((c) => c.method === 'PUT')!.headers['Content-Type']).toBe('image/png');
+    expect(calls.find((c) => c.method === 'PUT')!.headers['Content-Type']).toBe('image/jpeg');
   });
 
   it('changes or removes an existing one', async () => {
@@ -60,6 +67,7 @@ describe('managing an event’s cover', () => {
     await user.type(screen.getByLabelText('Ticket price (₹)'), '750');
     await user.type(screen.getByLabelText('Total seats'), '300');
     await user.upload(screen.getByLabelText('Add cover'), file('a.jpg', 'image/jpeg'));
+    await user.click(await screen.findByRole('button', { name: 'Save cover' }));
     expect(calls.some((c) => c.method === 'PUT')).toBe(false);
     await user.click(screen.getByRole('button', { name: 'Create event' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/api/events/e9/cover')).toBe(true));
