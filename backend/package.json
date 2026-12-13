@@ -15,6 +15,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "make-admin": "tsx --env-file-if-exists=.env scripts/make-admin.ts",
+    "demo:setup": "tsx --env-file-if-exists=.env scripts/demo-setup.ts",
     "ai:check": "tsx --env-file-if-exists=.env scripts/ai-check.ts",
     "redis:check": "tsx --env-file-if-exists=.env scripts/redis-check.ts",
     "load-test": "tsx test/load/load-test.ts"

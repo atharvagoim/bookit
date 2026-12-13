@@ -3,7 +3,7 @@ import type { Database } from '../db/client.js';
 import type { TokenVerifier } from '../modules/auth/token-verifier.js';
 import type { UserLookup } from '../modules/users/user-cache.js';
 import { findUserById, type AuthenticatedUser } from '../modules/users/users.repository.js';
-import { forbidden, unauthorized } from '../shared/errors.js';
+import { demoOnly, forbidden, unauthorized } from '../shared/errors.js';
 
 declare module 'express-serve-static-core' {
   interface Request {
@@ -28,8 +28,21 @@ export function authenticate(
   };
 }
 
-export const requireAdmin: RequestHandler = (req, _res, next) => {
+/** For admin routes that only read, whatever their method: the demo admin may use these. */
+export const requireAdminToRead: RequestHandler = (req, _res, next) => {
   if (req.user?.role !== 'admin') throw forbidden('Administrator access required');
+  next();
+};
+
+/** Everything else for admins. The demo admin may look, but not change anything. */
+export const requireAdmin: RequestHandler = (req, res, next) => {
+  if (req.user?.role === 'admin' && req.user.demo && req.method !== 'GET') throw demoOnly();
+  requireAdminToRead(req, res, next);
+};
+
+/** For what belongs to one person, which a shared account does not. */
+export const refuseDemo: RequestHandler = (req, _res, next) => {
+  if (currentUser(req).demo) throw demoOnly();
   next();
 };
 

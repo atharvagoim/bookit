@@ -1,12 +1,15 @@
 import { eq } from 'drizzle-orm';
 import type { Executor } from '../../db/client.js';
 import { profiles } from '../../db/schema.js';
+import { isDemo } from '../auth/demo.js';
 
 export interface AuthenticatedUser {
   id: string;
   name: string;
   email: string;
   role: 'customer' | 'admin';
+  /** One of the shared demo accounts, which cannot change themselves or the events. */
+  demo?: true;
 }
 
 export async function findUserById(
@@ -18,5 +21,5 @@ export async function findUserById(
     .from(profiles)
     .where(eq(profiles.id, id))
     .limit(1);
-  return user;
+  return user && isDemo(user.email) ? { ...user, demo: true } : user;
 }

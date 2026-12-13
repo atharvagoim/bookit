@@ -16,6 +16,8 @@ export const unauthorized = (code = 'UNAUTHENTICATED', message = 'Authentication
   new AppError(401, code, message);
 export const forbidden = (message = 'You do not have permission to do that') =>
   new AppError(403, 'FORBIDDEN', message);
+export const demoOnly = () =>
+  new AppError(403, 'DEMO_ACCOUNT', 'This is a shared demo account, so that cannot be changed');
 export const notFound = (resource: string) =>
   new AppError(404, 'NOT_FOUND', `${resource} not found`);
 export const conflict = (code: string, message: string, details?: unknown) =>

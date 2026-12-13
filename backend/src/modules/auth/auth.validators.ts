@@ -17,6 +17,8 @@ export const renameSchema = z.object({ name });
 export const emailChangeSchema = z.object({ email, password: currentPassword });
 export const passwordChangeSchema = z.object({ currentPassword, newPassword });
 
+export const demoSchema = z.object({ role: z.enum(['customer', 'admin']) });
+
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, 'Enter your password').max(72),

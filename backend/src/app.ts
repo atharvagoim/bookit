@@ -9,7 +9,7 @@ import { pinoHttp } from 'pino-http';
 import swaggerUi from 'swagger-ui-express';
 import { parse as parseYaml } from 'yaml';
 import type { Database } from './db/client.js';
-import { authenticate, requireAdmin } from './middleware/authenticate.js';
+import { authenticate, requireAdmin, requireAdminToRead } from './middleware/authenticate.js';
 import { errorHandler, unknownRoute } from './middleware/error-handler.js';
 import type { AuthProvider } from './modules/auth/auth.provider.js';
 import {
@@ -72,6 +72,8 @@ export interface AppDependencies {
   payments?: PaymentGateway;
   /** Sends the booking confirmation. Absent: none is sent. */
   mailer?: Mailer;
+  /** The demo accounts' password. Absent: there is no demo sign-in. */
+  demoPassword?: string;
   /** Requests per window; see `DEFAULT_LIMITS`. */
   rateLimits?: { general: number; auth: number; ai?: number; search?: number; book?: number };
   /** Shared limiter in Redis. Absent: each server limits on its own. */
@@ -104,6 +106,7 @@ export function createApp({
   llm,
   payments,
   mailer,
+  demoPassword,
   rateLimits = DEFAULT_LIMITS,
   limiterFactory,
   cache,
@@ -187,7 +190,7 @@ export function createApp({
   app.use(
     '/api/auth',
     authRoutes(
-      new AuthService(authProvider, db),
+      new AuthService(authProvider, db, demoPassword),
       requireFreshUser,
       limiter('auth', limits.auth),
       // Looser than sign-in: every opened tab asks once.
@@ -225,11 +228,14 @@ export function createApp({
   // For guests: the same answers as above, without an account. /api/events itself stays protected,
   // as the assessment asks, and booking always needs signing in.
   const guests = Router();
-  guests.use(limiter('guest-search', limits.search, MINUTE));
   guests.get('/:id/seats', seatMapHandler(bookings));
   guests.get('/:id/stands', standsHandler(bookings));
   guests.use(eventReadRoutes(events));
-  app.use('/api/public/events', guests);
+  const home = Router();
+  home.get('/banners', bannerList(db, clock));
+  home.get('/recommendations', myRecommendationsHandler(db, clock));
+  home.use('/events', guests);
+  app.use('/api/public', limiter('guest-search', limits.search, MINUTE), home);
   app.use('/api/bookings', requireUser, bookingRoutes(bookings));
 
   const support = Router();
@@ -276,10 +282,16 @@ export function createApp({
     res.json(await events.listAll(parse(adminListSchema, req.query)));
   });
   admin.get('/bookings', async (req, res) => {
-    res.json(await bookings.listAll(parse(paginationSchema, req.query)));
+    const page = await bookings.listAll(parse(paginationSchema, req.query));
+    // Anyone can open the demo, so it never shows who real customers are.
+    const customer = { name: 'Customer', email: 'Hidden in the demo' };
+    res.json(req.user?.demo ? { ...page, data: page.data.map((b) => ({ ...b, customer })) } : page);
   });
-  admin.use(
-    '/ai',
+  // These are POST for their questions but change nothing.
+  app.use(
+    '/api/admin/ai',
+    requireUser,
+    requireAdminToRead,
     aiRoutes(
       {
         content: llm && new EventContentService(llm),

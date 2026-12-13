@@ -31,10 +31,10 @@ export async function bookingProfile(db: Executor, userId: string): Promise<Book
   return { categories, averagePrice: average?.average ?? null };
 }
 
-/** Upcoming events with seats left that the customer has no confirmed booking for. */
+/** Upcoming events with seats left; for a customer, only those they have not booked. */
 export function candidateEvents(
   db: Executor,
-  userId: string,
+  userId: string | undefined,
   { now, budget, limit }: { now: Date; budget?: number; limit: number },
 ): Promise<EventRow[]> {
   return db
@@ -45,18 +45,20 @@ export function candidateEvents(
         gt(events.eventDate, now),
         gt(events.availableSeats, 0),
         budget === undefined ? undefined : lte(events.ticketPrice, budget.toFixed(2)),
-        notExists(
-          db
-            .select({ one: sql`1` })
-            .from(bookings)
-            .where(
-              and(
-                eq(bookings.eventId, events.id),
-                eq(bookings.userId, userId),
-                eq(bookings.status, 'confirmed'),
+        (userId &&
+          notExists(
+            db
+              .select({ one: sql`1` })
+              .from(bookings)
+              .where(
+                and(
+                  eq(bookings.eventId, events.id),
+                  eq(bookings.userId, userId),
+                  eq(bookings.status, 'confirmed'),
+                ),
               ),
-            ),
-        ),
+          )) ||
+          undefined,
       ),
     )
     .orderBy(asc(events.eventDate), asc(events.id))
