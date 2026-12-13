@@ -48,3 +48,16 @@ describe('creating an account', () => {
     );
   });
 });
+
+describe('the card is the screen', () => {
+  it.each(['/login', '/register'])('fills it, with nothing around it, on %s', (path) => {
+    open(path);
+    const card = document.querySelector('[data-auth-card]')!;
+    expect(card.className).toContain('min-h-dvh');
+    expect(card.className).toContain('w-full');
+    expect(card.className).not.toMatch(/rounded|max-w-|border|(^| )(sm:)?p-\d/);
+    // The photograph is the second panel, not a backdrop behind the whole page.
+    const panel = document.querySelector('[data-auth-showcase]')!;
+    expect(panel.querySelector('img[src="/auth/stage.jpg"]')).not.toBeNull();
+  });
+});
