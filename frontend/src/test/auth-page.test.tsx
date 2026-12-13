@@ -85,7 +85,14 @@ describe.each(['/login', '/register'])('the form on %s', (path) => {
     ]) {
       expect(legal.getByRole('link', { name })).toHaveAttribute('href', `/policies/${slug}`);
     }
-    expect(main.getByText(/you agree to the policies below/)).toBeInTheDocument();
+    // Signing up asks for a tick; signing in only says so.
+    if (path === '/register') {
+      expect(
+        main.getByRole('checkbox', { name: 'I agree to the policies below' }),
+      ).not.toBeChecked();
+    } else {
+      expect(main.getByText(/you agree to the policies below/)).toBeInTheDocument();
+    }
     expect(main.getByText(`© ${new Date().getFullYear()} Bookit`)).toBeInTheDocument();
   });
 
@@ -103,5 +110,14 @@ describe.each(['/login', '/register'])('the form on %s', (path) => {
     expect(password).toHaveAttribute('type', 'text');
     await user.click(main.getByRole('button', { name: 'Hide characters' }));
     expect(password).toHaveAttribute('type', 'password');
+  });
+});
+
+describe('the form panel', () => {
+  it('has a curved edge against the photograph', () => {
+    open('/login');
+    expect(document.querySelector('[data-auth-card] section')!.className).toContain(
+      'lg:rounded-r-[2.5rem]',
+    );
   });
 });
