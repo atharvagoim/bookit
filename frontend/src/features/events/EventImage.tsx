@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { apiUrl } from '../../api/client';
 import { imageFor } from '../../lib/artwork';
 import type { Category } from '../../lib/types';
 import { EventArt } from './EventArt';
@@ -10,6 +11,7 @@ export function EventImage({
   category,
   className,
   shape = 'portrait',
+  cover: uploaded,
 }: {
   seed: string;
   /** Helps pick artwork, for example which sport. */
@@ -17,6 +19,8 @@ export function EventImage({
   category: Category;
   className: string;
   shape?: 'wide' | 'portrait';
+  /** The event's uploaded cover, which wins over the built-in artwork. */
+  cover?: string | null;
 }) {
   const [failed, setFailed] = useState(false);
   // Posters and photos come in several shapes; every cover is shown as 2:3.
@@ -26,7 +30,7 @@ export function EventImage({
   }
   return (
     <img
-      src={imageFor(seed, category, name)}
+      src={uploaded ? apiUrl(uploaded) : imageFor(seed, category, name)}
       alt=""
       loading="lazy"
       onError={() => setFailed(true)}

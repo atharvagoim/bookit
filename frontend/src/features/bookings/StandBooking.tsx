@@ -54,6 +54,7 @@ export function StandBooking({ event }: { event: EventDetails }) {
       <section aria-label="Match" className="panel p-5 lg:col-start-1 lg:row-start-1">
         <div className="flex gap-4 lg:block">
           <EventImage
+            cover={event.cover}
             seed={event.eventCode}
             name={event.name}
             category={event.category}

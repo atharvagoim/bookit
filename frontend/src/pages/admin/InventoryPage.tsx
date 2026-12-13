@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/endpoints';
 import { Dialog } from '../../components/Dialog';
@@ -81,11 +81,23 @@ function ActionDialog({
 
 export function InventoryPage() {
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  // Asked for once the typing pauses, not at every letter.
+  const [term, setTerm] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setTerm(search.trim());
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
   const [action, setAction] = useState<Action | null>(null);
   const [message, setMessage] = useState('');
   const events = useQuery({
-    queryKey: ['events', 'admin', page],
-    queryFn: () => api.adminEvents(page),
+    queryKey: ['events', 'admin', page, term],
+    queryFn: () => api.adminEvents(page, term),
+    // The last list stays while the next one is fetched.
+    placeholderData: keepPreviousData,
   });
 
   return (
@@ -97,6 +109,14 @@ export function InventoryPage() {
         </Link>
       </div>
       <AdminNav />
+      <input
+        type="search"
+        aria-label="Search inventory"
+        placeholder="Search by name or event code"
+        className="input mb-4 max-w-md"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
       {message && (
         <div className="mb-4">
           <Notice tone="success">{message}</Notice>
@@ -108,8 +128,10 @@ export function InventoryPage() {
       ) : events.isError ? (
         <ErrorState error={events.error} onRetry={() => void events.refetch()} />
       ) : events.data.data.length === 0 ? (
-        <EmptyState title="No events yet">
-          <p>Create the first one to start selling tickets.</p>
+        <EmptyState title={term ? 'No events match' : 'No events yet'}>
+          <p>
+            {term ? 'Try another name or code.' : 'Create the first one to start selling tickets.'}
+          </p>
         </EmptyState>
       ) : (
         <>

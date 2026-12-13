@@ -24,6 +24,8 @@ export interface Session {
 }
 
 export interface EventSummary {
+  /** The address of an uploaded cover, if there is one. */
+  cover?: string | null;
   id: string;
   eventCode: string;
   name: string;

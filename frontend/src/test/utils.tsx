@@ -26,7 +26,7 @@ export function mockApi(routes: Record<string, Reply | ((call: Call) => Reply)>)
     const call: Call = {
       method: init.method ?? 'GET',
       path: pathname + search,
-      body: init.body ? JSON.parse(String(init.body)) : undefined,
+      body: typeof init.body === 'string' ? JSON.parse(init.body) : (init.body ?? undefined),
       headers: init.headers as Record<string, string>,
     };
     calls.push(call);

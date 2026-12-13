@@ -136,8 +136,13 @@ export const api = {
   cancelBooking: (id: string) =>
     unwrap(request<Data<Booking>>(`/api/bookings/${id}/cancel`, { method: 'POST' })),
 
-  adminEvents: (page: number) =>
-    request<Page<EventDetails>>(`/api/admin/events?page=${page}&limit=20`),
+  adminEvents: (page: number, q = '') =>
+    request<Page<EventDetails>>(
+      `/api/admin/events?page=${page}&limit=20${q ? `&q=${encodeURIComponent(q)}` : ''}`,
+    ),
+  setCover: (id: string, file: File) =>
+    request<void>(`/api/events/${id}/cover`, { method: 'PUT', file }),
+  removeCover: (id: string) => request<void>(`/api/events/${id}/cover`, { method: 'DELETE' }),
   recommendEvents: (body: { budget?: number; notes?: string }) =>
     unwrap(request<Data<Recommendations>>('/api/recommendations', { method: 'POST', body })),
   generateInsights: (days: number) =>

@@ -53,6 +53,7 @@ export function MyBookingsPage() {
           {bookings.data.map((booking) => (
             <li key={booking.id} className="panel flex flex-col overflow-hidden sm:flex-row">
               <EventImage
+                cover={booking.event.cover}
                 seed={booking.event.eventCode}
                 name={booking.event.name}
                 category={booking.event.category}

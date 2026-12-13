@@ -14,6 +14,7 @@ export function EventCard({ event }: { event: EventDetails }) {
     <article className="group relative flex flex-col">
       <div className="bg-ink relative overflow-hidden rounded-xl">
         <EventImage
+          cover={event.cover}
           seed={event.eventCode}
           name={event.name}
           category={event.category}

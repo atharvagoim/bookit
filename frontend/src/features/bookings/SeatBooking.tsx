@@ -188,6 +188,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
         {/* Side by side on a phone, so the hall is not pushed off the screen. */}
         <div className="flex gap-4 lg:block">
           <EventImage
+            cover={event.cover}
             seed={event.eventCode}
             name={event.name}
             category={event.category}

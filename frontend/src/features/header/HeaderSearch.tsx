@@ -99,6 +99,7 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
                   className="hover:bg-line/60 focus:bg-line/60 flex items-center gap-3 rounded-xl p-2"
                 >
                   <EventImage
+                    cover={event.cover}
                     seed={event.eventCode}
                     name={event.name}
                     category={event.category}
