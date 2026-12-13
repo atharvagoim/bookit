@@ -76,8 +76,10 @@ export function BannerCarousel({ banners }: { banners: Slide[] }) {
                 aria-hidden={away !== 0 || undefined}
                 inert={away !== 0}
                 style={{ transform: `translateX(calc(${away * 100}% + ${away * 0.75}rem))` }}
-                className={`col-start-1 row-start-1 min-w-0 transition-[transform,opacity,visibility] duration-700 ease-in-out ${
-                  away === 0 ? '' : 'invisible opacity-60 lg:visible'
+                className={`col-start-1 row-start-1 min-w-0 transition-[transform,opacity,visibility,scale] duration-700 ease-in-out ${
+                  away === 0
+                    ? ''
+                    : `invisible opacity-60 lg:visible lg:scale-[0.82] ${away < 0 ? 'origin-right' : 'origin-left'}`
                 }`}
               >
                 <BannerSlide event={event} image={image} />

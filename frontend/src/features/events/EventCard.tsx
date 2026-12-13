@@ -12,7 +12,7 @@ import { EventImage } from './EventImage';
 export function EventCard({ event }: { event: EventDetails }) {
   const badge = availabilityBadge(event);
   return (
-    <article className="group relative flex flex-col">
+    <article className="lift group relative flex flex-col">
       <div className="bg-night relative overflow-hidden rounded-xl">
         <EventImage
           cover={event.cover}

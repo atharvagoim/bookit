@@ -38,7 +38,9 @@ export function AppLayout() {
   if (signingIn) {
     return (
       <main id="main">
-        <Outlet />
+        <div key={pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
     );
   }
@@ -82,7 +84,9 @@ export function AppLayout() {
         </header>
       )}
       <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
-        <Outlet />
+        <div key={pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
       <Footer />
       <AskAiButton key={session?.user.id ?? 'guest'} />

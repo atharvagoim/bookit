@@ -83,7 +83,7 @@
     @apply inline-flex items-center rounded-full border border-current px-3 py-0.5 text-xs font-semibold;
   }
   .input {
-    @apply border-line focus:border-ink min-h-11 w-full rounded-xl border bg-card px-3.5 text-base;
+    @apply border-line focus:border-brand min-h-11 w-full rounded-xl border bg-card px-3.5 text-base;
   }
   .panel {
     @apply border-line rounded-2xl border bg-card;
@@ -196,4 +196,117 @@ dialog::backdrop {
   --color-flame-dark: #ff9b8c;
   color: #ffffff;
   color-scheme: dark;
+}
+
+/* A selected box is ringed in purple, whatever it sits on. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.dark-surface input:focus-visible,
+.dark-surface select:focus-visible,
+.dark-surface textarea:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 0;
+  border-color: var(--color-brand);
+}
+
+/* Movement. None of it holds its last frame, so nothing is left transformed: a leftover transform
+   would trap the full-screen bill inside its page. All of it stops for "reduce motion", above. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    translate: 0 40px;
+    opacity: 0;
+  }
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+.page-enter {
+  animation: fade-up 0.4s ease-out;
+}
+
+/* One after another, down a list or across a grid. */
+.stagger > * {
+  animation: fade-up 0.45s ease-out backwards;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 240ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 300ms;
+}
+.stagger > :nth-child(n + 7) {
+  animation-delay: 360ms;
+}
+
+.lift {
+  transition:
+    translate 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.lift:hover {
+  translate: 0 -4px;
+}
+
+.pop-in {
+  animation: pop-in 0.18s ease-out;
+}
+
+dialog[open] {
+  animation: pop-in 0.22s ease-out;
+}
+
+[role='dialog']:not(dialog) {
+  animation: slide-up 0.3s ease-out;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled):active {
+  scale: 0.96;
+}
+
+/* A seat jumps as it is picked. */
+[role='group'][aria-label='Seats'] button[aria-pressed='true'] {
+  animation: pop-in 0.25s ease-out;
+}
+
+[data-auth-card] section > div {
+  animation: fade-up 0.55s ease-out;
+}
+[data-auth-showcase] img {
+  animation: float 5s ease-in-out infinite;
+}
+
+[data-booking-header] li[aria-current='step'] > span[aria-hidden='true'] {
+  animation: pop-in 0.5s ease-out;
 }

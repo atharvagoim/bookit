@@ -17,11 +17,11 @@ export function SupportPage() {
         <p className="text-muted mt-1">Answers about your bookings, our policies and events.</p>
       </header>
 
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="stagger grid gap-3 sm:grid-cols-2">
         {PLACES.map(({ name, to, icon, about }) => (
           <li
             key={to}
-            className="panel hover:border-ink/25 relative flex items-center gap-3 p-4 transition-shadow hover:shadow-md"
+            className="lift panel hover:border-ink/25 relative flex items-center gap-3 p-4 hover:shadow-md"
           >
             <span className="bg-brand/10 text-brand grid size-10 shrink-0 place-items-center rounded-xl text-lg">
               <Icon name={icon} />

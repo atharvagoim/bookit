@@ -55,7 +55,7 @@ export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => 
       {open && (
         <div
           id={panelId}
-          className="border-line absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border bg-card p-2 shadow-xl"
+          className="border-line absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border bg-card p-2 shadow-xl pop-in"
         >
           <Link to="/account" className={`${item} border-line mb-1 border-b`} onClick={close}>
             <Icon name="user" className="mr-1.5" />

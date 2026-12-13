@@ -54,13 +54,13 @@ export function MyBookingsPage() {
           </Link>
         </EmptyState>
       ) : (
-        <ul className="space-y-3">
+        <ul className="stagger space-y-3">
           {bookings.data.map((booking) => {
             const cancelled = booking.status === 'cancelled';
             return (
               <li
                 key={booking.id}
-                className="panel hover:border-ink/25 relative flex items-center gap-4 p-3 transition-shadow hover:shadow-md"
+                className="lift panel hover:border-ink/25 relative flex items-center gap-4 p-3 hover:shadow-md"
               >
                 <EventImage
                   cover={booking.event.cover}
