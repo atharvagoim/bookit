@@ -301,3 +301,8 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
   page. Checked in a browser at 320px, 390px and 1280px.
 - The stage photograph in `public/auth` was supplied by the project owner; its rights are not
   recorded and should be confirmed before a public deployment.
+
+## Full-width booking header
+
+- **RED:** three header tests failed; **GREEN:** frontend 475 passed, checked in a browser at 390px
+  and 1280px with no sideways scrolling.
