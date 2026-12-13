@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
 import { api } from '../api/endpoints';
 import { sessionStore } from '../api/session-store';
 import { Field } from '../components/Field';
+import { Icon } from '../components/Icon';
 import { LogoImage } from '../features/header/Logo';
 import { Notice } from '../components/states';
 import { useSession } from '../features/auth/useSession';
@@ -26,6 +27,54 @@ function useReturnPath() {
 }
 
 const TAGLINE = 'Find it, book it, be there.';
+
+const POLICIES = [
+  ['Terms of use', 'terms-of-use'],
+  ['Privacy policy', 'privacy'],
+  ['Booking policy', 'booking'],
+  ['Refunds', 'cancellation-and-refunds'],
+];
+
+/** A password box that can show what is being typed. */
+function PasswordField({ error, ...input }: { error?: string } & ComponentProps<'input'>) {
+  const [shown, setShown] = useState(false);
+  return (
+    <Field
+      label="Password"
+      error={error}
+      icon="lock"
+      after={
+        <button
+          type="button"
+          // Not called "password": that is the name of the box beside it.
+          aria-label={shown ? 'Hide characters' : 'Show characters'}
+          onClick={() => setShown(!shown)}
+          className="text-muted absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full hover:text-white"
+        >
+          <Icon name={shown ? 'eyeOff' : 'eye'} />
+        </button>
+      }
+    >
+      <input {...input} className="input pr-12 pl-10" type={shown ? 'text' : 'password'} />
+    </Field>
+  );
+}
+
+function Legal() {
+  return (
+    <footer className="text-muted mt-8 border-t border-white/10 pt-5 text-center text-xs">
+      <p>By continuing you agree to the policies below.</p>
+      <nav aria-label="Legal" className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+        {POLICIES.map(([name, slug]) => (
+          <Link key={slug} to={`/policies/${slug}`} className="underline hover:text-white">
+            {name}
+          </Link>
+        ))}
+      </nav>
+      <p className="mt-3">© {new Date().getFullYear()} Bookit</p>
+    </footer>
+  );
+}
 
 const HomeLogo = ({ className }: { className: string }) => (
   <Link to="/" aria-label="Bookit home" className="inline-block">
@@ -54,6 +103,7 @@ function Layout({ title, about, children }: { title: string; about: string; chil
           </h1>
           <p className="text-muted mt-1 mb-6 text-sm">{about}</p>
           {children}
+          <Legal />
         </div>
       </section>
       <aside
@@ -94,17 +144,20 @@ export function LoginPage() {
         className="space-y-4"
         onSubmit={form.handleSubmit((values) => login.mutate(values))}
       >
-        <Field label="Email" error={errors.email?.message}>
-          <input className="input" type="email" autoComplete="email" {...form.register('email')} />
-        </Field>
-        <Field label="Password" error={errors.password?.message}>
+        <Field label="Email" icon="mail" error={errors.email?.message}>
           <input
-            className="input"
-            type="password"
-            autoComplete="current-password"
-            {...form.register('password')}
+            className="input pl-10"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            {...form.register('email')}
           />
         </Field>
+        <PasswordField
+          error={errors.password?.message}
+          autoComplete="current-password"
+          {...form.register('password')}
+        />
         {login.isError && <Notice tone="error">{login.error.message}</Notice>}
         <button type="submit" className="btn-primary w-full" disabled={login.isPending}>
           {login.isPending ? 'Signing in…' : 'Sign in'}
@@ -160,35 +213,28 @@ export function RegisterPage() {
         className="space-y-4"
         onSubmit={form.handleSubmit((values) => register.mutate(values))}
       >
-        <Field label="Full name" error={errors.name?.message}>
-          <input className="input" autoComplete="name" {...form.register('name')} />
+        <Field label="Full name" icon="user" error={errors.name?.message}>
+          <input className="input pl-10" autoComplete="name" {...form.register('name')} />
         </Field>
-        <Field label="Email" error={errors.email?.message}>
-          <input className="input" type="email" autoComplete="email" {...form.register('email')} />
-        </Field>
-        <Field label="Password" error={errors.password?.message}>
+        <Field label="Email" icon="mail" error={errors.email?.message}>
           <input
-            className="input"
-            type="password"
-            autoComplete="new-password"
-            {...form.register('password')}
+            className="input pl-10"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            {...form.register('email')}
           />
         </Field>
+        <PasswordField
+          error={errors.password?.message}
+          autoComplete="new-password"
+          placeholder="At least 8 characters"
+          {...form.register('password')}
+        />
         {register.isError && <Notice tone="error">{register.error.message}</Notice>}
         <button type="submit" className="btn-primary w-full" disabled={register.isPending}>
           {register.isPending ? 'Creating account…' : 'Create account'}
         </button>
-        <p className="text-muted text-center text-xs">
-          By creating an account you agree to our{' '}
-          <Link to="/policies/terms-of-use" className="underline">
-            Terms of use
-          </Link>{' '}
-          and{' '}
-          <Link to="/policies/privacy" className="underline">
-            Privacy policy
-          </Link>
-          .
-        </p>
       </form>
       <p className="text-muted mt-6 text-center text-sm">
         Already registered?{' '}
