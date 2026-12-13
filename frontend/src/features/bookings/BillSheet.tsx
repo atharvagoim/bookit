@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useEffect, type ReactNode } from 'react';
 import { useSession } from '../auth/useSession';
 import { LogoImage } from '../header/Logo';
@@ -63,9 +64,10 @@ export function BillSheet({
           <button
             type="button"
             onClick={onBack}
-            className="bg-ink hover:bg-ink/85 min-h-11 cursor-pointer rounded-full px-6 text-sm font-semibold text-white"
+            aria-label="Back"
+            className="text-ink hover:bg-ink/5 -ml-2 inline-grid size-11 cursor-pointer place-items-center rounded-full text-2xl"
           >
-            Back
+            <Icon name="back" />
           </button>
         </header>
 
@@ -79,7 +81,10 @@ export function BillSheet({
           <div className="space-y-6">
             <div className="grid gap-4 text-sm sm:grid-cols-2">
               <div>
-                <p className="text-muted text-xs font-bold tracking-widest uppercase">Billed to</p>
+                <p className="text-muted text-xs font-bold tracking-widest uppercase">
+                  <Icon name="user" className="mr-1.5" />
+                  Billed to
+                </p>
                 <p className="font-semibold">{user?.name}</p>
                 <p className="text-muted break-all">{user?.email}</p>
               </div>
@@ -130,7 +135,10 @@ export function BillSheet({
               aria-label="Coupons and offers"
               className="border-line rounded-xl border border-dashed p-4"
             >
-              <p className="text-sm font-bold">Coupons and offers</p>
+              <p className="text-sm font-bold">
+                <Icon name="tag" className="mr-1.5" />
+                Coupons and offers
+              </p>
               <p className="text-muted text-sm">No coupons are available right now.</p>
             </section>
           </div>

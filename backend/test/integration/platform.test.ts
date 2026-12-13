@@ -35,6 +35,10 @@ describe('platform behaviour', () => {
         signIn: () => Promise.reject(new Error('unused')),
         refresh: () => Promise.reject(new Error('unused')),
         signOut: () => Promise.reject(new Error('unused')),
+        rename: () => Promise.reject(new Error('unused')),
+        changeEmail: () => Promise.reject(new Error('unused')),
+        changePassword: () => Promise.reject(new Error('unused')),
+        signOutEverywhere: () => Promise.reject(new Error('unused')),
       },
     });
     const res = await broken

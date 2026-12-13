@@ -1,12 +1,13 @@
+import { Icon } from '../../components/Icon';
 import { Link, useLocation } from 'react-router';
 import { CategoryMenu } from './CategoryMenu';
 import { eventsUrl, useCity } from './useCity';
 
 const LINKS = [
-  { label: 'Events', category: undefined },
-  { label: 'Concerts', category: 'concert' },
-  { label: 'Sports', category: 'sports' },
-  { label: 'Movies', category: 'theatre' },
+  { label: 'Events', category: undefined, icon: 'calendar' },
+  { label: 'Concerts', category: 'concert', icon: 'music' },
+  { label: 'Sports', category: 'sports', icon: 'trophy' },
+  { label: 'Movies', category: 'theatre', icon: 'film' },
 ] as const;
 
 /** All events and the main categories. The chosen city is carried into every link. */
@@ -17,7 +18,7 @@ export function TopNav({ className = '' }: { className?: string }) {
 
   return (
     <nav aria-label="Browse" className={`flex flex-wrap items-center gap-x-6 gap-y-1 ${className}`}>
-      {LINKS.map(({ label, category }) => {
+      {LINKS.map(({ label, category, icon }) => {
         const active = location.pathname === '/events' && chosen === (category ?? '');
         const link = (
           <Link
@@ -28,6 +29,8 @@ export function TopNav({ className = '' }: { className?: string }) {
               active ? 'border-brand text-ink' : 'text-ink/70 hover:text-ink border-transparent'
             }`}
           >
+            {/* Left out on the narrowest phones, to keep the bar on one line. */}
+            <Icon name={icon} className="mr-1.5 max-[380px]:hidden" />
             {label}
           </Link>
         );

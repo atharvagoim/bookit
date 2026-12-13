@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useId } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { cityStore } from '../../api/city-store';
@@ -40,6 +41,7 @@ export function CitySelect() {
         aria-controls={listId}
         className="text-brand flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-1 text-sm font-semibold"
       >
+        <Icon name="pin" />
         {shown}
         <svg viewBox="0 0 12 8" className="w-2" aria-hidden="true">
           <path

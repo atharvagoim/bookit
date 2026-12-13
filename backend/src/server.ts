@@ -5,6 +5,7 @@ import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { createRedis } from './config/redis.js';
 import { createDatabase, poolOverloaded, sslOptions } from './db/client.js';
+import { smtpMailer } from './modules/mail/mailer.js';
 import { GroqProvider } from './modules/ai/groq.provider.js';
 import { SupabaseAuthProvider } from './modules/auth/supabase-auth.provider.js';
 import { createSupabaseTokenVerifier } from './modules/auth/token-verifier.js';
@@ -29,6 +30,7 @@ const app = createApp({
     env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET
       ? new RazorpayGateway(env.RAZORPAY_KEY_ID, env.RAZORPAY_KEY_SECRET)
       : new MockPaymentGateway(),
+  mailer: env.SMTP_URL && env.MAIL_FROM ? smtpMailer(env.SMTP_URL, env.MAIL_FROM) : undefined,
   logger,
   corsOrigins: env.CORS_ORIGINS,
   trustProxy: env.TRUST_PROXY,

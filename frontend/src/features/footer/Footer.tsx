@@ -1,9 +1,11 @@
+import { Icon, type IconName } from '../../components/Icon';
 import { Link } from 'react-router';
 import { LogoImage } from '../header/Logo';
 
-const COLUMNS: { title: string; links: [label: string, to: string][] }[] = [
+const COLUMNS: { title: string; icon: IconName; links: [label: string, to: string][] }[] = [
   {
     title: 'Explore',
+    icon: 'compass',
     links: [
       ['All events', '/events'],
       ['Concerts', '/events?category=concert'],
@@ -16,6 +18,7 @@ const COLUMNS: { title: string; links: [label: string, to: string][] }[] = [
   },
   {
     title: 'Your account',
+    icon: 'user',
     links: [
       ['My bookings', '/bookings'],
       ['For you', '/recommendations'],
@@ -24,6 +27,7 @@ const COLUMNS: { title: string; links: [label: string, to: string][] }[] = [
   },
   {
     title: 'Policies',
+    icon: 'shield',
     links: [
       ['Booking', '/policies/booking'],
       ['Cancellation and refunds', '/policies/cancellation-and-refunds'],
@@ -37,7 +41,7 @@ const COLUMNS: { title: string; links: [label: string, to: string][] }[] = [
 
 export function Footer() {
   return (
-    <footer className="dark-surface bg-ink mt-16 text-white">
+    <footer className="dark-surface bg-night mt-16 text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="sm:col-span-3 lg:col-span-1">
           <LogoImage alt="Bookit" className="h-14" />
@@ -49,6 +53,7 @@ export function Footer() {
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <p className="mb-3 text-xs font-bold tracking-widest text-white/50 uppercase">
+              <Icon name={column.icon} className="mr-1.5" />
               {column.title}
             </p>
             <ul className="space-y-2 text-sm">

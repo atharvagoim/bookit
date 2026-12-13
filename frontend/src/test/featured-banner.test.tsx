@@ -29,7 +29,7 @@ describe('the wide banner on the home page', () => {
     expect(link).toHaveAttribute('href', '/events/g1');
     expect(link).toHaveTextContent('Beach, Goa');
     expect(link).toHaveTextContent('From ₹999');
-    expect(link).toHaveTextContent('Book now');
+    expect(link).not.toHaveTextContent('Book now');
     const heading = screen.getByRole('heading', { level: 1 });
     expect(banner()!.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });

@@ -57,7 +57,7 @@ export function useAssistantChat() {
 
 function Reply({ reply, onNavigate }: { reply: AssistantReply; onNavigate?: () => void }) {
   return (
-    <div className="space-y-2 rounded-2xl bg-white/80 p-3 text-sm">
+    <div className="space-y-2 rounded-2xl bg-card/80 p-3 text-sm">
       <p className="whitespace-pre-line">{reply.answer}</p>
       {reply.events.length > 0 && (
         <ul className="space-y-1.5">
@@ -66,7 +66,7 @@ function Reply({ reply, onNavigate }: { reply: AssistantReply; onNavigate?: () =
               <Link
                 to={`/events/${event.id}`}
                 onClick={onNavigate}
-                className="border-line hover:border-brand block rounded-xl border bg-white p-2"
+                className="border-line hover:border-brand block rounded-xl border bg-card p-2"
               >
                 <span className="block font-semibold">{event.name}</span>
                 <span className="text-muted block text-xs">
@@ -110,13 +110,17 @@ export function AssistantChat({
   submitLabel,
   autoFocus,
   onNavigate,
+  variant = 'panel',
 }: {
   chat: ReturnType<typeof useAssistantChat>;
   label: string;
   submitLabel: string;
   autoFocus?: boolean;
   onNavigate?: () => void;
+  /** The floating panel is glassy and tight; a page of its own is a plain, roomy form. */
+  variant?: 'panel' | 'page';
 }) {
+  const page = variant === 'page';
   const { exchanges, draft, setDraft, problem, asking, ask } = chat;
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -140,13 +144,18 @@ export function AssistantChat({
     <>
       <div className="min-h-0 space-y-3 overflow-y-auto" aria-live="polite">
         {exchanges.length === 0 && !asking.isPending && (
-          <div className="flex flex-wrap gap-2">
+          <div className={page ? 'grid gap-2 sm:grid-cols-2' : 'flex flex-wrap gap-2'}>
+            {page && <p className="text-sm font-semibold sm:col-span-2">Common questions</p>}
             {SUGGESTIONS.map((suggestion) => (
               <button
                 key={suggestion}
                 type="button"
                 onClick={() => ask(suggestion)}
-                className="border-brand/30 text-brand cursor-pointer rounded-full border bg-white/80 px-3 py-1.5 text-xs font-semibold hover:bg-white"
+                className={
+                  page
+                    ? 'border-line hover:border-brand cursor-pointer rounded-xl border px-4 py-3 text-left text-sm font-medium'
+                    : 'border-brand/30 text-brand bg-card/80 hover:bg-card cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold'
+                }
               >
                 {suggestion}
               </button>
@@ -166,13 +175,13 @@ export function AssistantChat({
       </div>
 
       <form onSubmit={submit} className="mt-3 space-y-2">
-        <label htmlFor={boxId} className="sr-only">
+        <label htmlFor={boxId} className={page ? 'block text-sm font-semibold' : 'sr-only'}>
           {label}
         </label>
         <textarea
           ref={box}
           id={boxId}
-          rows={2}
+          rows={page ? 3 : 2}
           maxLength={500}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -182,18 +191,31 @@ export function AssistantChat({
             ask(draft);
           }}
           placeholder="Find events or ask about policies"
-          className="focus:border-brand w-full resize-none rounded-2xl border border-black/10 bg-white/80 px-3 py-2 text-sm outline-none"
+          className={
+            page
+              ? 'input resize-none py-2.5'
+              : 'focus:border-brand w-full resize-none rounded-2xl border border-ink/10 bg-card/80 px-3 py-2 text-sm outline-none'
+          }
         />
         {(problem || asking.isError) && (
           <Notice tone="error">{problem ?? asking.error?.message}</Notice>
         )}
-        <button
-          type="submit"
-          disabled={asking.isPending}
-          className="btn text-brand from-white/85 via-white/70 to-brand/30 w-full rounded-full border border-white/70 bg-linear-to-br shadow-lg ring-1 shadow-black/15 ring-black/10 backdrop-blur-xl backdrop-saturate-200 transition-transform hover:scale-[1.02]"
-        >
-          {asking.isPending ? 'Thinking…' : submitLabel}
-        </button>
+        {page ? (
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-muted text-xs">Press Enter to send</p>
+            <button type="submit" disabled={asking.isPending} className="btn-primary px-8">
+              {asking.isPending ? 'Thinking…' : submitLabel}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="submit"
+            disabled={asking.isPending}
+            className="btn text-brand from-card/85 via-white/70 to-brand/30 w-full rounded-full border border-ink/10 bg-linear-to-br shadow-lg ring-1 shadow-black/15 ring-black/10 backdrop-blur-xl backdrop-saturate-200 transition-transform hover:scale-[1.02]"
+          >
+            {asking.isPending ? 'Thinking…' : submitLabel}
+          </button>
+        )}
       </form>
     </>
   );

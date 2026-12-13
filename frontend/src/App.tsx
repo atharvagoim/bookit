@@ -14,6 +14,7 @@ import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { EventDetailPage } from './pages/EventDetailPage';
 import { EventsPage } from './pages/EventsPage';
 import { HomePage } from './pages/HomePage';
+import { AccountPage } from './pages/AccountPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { PoliciesPage, PolicyPage } from './pages/PolicyPages';
 import { RecommendationsPage } from './pages/RecommendationsPage';
@@ -43,6 +44,7 @@ export function App() {
           <Route element={<RequireUser />}>
             <Route path="events" element={<EventsPage />} />
             <Route path="events/:id" element={<EventDetailPage />} />
+            <Route path="account" element={<AccountPage />} />
             <Route path="bookings" element={<MyBookingsPage />} />
             <Route path="recommendations" element={<RecommendationsPage />} />
             <Route path="support" element={<SupportPage />} />

@@ -20,3 +20,16 @@ describe('signed-in home page heading', () => {
     expect(headings[0]!.closest('section')!.querySelector('article')).not.toBeNull();
   });
 });
+
+describe('the headings on the home page', () => {
+  it('are modest in size', async () => {
+    signIn();
+    mockApi({ 'GET /api/events': page([anEvent()]) });
+    renderApp('/');
+    const heading = await screen.findByRole('heading', {
+      name: 'What’s happening across India?',
+    });
+    expect(heading.className).toContain('text-2xl');
+    expect(heading.className).toContain('sm:text-3xl');
+  });
+});

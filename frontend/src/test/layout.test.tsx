@@ -104,7 +104,7 @@ describe('on a phone', () => {
   it('does not call an empty order free', async () => {
     await openHall();
     const total = screen.getByRole('status', { name: 'Total price' });
-    expect(total).toHaveTextContent('—');
+    expect(total.textContent).toBe(''); // no dash either
     expect(total).not.toHaveTextContent('Free');
   });
 
@@ -131,7 +131,7 @@ describe('on a phone', () => {
     });
     renderApp('/');
     const heading = await screen.findByRole('heading', { level: 1 });
-    expect(heading.className).toContain('text-4xl');
+    expect(heading.className).toContain('text-2xl');
     expect(heading.parentElement!.className).toContain('flex-wrap');
   });
 

@@ -34,7 +34,7 @@ export function AppLayout() {
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <a
         href="#main"
-        className="bg-ink sr-only z-10 p-3 text-white focus:not-sr-only focus:absolute"
+        className="bg-ink sr-only z-10 p-3 text-paper focus:not-sr-only focus:absolute"
       >
         Skip to content
       </a>

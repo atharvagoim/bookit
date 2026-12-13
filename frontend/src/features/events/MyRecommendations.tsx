@@ -15,7 +15,7 @@ export function MyRecommendations() {
 
   return (
     <section aria-labelledby="my-recommendations" className="mt-12">
-      <h2 id="my-recommendations" className="text-3xl whitespace-nowrap sm:text-5xl">
+      <h2 id="my-recommendations" className="text-2xl whitespace-nowrap sm:text-3xl">
         My recommendations
       </h2>
       <p className="text-muted mt-1 mb-5 text-sm">

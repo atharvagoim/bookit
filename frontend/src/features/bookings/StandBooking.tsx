@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
@@ -48,7 +49,7 @@ export function StandBooking({ event }: { event: EventDetails }) {
   const stand = map.data?.stands.find((s) => s.code === code && s.available > 0);
   const most = stand ? Math.min(stand.available, MAX_TICKETS) : 0;
   const tickets = Math.min(wanted, most);
-  const total = stand ? formatMoney(multiplyMoney(stand.price, tickets)) : '—';
+  const total = stand ? formatMoney(multiplyMoney(stand.price, tickets)) : '';
   const confirmed = booking.data;
 
   return (
@@ -64,8 +65,14 @@ export function StandBooking({ event }: { event: EventDetails }) {
           />
           <div className="min-w-0">
             <h1 className="text-2xl break-words sm:text-3xl lg:mt-4">{event.name}</h1>
-            <p className="mt-2 text-sm">{formatDate(event.eventDate)}</p>
-            <p className="text-sm">{event.venue}</p>
+            <p className="mt-2 text-sm">
+              <Icon name="calendar" className="mr-1.5" />
+              {formatDate(event.eventDate)}
+            </p>
+            <p className="text-sm">
+              <Icon name="pin" className="mr-1.5" />
+              {event.venue}
+            </p>
           </div>
         </div>
       </section>

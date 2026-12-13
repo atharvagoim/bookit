@@ -2,7 +2,13 @@ import { Router, type Request, type RequestHandler, type Response } from 'expres
 import { AppError } from '../../shared/errors.js';
 import { parse } from '../../shared/validation.js';
 import type { AuthService } from './auth.service.js';
-import { loginSchema, registerSchema } from './auth.validators.js';
+import {
+  emailChangeSchema,
+  loginSchema,
+  passwordChangeSchema,
+  registerSchema,
+  renameSchema,
+} from './auth.validators.js';
 import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from './session-cookie.js';
 import { sessionExpired } from './supabase-auth.provider.js';
 
@@ -52,6 +58,31 @@ export function authRoutes(
     const token = readRefreshCookie(req);
     clearRefreshCookie(req, res);
     if (token) await service.logout(token).catch(() => req.log.warn('Session not revoked'));
+    res.status(204).end();
+  });
+
+  // The account page. Each acts on whoever is signed in, never on an id from the request.
+  const bearer = (req: Request) => req.get('authorization')!.slice('Bearer '.length);
+
+  router.put('/account/name', limiter, authenticate, async (req, res) => {
+    const { name } = parse(renameSchema, req.body);
+    res.json({ data: await service.rename(req.user!.id, bearer(req), name) });
+  });
+
+  router.put('/account/email', limiter, authenticate, async (req, res) => {
+    const { email, password } = parse(emailChangeSchema, req.body);
+    sendSession(req, res, await service.changeEmail({ email: req.user!.email, password }, email));
+  });
+
+  router.put('/account/password', limiter, authenticate, async (req, res) => {
+    const { currentPassword, newPassword } = parse(passwordChangeSchema, req.body);
+    const current = { email: req.user!.email, password: currentPassword };
+    sendSession(req, res, await service.changePassword(current, newPassword));
+  });
+
+  router.post('/account/sign-out-everywhere', limiter, authenticate, async (req, res) => {
+    await service.signOutEverywhere(bearer(req));
+    clearRefreshCookie(req, res);
     res.status(204).end();
   });
 

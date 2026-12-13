@@ -31,6 +31,7 @@ import { SupportService } from './modules/ai/support.service.js';
 import type { LlmProvider } from './modules/ai/llm.provider.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
+import type { Mailer } from './modules/mail/mailer.js';
 import type { PaymentGateway } from './modules/payments/gateway.js';
 import type { TokenVerifier } from './modules/auth/token-verifier.js';
 import {
@@ -66,6 +67,8 @@ export interface AppDependencies {
   llm?: LlmProvider;
   /** Charges for bookings. Absent: they are confirmed without payment. */
   payments?: PaymentGateway;
+  /** Sends the booking confirmation. Absent: none is sent. */
+  mailer?: Mailer;
   /** Requests per window; see `DEFAULT_LIMITS`. */
   rateLimits?: { general: number; auth: number; ai?: number; search?: number; book?: number };
   /** Shared limiter in Redis. Absent: each server limits on its own. */
@@ -95,6 +98,7 @@ export function createApp({
   clock = () => new Date(),
   llm,
   payments,
+  mailer,
   rateLimits = DEFAULT_LIMITS,
   limiterFactory,
   cache,
@@ -199,7 +203,11 @@ export function createApp({
       limiter('ai-search', limits.ai),
     ),
   );
-  eventsRouter.post('/:id/book', limiter('book', limits.book, MINUTE), bookEventHandler(bookings));
+  eventsRouter.post(
+    '/:id/book',
+    limiter('book', limits.book, MINUTE),
+    bookEventHandler(bookings, mailer),
+  );
   eventsRouter.post('/:id/order', limiter('order', limits.book, MINUTE), orderHandler(bookings));
   eventsRouter.get('/:id/seats', seatMapHandler(bookings));
   eventsRouter.get('/:id/stands', standsHandler(bookings));

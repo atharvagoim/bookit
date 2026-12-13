@@ -14,7 +14,7 @@ function Welcome() {
     PHOTOS.find((photo) => photo.category === category)!,
   );
   return (
-    <section className="dark-surface bg-ink relative isolate overflow-hidden rounded-3xl text-white">
+    <section className="dark-surface bg-night relative isolate overflow-hidden rounded-3xl text-white">
       <div aria-hidden="true" className="absolute inset-0 -z-20 grid grid-cols-2 md:grid-cols-4">
         {collage.map((photo) => (
           <img key={photo.src} src={photo.src} alt="" className="size-full min-h-0 object-cover" />
@@ -70,7 +70,7 @@ function Discover() {
 
       <section aria-labelledby="happening">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h1 id="happening" className="text-4xl sm:text-5xl">
+          <h1 id="happening" className="text-2xl sm:text-3xl">
             What’s happening across India?
           </h1>
           <Link to="/events" className="font-semibold underline-offset-4 hover:underline">
@@ -84,7 +84,7 @@ function Discover() {
 
       {more.length > 0 && (
         <section aria-labelledby="more-to-explore" className="mt-12">
-          <h2 id="more-to-explore" className="mb-6 text-3xl whitespace-nowrap sm:text-5xl">
+          <h2 id="more-to-explore" className="mb-6 text-2xl whitespace-nowrap sm:text-3xl">
             More to explore
           </h2>
           <EventRow events={more} />

@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
@@ -91,7 +92,7 @@ function Hall({
                         ? 'border-transparent bg-black/20 text-transparent'
                         : picked
                           ? 'border-brand bg-brand -translate-y-0.5 cursor-pointer text-white shadow-md'
-                          : 'border-brand/40 text-ink/60 hover:border-brand hover:bg-brand/10 cursor-pointer bg-white'
+                          : 'border-brand/40 text-ink/60 hover:border-brand hover:bg-brand/10 cursor-pointer bg-card'
                     }`}
                   >
                     {i + 1}
@@ -182,7 +183,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
     else if (chosen.length < MAX_SEATS) setPicked([...chosen, seat]);
   }
 
-  const total = chosen.length ? formatMoney(multiplyMoney(event.ticketPrice, chosen.length)) : '—';
+  const total = chosen.length ? formatMoney(multiplyMoney(event.ticketPrice, chosen.length)) : '';
   const confirmed = booking.data;
 
   return (
@@ -201,9 +202,15 @@ export function SeatBooking({ event }: { event: EventDetails }) {
             <h1 className="text-xl break-words sm:text-3xl lg:mt-4">{event.name}</h1>
             <dl className="mt-2 space-y-1 text-sm">
               <dt className="sr-only">When</dt>
-              <dd>{formatDate(event.eventDate)}</dd>
+              <dd>
+                <Icon name="calendar" className="mr-1.5" />
+                {formatDate(event.eventDate)}
+              </dd>
               <dt className="sr-only">Where</dt>
-              <dd>{event.venue}</dd>
+              <dd>
+                <Icon name="pin" className="mr-1.5" />
+                {event.venue}
+              </dd>
             </dl>
           </div>
         </div>
@@ -247,7 +254,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
             {event.availableSeats === 0 && <Notice tone="error">This event is sold out.</Notice>}
             <Hall map={map.data} chosen={chosen} onToggle={toggle} />
             <ul className="text-muted mt-4 flex flex-wrap justify-center gap-6 text-sm">
-              <Key label="Available" look="border-ink/60 bg-white" />
+              <Key label="Available" look="border-ink/60 bg-card" />
               <Key label="Selected" look="border-brand bg-brand" />
               <Key label="Unavailable" look="border-transparent bg-black/25" />
             </ul>
@@ -276,7 +283,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
                     setPicked([]);
                     setFull(false);
                   }}
-                  className="size-8 shrink-0 cursor-pointer rounded-full text-xl hover:bg-black/5"
+                  className="size-8 shrink-0 cursor-pointer rounded-full text-xl hover:bg-ink/5"
                 >
                   ×
                 </button>

@@ -33,6 +33,9 @@ function translate(error: AuthError): AppError {
   if (error.code === 'weak_password') {
     return new AppError(400, 'WEAK_PASSWORD', 'Choose a stronger password');
   }
+  if (error.code === 'same_password') {
+    return new AppError(400, 'SAME_PASSWORD', 'Choose a password you are not using now');
+  }
   if (error.status === 429) {
     return new AppError(429, 'RATE_LIMITED', 'Too many attempts. Try again shortly');
   }
@@ -91,5 +94,52 @@ export class SupabaseAuthProvider implements AuthProvider {
     const client = this.createAuthClient();
     const { error } = await client.auth.refreshSession({ refresh_token: refreshToken });
     if (!error) await client.auth.signOut({ scope: 'local' });
+  }
+
+  async rename(accessToken: string, name: string) {
+    const client = await this.signedInClient(accessToken);
+    const { error } = await client.auth.updateUser({ data: { name } });
+    if (error) throw translate(error);
+  }
+
+  async changeEmail(current: Credentials, email: string) {
+    const { client, session } = await this.freshSignIn(current);
+    const { data, error } = await client.auth.updateUser({ email });
+    if (error) throw translate(error);
+    return { session, pending: data.user.email?.toLowerCase() !== email };
+  }
+
+  async changePassword(current: Credentials, password: string) {
+    const { client, session } = await this.freshSignIn(current);
+    const { error } = await client.auth.updateUser({ password });
+    if (error) throw translate(error);
+    const others = await client.auth.signOut({ scope: 'others' });
+    if (others.error) throw translate(others.error);
+    return session;
+  }
+
+  async signOutEverywhere(accessToken: string) {
+    const client = await this.signedInClient(accessToken);
+    const { error } = await client.auth.signOut({ scope: 'global' });
+    if (error) throw translate(error);
+  }
+
+  /** Changing how you sign in takes the current password, so it starts by signing in. */
+  private async freshSignIn(current: Credentials) {
+    const client = this.createAuthClient();
+    const { data, error } = await client.auth.signInWithPassword(current);
+    if (error) throw translate(error);
+    return { client, session: toSession(data.session) };
+  }
+
+  /** A client acting as the caller. The token was checked already, so it is never refreshed. */
+  private async signedInClient(accessToken: string) {
+    const client = this.createAuthClient();
+    const { error } = await client.auth.setSession({
+      access_token: accessToken,
+      refresh_token: 'not-used',
+    });
+    if (error) throw translate(error);
+    return client;
   }
 }

@@ -1,3 +1,4 @@
+import { Icon, type IconName } from '../../components/Icon';
 import { useId } from 'react';
 import { categoryLabel } from '../../lib/format';
 import { CATEGORIES } from '../../lib/types';
@@ -12,12 +13,14 @@ interface Option {
 /** One card of choices. Picking the chosen one again switches it off. */
 function Group({
   title,
+  icon,
   options,
   filters,
   empty,
   onChange,
 }: {
   title: string;
+  icon: IconName;
   options: Option[];
   filters: Filters;
   /** The same fields with nothing chosen. */
@@ -32,6 +35,7 @@ function Group({
     <div role="group" aria-labelledby={titleId} className="panel p-4">
       <div className="mb-3 flex items-center justify-between">
         <p id={titleId} className={`text-sm font-bold ${used ? 'text-brand' : ''}`}>
+          <Icon name={icon} className="mr-1.5" />
           {title}
         </p>
         {used && (
@@ -133,12 +137,14 @@ export function FilterSidebar({
         <Group
           {...shared}
           title="Date"
+          icon="calendar"
           empty={{ from: '', to: '' }}
           options={datePresets().map(({ label, from, to }) => ({ label, values: { from, to } }))}
         />
         <Group
           {...shared}
           title="Categories"
+          icon="grid"
           empty={{ category: '' }}
           options={CATEGORIES.map((category) => ({
             label: categoryLabel(category),
@@ -148,6 +154,7 @@ export function FilterSidebar({
         <Group
           {...shared}
           title="Price"
+          icon="rupee"
           empty={{ minPrice: '', maxPrice: '' }}
           options={PRICE_RANGES.map(({ label, ...values }) => ({ label, values }))}
         />

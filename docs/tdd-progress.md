@@ -221,3 +221,64 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
   cover the new top bar, and were run three times in a row against it.
 - **The 10-ticket cycles.** Their RED and GREEN runs happened in an earlier session and were not
   re-observed here.
+
+## Banner without a "Book now" button
+
+- **RED:** the home banner test now expects no "Book now" text; it failed (1 failed, 4 passed).
+- **GREEN:** the button is gone from both banner layouts; the whole banner is still the link.
+  Frontend: 438 tests passed, with lint, typecheck and format clean.
+
+## Sliding banners
+
+- **RED:** three banner tests failed (neighbours must be there to slide, the same slide element must
+  travel to the middle, and a gap under the top bar); 5 passed.
+- **GREEN:** the banners sit on one track that moves sideways and never rewinds. Frontend: 440 tests
+  passed. A browser screenshot taken mid-slide showed them moving together, with no sideways scroll
+  at 390px or 1280px.
+
+## Tickets on My bookings
+
+- **RED:** four new tests (compact rows; a ticket on tapping one; a different code per booking; no
+  code once cancelled), all failing.
+- **GREEN:** compact rows, and a ticket with the show, date, time, seats, holder, amount, reference
+  and a QR picture. The QR is a mock: nothing can be scanned from it. Frontend: 444 tests passed,
+  with lint, typecheck and format clean; checked in a browser at 390px and 1280px.
+
+## Account settings and dark mode
+
+- **RED:** eight API tests (name, email, password, sign out everywhere) failed, and the account page
+  tests could not load because the page and theme did not exist. One API test was then corrected, in
+  its own commit: a name change follows the sign-in token, not the cookie.
+- **GREEN:** backend 571 passed, frontend 450 passed. Five older tests that described the previous
+  menu and button colours were updated, and one test fake gained the four new methods.
+- **Not verified:** the real Supabase calls. Migration `0006_account_sync.sql` has only been applied
+  to the local test database.
+
+## Banner arrows, the ticket's close button, and booking emails
+
+- **RED:** two frontend tests (no arrows; the ticket opens without focusing Close) failed, and two of
+  four email tests failed (the other two describe what must not happen, so they passed already).
+- **GREEN:** frontend 451 passed, backend 575 passed. Emails are sent over SMTP with `nodemailer`,
+  only when `SMTP_URL` and `MAIL_FROM` are set, and never hold up or undo a booking.
+- **Not verified:** no real email has been sent, because no SMTP account is configured.
+
+## Smaller home page headings
+
+- **RED:** two tests expecting the smaller size failed.
+- **GREEN:** all three section headings are smaller. One older layout test still named the old size
+  and was updated. Frontend: 451 of 452 passed on the full run, and that one passed once updated.
+
+## White, ticket-sized popup
+
+- **RED:** two tests (no box round the ticket; white in either theme) failed; 5 passed.
+- **GREEN:** the popup is the ticket itself. Frontend: 454 passed, with lint and format clean, and
+  checked in a browser at 390px.
+
+## Icons, plain headings, booking rows, Help, back arrow and empty totals
+
+- **Icons:** the icon tests were committed before being run. They were run afterwards against the
+  previous code, where all four failed. The implementation commit for this step is `eb25bed`.
+- **RED then GREEN** for each of the others: headings without icons (2 failing), tidier booking rows
+  and Help page (4), the back arrow and no browse card (5), no dash before anything is chosen (1).
+- Two test mistakes were fixed in their own commits: two icon tests mocked the wrong request, and the
+  arrow test matched a hover style as if it were a background.
