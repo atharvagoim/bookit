@@ -29,13 +29,18 @@ describe('live search in the top bar', () => {
   it('shows matching events as you type, without pressing Enter', async () => {
     const { user, box, list } = await open();
     await user.type(box, 'jaz');
-    const link = await screen.findByRole('link', { name: /Jazz Night/ });
+    // On a busy machine the answer for "ja" can show first, or all of it can be slow, so wait
+    // generously for the one for "jaz".
+    const all = await screen.findByRole(
+      'link',
+      { name: 'See all results for “jaz”' },
+      { timeout: 15_000 },
+    );
+    expect(all).toHaveAttribute('href', '/events?name=jaz');
+    const link = within(list()!).getByRole('link', { name: /Jazz Night/ });
     expect(link).toHaveAttribute('href', '/events/j1');
     // The small cover keeps the 2:3 shape of the others.
     expect(link.querySelector('img')!.className).toContain('h-12 w-8');
-    expect(
-      within(list()!).getByRole('link', { name: 'See all results for “jaz”' }),
-    ).toHaveAttribute('href', '/events?name=jaz');
   });
 
   it('suggests nothing until something is typed', async () => {
