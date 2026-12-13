@@ -70,7 +70,7 @@ describe('the cinema hall on a desktop', () => {
     });
     renderApp('/events/f1');
     const hall = await screen.findByRole('group', { name: 'Seats' });
-    expect(hall.className).toContain('max-w-md');
-    expect(screen.getByText('Screen').parentElement!.className).toContain('max-w-md');
+    expect(hall.className).toContain('max-w-sm');
+    expect(screen.getByText('Screen').parentElement!.className).toContain('max-w-sm');
   });
 });
