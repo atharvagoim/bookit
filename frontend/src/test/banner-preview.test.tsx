@@ -31,8 +31,8 @@ describe('the banner with its neighbours', () => {
     }
     expect(preview('previous').textContent).toContain('Show Three');
     expect(preview('next').textContent).toContain('Show Two');
-    // Narrowed to leave 30% of a neighbour showing on each side.
-    expect(preview('next').parentElement!.className).toContain('lg:w-[62.5%]');
+    // Narrowed, so the neighbours show on each side.
+    expect(preview('next').parentElement!.className).toContain('lg:w-[52%]');
     expect(banner.getByRole('link')).toHaveAttribute('href', '/events/s0');
 
     fireEvent.click(banner.getByRole('button', { name: 'Next banner' }));
