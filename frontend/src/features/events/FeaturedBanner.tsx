@@ -24,7 +24,7 @@ export function FeaturedBanner({ events }: { events: EventDetails[] }) {
     <section aria-label="Featured event" className="mb-6">
       <Link
         to={`/events/${event.id}`}
-        className="dark-surface bg-ink relative isolate flex h-44 items-center gap-4 overflow-hidden rounded-2xl p-4 text-white sm:h-60 sm:gap-8 sm:rounded-3xl sm:p-6 lg:h-72"
+        className="dark-surface bg-ink relative isolate flex aspect-video items-center gap-4 overflow-hidden rounded-2xl p-3 text-white sm:gap-8 sm:rounded-3xl sm:p-8"
       >
         {/* The cover again, blurred, to fill the width behind a tall poster. */}
         <img
