@@ -155,6 +155,10 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Covers and admin search (API)             | 10        | `b053b80`            | `63fce27` | 9 of 10 failed first.                                                                                                           |
 | Covers and admin search (screens)         | 7         | `0ee9fca`            | `4402ace` | All failed first.                                                                                                               |
 | Cropping covers                           | 6         | `02ba04f`            | `e8dcc86` | Drawing is faked in jsdom; it was also checked in a browser.                                                                    |
+| Featured banner                           | 4         | `5afc909`            | `dcee3e9` | 3 of 4 failed first.                                                                                                            |
+| 16:9 banner                               | 1         | `a6ad9e8`            | `92854ad` | Failed first.                                                                                                                   |
+| Banner management (API)                   | 6         | `a275086`            | `b5c0cc6` | All failed first.                                                                                                               |
+| Banner management (screens)               | 8         | `05bb5f7`            | `1a65d58` | All failed first.                                                                                                               |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
