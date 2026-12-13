@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { api } from '../api/endpoints';
 import { sessionStore } from '../api/session-store';
 import { Field } from '../components/Field';
+import { LogoImage } from '../features/header/Logo';
 import { Notice } from '../components/states';
 import { useSession } from '../features/auth/useSession';
 
@@ -24,12 +25,41 @@ function useReturnPath() {
   return state?.from?.startsWith('/') ? state.from : '/events';
 }
 
-function Layout({ title, children }: { title: string; children: ReactNode }) {
+const TAGLINE = 'Find it, book it, be there.';
+
+const HomeLogo = ({ className }: { className: string }) => (
+  <Link to="/" aria-label="Bookit home" className="inline-block">
+    <LogoImage alt="" className={className} />
+  </Link>
+);
+
+/** A stage fills the screen; the form sits on it, with the logo beside it where there is room. */
+function Layout({ title, about, children }: { title: string; about: string; children: ReactNode }) {
   return (
-    <section className="panel mx-auto max-w-md p-8">
-      <h1 className="mb-6 text-3xl font-extrabold">{title}</h1>
-      {children}
-    </section>
+    <div className="dark-surface relative isolate flex min-h-dvh items-center justify-center bg-[#05070f] p-4 sm:p-8">
+      <img src="/auth/stage.jpg" alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
+      <div className="grid w-full max-w-md overflow-hidden rounded-[2rem] border border-white/20 shadow-2xl lg:max-w-4xl lg:grid-cols-[26rem_1fr]">
+        <section className="auth-panel bg-[#101018]/90 p-6 backdrop-blur-xl sm:p-10">
+          <HomeLogo className="-ml-3 h-14" />
+          <p className="text-muted mt-1 text-sm lg:hidden">{TAGLINE}</p>
+          <h1 className="mt-8 font-sans text-2xl font-semibold tracking-normal normal-case [font-stretch:100%]">
+            {title}
+          </h1>
+          <p className="text-muted mt-1 mb-6 text-sm">{about}</p>
+          {children}
+        </section>
+        <aside
+          data-auth-showcase
+          className="hidden flex-col items-center justify-center gap-4 border-l border-white/15 bg-white/5 p-10 text-center text-white lg:flex"
+        >
+          <LogoImage alt="" className="h-28 drop-shadow-2xl" />
+          <p className="font-display text-3xl font-extrabold text-balance drop-shadow-lg">
+            {TAGLINE}
+          </p>
+        </aside>
+      </div>
+    </div>
   );
 }
 
@@ -52,7 +82,7 @@ export function LoginPage() {
   if (session) return <Navigate to={returnPath} replace />;
 
   return (
-    <Layout title="Sign in">
+    <Layout title="Sign in" about="Welcome back. Your tickets are waiting.">
       <form
         noValidate
         className="space-y-4"
@@ -74,9 +104,9 @@ export function LoginPage() {
           {login.isPending ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
-      <p className="text-muted mt-5 text-sm">
+      <p className="text-muted mt-6 text-center text-sm">
         New here?{' '}
-        <Link to="/register" className="text-flame font-semibold">
+        <Link to="/register" className="font-semibold text-white underline">
           Create an account
         </Link>
       </p>
@@ -106,7 +136,7 @@ export function RegisterPage() {
 
   if (register.data?.requiresEmailConfirmation) {
     return (
-      <Layout title="Check your email">
+      <Layout title="Check your email" about="One more step to finish.">
         <p className="text-muted mb-5">
           Confirm your address using the link we sent, then sign in.
         </p>
@@ -118,7 +148,7 @@ export function RegisterPage() {
   }
 
   return (
-    <Layout title="Create your account">
+    <Layout title="Create your account" about="Concerts, movies, sport and more across India.">
       <form
         noValidate
         className="space-y-4"
@@ -142,10 +172,21 @@ export function RegisterPage() {
         <button type="submit" className="btn-primary w-full" disabled={register.isPending}>
           {register.isPending ? 'Creating account…' : 'Create account'}
         </button>
+        <p className="text-muted text-center text-xs">
+          By creating an account you agree to our{' '}
+          <Link to="/policies/terms-of-use" className="underline">
+            Terms of use
+          </Link>{' '}
+          and{' '}
+          <Link to="/policies/privacy" className="underline">
+            Privacy policy
+          </Link>
+          .
+        </p>
       </form>
-      <p className="text-muted mt-5 text-sm">
+      <p className="text-muted mt-6 text-center text-sm">
         Already registered?{' '}
-        <Link to="/login" className="text-flame font-semibold">
+        <Link to="/login" className="font-semibold text-white underline">
           Sign in
         </Link>
       </p>

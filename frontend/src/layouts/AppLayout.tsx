@@ -12,13 +12,14 @@ import { HeaderSearch } from '../features/header/HeaderSearch';
 import { Logo } from '../features/header/Logo';
 import { TopNav } from '../features/header/TopNav';
 
-/** Signing in and managing: pages where the browsing tools are only in the way. */
-const SLIM_HEADER = /^\/(login|register|admin(\/.*)?)$/;
+/** Managing: pages where the browsing tools are only in the way. */
+const SLIM_HEADER = /^\/admin(\/.*)?$/;
 /** Booking has its own header, with the way back and the steps. */
 const BOOKING = /^\/events\/[^/]+$/;
 
 export function AppLayout() {
   const { pathname } = useLocation();
+  const signingIn = pathname === '/login' || pathname === '/register';
   const browsing = !SLIM_HEADER.test(pathname);
   const session = useSession();
   useAutoCity(session?.user.id);
@@ -31,6 +32,15 @@ export function AppLayout() {
     if (sessionStore.remembered()) void api.logout().catch(() => {});
     sessionStore.set(null);
     queryClient.clear();
+  }
+
+  // Signing in and up have the whole screen to themselves.
+  if (signingIn) {
+    return (
+      <main id="main">
+        <Outlet />
+      </main>
+    );
   }
 
   return (
