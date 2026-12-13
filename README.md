@@ -355,7 +355,8 @@ was run with Vercel's CLI and its output started and checked locally.
 3. **Environment variables:** `DATABASE_URL` (the `app_api` one), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
    and the optional ones you use: `GROQ_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
    `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SMTP_URL`, `MAIL_FROM`. Never `MIGRATION_DATABASE_URL`.
-   `TRUST_PROXY`, `DB_POOL_MAX` and `CORS_ORIGINS` have suitable values on Vercel without being set.
+   Do not paste the whole `backend/.env`: `NODE_ENV`, `PORT`, `CORS_ORIGINS`, `TRUST_PROXY` and the two test
+   databases are for your own machine, and would replace the values that suit Vercel.
 4. **Supabase Auth:** set the site URL to the Vercel address.
 5. Open `/health/ready`, `/policies` and `/api/docs`, then sign in and book.
 
