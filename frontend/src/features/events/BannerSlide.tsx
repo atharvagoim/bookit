@@ -18,7 +18,7 @@ export function BannerSlide({ event, image }: { event: EventDetails; image?: str
   return (
     <Link
       to={`/events/${event.id}`}
-      className="dark-surface bg-ink relative isolate flex aspect-video items-center gap-4 overflow-hidden rounded-2xl p-3 text-white sm:gap-8 sm:rounded-3xl sm:px-16 sm:py-8"
+      className="dark-surface bg-ink relative isolate flex aspect-video items-center gap-4 overflow-hidden rounded-2xl p-3 text-white sm:gap-6 sm:rounded-3xl sm:px-16 sm:py-6"
     >
       {image ? (
         <>
@@ -46,7 +46,7 @@ export function BannerSlide({ event, image }: { event: EventDetails; image?: str
             className="h-full w-auto shrink-0 rounded-xl shadow-2xl"
           />
           <span className="min-w-0 flex-1">
-            <span className="font-display line-clamp-2 text-xl font-extrabold sm:text-4xl lg:text-5xl">
+            <span className="font-display line-clamp-2 text-xl font-extrabold sm:text-4xl">
               {event.name}
             </span>
             <span className="mt-1 block truncate text-sm text-white/85 sm:mt-3 sm:text-base">
