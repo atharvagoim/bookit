@@ -335,8 +335,8 @@ failure and switch models; redesign the interface around posters the author supp
 Redis caching and the scaling work; and build the assistant with its policy documents, seat and
 stand maps, the mock payment gateway, persistent sign-in, admin covers and search, and the phone
 layouts. It also ran the database migrations and sample-data changes on the author's Supabase
-project when asked, and merged and pushed branches on request. Every AI-assisted commit carries a
-`Co-authored-by: Claude <AI@users.noreply.github.com>` trailer. The assistant ran the tests and
+project when asked, and merged and pushed branches on request. AI-assisted commits end with a
+co-author trailer naming Claude. The assistant ran the tests and
 reported their output; its claims about what passed should be read against the commit history and
 [docs/test-report.md](docs/test-report.md).
 
