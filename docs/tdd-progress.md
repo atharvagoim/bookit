@@ -349,3 +349,13 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 - **Live search timeouts, the cause:** those tests ran on the photo credits page, whose hundreds of
   links are scanned on every query. They now run on an empty page. Raising the limits had only
   hidden this.
+
+## Admin portal
+
+- **RED:** 5 API tests for the overview and 18 frontend tests failed. **GREEN:** 6 API tests and 517
+  frontend tests passed, and the 4 end-to-end journeys.
+- The chart is one measure on one axis, can be read by pointer or arrow keys, and has a table. Its
+  colour was checked for contrast in light and dark.
+- The journeys failed three times at sign-in with the usual 5 second waits while the machine had
+  about 0.6 GB of memory free. Sign-in measured 0.15 to 0.4 seconds on its own, and all four passed
+  with longer waits. The committed waits were not changed.
