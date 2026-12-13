@@ -23,8 +23,8 @@ describe('the banner with its neighbours', () => {
   it('shows part of the previous and next ones, on laptops and wider only', async () => {
     const banner = await home();
     for (const side of ['previous', 'next'] as const) {
-      expect(preview(side).className).toContain('hidden');
-      expect(preview(side).className).toContain('lg:block');
+      expect(preview(side).className).toContain('invisible');
+      expect(preview(side).className).toContain('lg:visible');
       // Only a glimpse: not something to tab to or to have read out.
       expect(preview(side)).toHaveAttribute('aria-hidden', 'true');
       expect(preview(side)).toHaveAttribute('inert');
@@ -38,6 +38,25 @@ describe('the banner with its neighbours', () => {
     fireEvent.click(banner.getByRole('button', { name: 'Next banner' }));
     expect(preview('previous').textContent).toContain('Show One');
     expect(preview('next').textContent).toContain('Show Three');
+  });
+
+  it('slides them along rather than swapping one for another', async () => {
+    const banner = await home();
+    const coming = preview('next');
+    const from = coming.style.transform;
+    expect(coming.className).toContain('transition-[transform,opacity,visibility]');
+
+    fireEvent.click(banner.getByRole('button', { name: 'Next banner' }));
+    // The very same slide has travelled to the middle, and the one before it to the side.
+    expect(coming).not.toHaveAttribute('aria-hidden');
+    expect(coming.style.transform).not.toBe(from);
+    expect(preview('previous').textContent).toContain('Show One');
+  });
+
+  it('leaves some room under the top bar', async () => {
+    await home();
+    const region = screen.getByRole('region', { name: 'Featured event' });
+    expect(region.className).toMatch(/(^| )-mt-2( |$)/);
   });
 
   it('runs the whole width of the page, without making it scroll sideways', async () => {
