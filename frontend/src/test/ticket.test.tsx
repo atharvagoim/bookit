@@ -73,3 +73,24 @@ describe('the ticket', () => {
     expect(ticket.queryByRole('img', { name: 'Ticket QR code' })).not.toBeInTheDocument();
   });
 });
+
+describe('the popup is the ticket itself', () => {
+  it('is ticket sized, with no box or title bar around it', async () => {
+    const { open } = await myBookings();
+    await open('Ramayana');
+    const dialog = screen.getByRole('dialog', { name: 'Your ticket' });
+    expect(dialog.className).toContain('w-[min(20rem,calc(100vw-2rem))]');
+    expect(dialog.className).toContain('bg-transparent');
+    // Named for screen readers, without a visible title above the ticket.
+    expect(screen.getByRole('heading', { name: 'Your ticket' }).className).toContain('sr-only');
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+  });
+
+  it('stays white, whatever the theme', async () => {
+    const { open } = await myBookings();
+    const ticket = await open('Ramayana');
+    const paper = ticket.getByRole('article');
+    expect(paper.className).toContain('ticket-paper');
+    expect(paper.innerHTML).not.toMatch(/bg-night|bg-ink|bg-stub|bg-card/);
+  });
+});
