@@ -23,15 +23,15 @@ async function home(events = [soldOut, goa, pune]) {
 }
 
 describe('the wide banner on the home page', () => {
-  it('shows the soonest event with seats, above the category buttons', async () => {
+  it('shows the soonest event with seats, above the heading', async () => {
     const { banner } = await home();
     const link = within(banner()!).getByRole('link', { name: /Goa Sunset/ });
     expect(link).toHaveAttribute('href', '/events/g1');
     expect(link).toHaveTextContent('Beach, Goa');
     expect(link).toHaveTextContent('From ₹999');
     expect(link).toHaveTextContent('Book now');
-    const categories = screen.getByRole('navigation', { name: 'Categories' });
-    expect(banner()!.compareDocumentPosition(categories)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(banner()!.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('is 16:9 at every width', async () => {

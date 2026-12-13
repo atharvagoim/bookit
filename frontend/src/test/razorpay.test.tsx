@@ -58,7 +58,7 @@ describe('paying with Razorpay', () => {
   it('opens Razorpay’s window for an order made by the server', async () => {
     const { user, checkout, posts } = await open();
     expect(checkout().queryByLabelText('Card number')).not.toBeInTheDocument();
-    expect(checkout().getByText(/test mode: no money is taken/i)).toBeInTheDocument();
+    expect(checkout().queryByText(/test mode/i)).not.toBeInTheDocument();
     await user.click(checkout().getByRole('button', { name: 'Pay ₹250.00 with Razorpay' }));
 
     await waitFor(() => expect(opened).toHaveLength(1));

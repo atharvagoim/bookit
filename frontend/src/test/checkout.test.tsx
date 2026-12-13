@@ -81,7 +81,7 @@ describe('the mock payment gateway', () => {
 
   it('books nothing when the checkout is closed', async () => {
     const { user, posts, checkout } = await open();
-    await user.click(checkout().getByRole('button', { name: 'Close' }));
+    await user.click(checkout().getByRole('button', { name: 'Back' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(posts()).toHaveLength(0);
   });
