@@ -339,5 +339,13 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
   buttons, so it is read aloud as "Ask the assistant"; and an answer arriving after "New chat"
   appeared in the new chat (1 failing test, then fixed).
 - Three database permission tests timed out once while both suites ran together; they passed alone.
-- **Migration `0007_avatars.sql`** has been applied to the local test database only. Until it is
-  applied to Supabase, uploading a photo answers 503 and everything else works.
+- **Migration `0007_avatars.sql`** was applied to Supabase on 2026-12-13, with approval.
+
+## Ask me, the plain chat window, placeholders and a typed search hint
+
+- **RED:** 31 tests failed. **GREEN:** frontend 508 passed; checked in a browser in light and dark.
+- The Help page and the popup now share one chat window. A test about the browser's scrollIntoView
+  was removed, as that method is no longer called.
+- **Live search timeouts, the cause:** those tests ran on the photo credits page, whose hundreds of
+  links are scanned on every query. They now run on an empty page. Raising the limits had only
+  hidden this.
