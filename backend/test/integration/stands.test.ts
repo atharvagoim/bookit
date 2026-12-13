@@ -64,8 +64,8 @@ describe('the stands of a ground', () => {
 
   it('is only for cricket and football, and needs a signed-in user', async () => {
     const run = await match('City Marathon');
-    const concert = await h.createEvent({ name: 'Cricket Songs' });
-    for (const event of [run, concert]) {
+    const fete = await h.createEvent({ name: 'Cricket Songs', category: 'festival' });
+    for (const event of [run, fete]) {
       expect((await stands(await h.createUser(), event.id)).status).toBe(404);
     }
     expect((await h.api().get(`/api/events/${run.id}/stands`)).status).toBe(401);
