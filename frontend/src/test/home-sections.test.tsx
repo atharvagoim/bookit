@@ -28,7 +28,8 @@ describe('“More to explore” on a phone', () => {
     await home();
     const heading = screen.getByRole('heading', { name: 'More to explore' });
     expect(heading.className).toContain('whitespace-nowrap');
-    expect(heading.className).toContain('text-3xl');
+    expect(heading.className).toContain('text-2xl');
+    expect(heading.className).toContain('sm:text-3xl');
     const row = within(section('More to explore')).getByRole('list');
     for (const part of ['flex', 'overflow-x-auto', 'sm:grid']) {
       expect(row.className).toContain(part);
