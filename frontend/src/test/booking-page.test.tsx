@@ -34,10 +34,13 @@ describe('the top of a booking page', () => {
     expect(header.className).toContain('text-white');
     expect(header.className).not.toContain('border-b');
     // Edge to edge, hard against the top of the page.
-    for (const part of ['w-screen', 'mx-[calc(50%-50vw)]', '-mt-6']) {
+    for (const part of ['w-screen', 'mx-[calc(50%-50vw)]']) {
       expect(header.className).toContain(part);
     }
     expect(header.className).not.toContain('rounded');
+    // The page has no padding to climb over.
+    expect(header.className).not.toContain('-mt-');
+    expect(screen.getByRole('main').className).not.toMatch(/(^| )p[ty]-/);
     // Kept to a readable width rather than spread across the screen.
     expect(header.parentElement!.className).toContain('max-w-5xl');
   });

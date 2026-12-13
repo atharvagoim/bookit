@@ -65,7 +65,8 @@ describe('the banner with its neighbours', () => {
   it('leaves some room under the top bar', async () => {
     await home();
     const region = screen.getByRole('region', { name: 'Featured event' });
-    expect(region.className).toMatch(/(^| )-mt-2( |$)/);
+    expect(region.className).not.toContain('-mt-');
+    expect(screen.getByRole('main').className).toMatch(/(^| )pt-4( |$)/);
   });
 
   it('runs the whole width of the page, without making it scroll sideways', async () => {
