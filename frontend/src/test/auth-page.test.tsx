@@ -56,8 +56,18 @@ describe('the card is the screen', () => {
     expect(card.className).toContain('min-h-dvh');
     expect(card.className).toContain('w-full');
     expect(card.className).not.toMatch(/rounded|max-w-|border|(^| )(sm:)?p-\d/);
-    // The photograph is the second panel, not a backdrop behind the whole page.
-    const panel = document.querySelector('[data-auth-showcase]')!;
-    expect(panel.querySelector('img[src="/auth/stage.jpg"]')).not.toBeNull();
+    // The photograph lies behind both halves, so the form over it can be seen through.
+    const photo = document.querySelector('img[src="/auth/stage.jpg"]')!;
+    expect(photo.parentElement).toBe(card);
+    expect(card.querySelector('section')!.className).toMatch(/bg-\[#101018\]\/\d+/);
+    expect(card.querySelector('section')!.className).toContain('backdrop-blur');
+  });
+
+  it.each(['/login', '/register'])('shows one logo at any width, on %s', (path) => {
+    open(path);
+    const [small, large] = screen.getAllByRole('link', { name: 'Bookit home' });
+    // The small one on phones, the large one where the second panel is.
+    expect(small!.parentElement!.closest('[class*="lg:hidden"]')).not.toBeNull();
+    expect(large!.closest('[data-auth-showcase]')).not.toBeNull();
   });
 });
