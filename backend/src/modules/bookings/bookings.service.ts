@@ -11,6 +11,7 @@ import {
 } from '../../shared/errors.js';
 import { multiplyMoney } from '../../shared/money.js';
 import type { Clock, Pagination } from '../../shared/validation.js';
+import { coverUrls } from '../events/covers.js';
 import { EventCache } from '../events/events.cache.js';
 import type { PaymentGateway } from '../payments/gateway.js';
 import * as eventsRepository from '../events/events.repository.js';
@@ -205,7 +206,13 @@ export class BookingsService {
       this.db,
       rows.map(({ booking }) => booking.id),
     );
-    return rows.map(({ booking, event }) => this.toDto(booking, event, seats.get(booking.id)));
+    const covers = await coverUrls(
+      this.db,
+      rows.map(({ event }) => event.id),
+    );
+    return rows.map(({ booking, event }) =>
+      this.toDto(booking, event, seats.get(booking.id), covers.get(event.id)),
+    );
   }
 
   /** The hall of a film and the seats already gone. */
@@ -287,16 +294,20 @@ export class BookingsService {
       this.db,
       rows.map(({ booking }) => booking.id),
     );
+    const covers = await coverUrls(
+      this.db,
+      rows.map(({ event }) => event.id),
+    );
     return {
       data: rows.map(({ booking, event, customer }) => ({
-        ...this.toDto(booking, event, seats.get(booking.id)),
+        ...this.toDto(booking, event, seats.get(booking.id), covers.get(event.id)),
         customer,
       })),
       meta: { ...pagination, total },
     };
   }
 
-  private toDto(booking: BookingRow, event: EventRow, seats: string[] = []) {
+  private toDto(booking: BookingRow, event: EventRow, seats: string[] = [], cover?: string) {
     const ground = groundOf(event);
     const show = showOf(event);
     const offered = ground ? STANDS[ground] : show ? TIERS[show] : [];
@@ -320,6 +331,7 @@ export class BookingsService {
         venue: event.venue,
         category: event.category,
         eventDate: event.eventDate.toISOString(),
+        cover: cover ?? null,
       },
     };
   }

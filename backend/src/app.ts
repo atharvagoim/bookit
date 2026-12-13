@@ -41,7 +41,9 @@ import {
 } from './modules/bookings/bookings.routes.js';
 import { BookingsService } from './modules/bookings/bookings.service.js';
 import { cachedUserLookup } from './modules/users/user-cache.js';
+import { deleteCover, getCover, putCover } from './modules/events/covers.js';
 import { eventRoutes } from './modules/events/events.routes.js';
+import { adminListSchema } from './modules/events/events.validators.js';
 import { EventCache, type EventCacheTtls } from './modules/events/events.cache.js';
 import { EventsService } from './modules/events/events.service.js';
 import type { ReadCache } from './shared/cache.js';
@@ -153,6 +155,9 @@ export function createApp({
   });
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument()));
 
+  // Ahead of the general limit, with a generous one of its own: a page asks for many at once.
+  app.get('/api/events/:id/cover', limiter('cover', limits.general * 5), getCover(db));
+
   app.use(limiter('general', limits.general));
   // A chat with its history is larger than any other request; only that route may send it.
   app.use('/api/assistant', express.json({ limit: '32kb' }));
@@ -193,7 +198,9 @@ export function createApp({
   eventsRouter.post('/:id/book', limiter('book', limits.book, MINUTE), bookEventHandler(bookings));
   eventsRouter.get('/:id/seats', seatMapHandler(bookings));
   eventsRouter.get('/:id/stands', standsHandler(bookings));
-  eventsRouter.use(eventRoutes(events));
+  eventsRouter.use(
+    eventRoutes(events, { put: putCover(db, eventCache), remove: deleteCover(db, eventCache) }),
+  );
   app.use('/api/events', requireUser, eventsRouter);
   app.use('/api/bookings', requireUser, bookingRoutes(bookings));
 
@@ -229,7 +236,7 @@ export function createApp({
 
   const admin = Router();
   admin.get('/events', async (req, res) => {
-    res.json(await events.listAll(parse(paginationSchema, req.query)));
+    res.json(await events.listAll(parse(adminListSchema, req.query)));
   });
   admin.get('/bookings', async (req, res) => {
     res.json(await bookings.listAll(parse(paginationSchema, req.query)));

@@ -1,6 +1,7 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import { requireAdmin } from '../../middleware/authenticate.js';
 import { paginationSchema, parse, parseId } from '../../shared/validation.js';
+import { coverBody } from './covers.js';
 import type { EventsService } from './events.service.js';
 import {
   addSeatsSchema,
@@ -10,7 +11,10 @@ import {
 } from './events.validators.js';
 
 /** Mounted behind `authenticate`: every event endpoint requires a signed-in user. */
-export function eventRoutes(service: EventsService): Router {
+export function eventRoutes(
+  service: EventsService,
+  covers: { put: RequestHandler; remove: RequestHandler },
+): Router {
   const router = Router();
   const eventId = (value: unknown) => parseId(value, 'Event');
 
@@ -39,6 +43,9 @@ export function eventRoutes(service: EventsService): Router {
     await service.delete(eventId(req.params.id));
     res.status(204).end();
   });
+
+  router.put('/:id/cover', requireAdmin, coverBody, covers.put);
+  router.delete('/:id/cover', requireAdmin, covers.remove);
 
   router.post('/:id/add-seats', requireAdmin, async (req, res) => {
     const { seats } = parse(addSeatsSchema, req.body);

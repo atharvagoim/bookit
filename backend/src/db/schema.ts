@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  customType,
   index,
   integer,
   numeric,
@@ -24,6 +25,8 @@ export const eventCategory = pgEnum('event_category', [
   'festival',
   'workshop',
 ]);
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
@@ -118,6 +121,16 @@ export const bookingSeats = pgTable(
       .where(sql`${t.releasedAt} is null`),
   ],
 );
+
+/** A picture an admin uploaded for an event, shown instead of the built-in artwork. */
+export const eventCovers = pgTable('event_covers', {
+  eventId: uuid('event_id')
+    .primaryKey()
+    .references(() => events.id, { onDelete: 'cascade' }),
+  contentType: text('content_type').notNull(),
+  data: bytea('data').notNull(),
+  updatedAt: timestamptz('updated_at').notNull().defaultNow(),
+});
 
 export type ProfileRow = typeof profiles.$inferSelect;
 export type EventRow = typeof events.$inferSelect;

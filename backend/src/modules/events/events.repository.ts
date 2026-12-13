@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, gte, ilike, lte, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, ilike, lte, or, sql, type SQL } from 'drizzle-orm';
 import type { Executor, Transaction } from '../../db/client.js';
 import { events, type EventRow } from '../../db/schema.js';
 import type { Pagination } from '../../shared/validation.js';
@@ -48,8 +48,14 @@ export function searchUpcoming(db: Executor, query: SearchQuery, now: Date) {
   return paginate(db, and(...filters), query, SEARCH_ORDERS[query.sort ?? 'soonest']);
 }
 
-export const listAll = (db: Executor, pagination: Pagination) =>
-  paginate(db, undefined, pagination, [desc(events.eventDate)]);
+/** Every event, newest first; `q` narrows by name or code. */
+export const listAll = (db: Executor, pagination: Pagination, q?: string) =>
+  paginate(
+    db,
+    q ? or(ilike(events.name, contains(q)), ilike(events.eventCode, contains(q))) : undefined,
+    pagination,
+    [desc(events.eventDate)],
+  );
 
 export async function findById(db: Executor, id: string): Promise<EventRow | undefined> {
   const [row] = await db.select().from(events).where(eq(events.id, id)).limit(1);
