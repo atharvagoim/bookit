@@ -120,6 +120,9 @@ npm run dev:frontend            # http://localhost:5173
 
 - **Admin portal** (`/admin`): an overview of revenue, bookings, tickets and cancellations against the
   period before, top and nearly full events, then events, bookings, banners, analytics and insights.
+- **Guests** can browse, search and choose seats without an account, and are asked to sign in only to
+  book; what they chose is kept. They read `/api/public/events`, which is read-only. `/api/events` stays
+  protected, as the assessment asks.
 - **Account settings** (from the profile menu): change name, email or password, and sign out of all
   devices. The same menu has a **dark mode** switch.
 - **Tickets:** tapping a booking opens its ticket, with a QR picture that is a mock and scans as

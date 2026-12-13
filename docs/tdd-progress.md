@@ -359,3 +359,13 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 - The journeys failed three times at sign-in with the usual 5 second waits while the machine had
   about 0.6 GB of memory free. Sign-in measured 0.15 to 0.4 seconds on its own, and all four passed
   with longer waits. The committed waits were not changed.
+
+## More charts, and browsing as a guest
+
+- **Charts, RED:** 3 API and 5 frontend tests failed (a fourth API test failed once on a slow machine
+  and passed afterwards). **GREEN:** 9 and 15 passed.
+- **Guests, RED:** 3 API and 6 frontend tests failed. **GREEN:** 5 and 7 passed. Four older tests that
+  expected the events page to demand an account were updated. The 4 journeys passed, one of them now
+  starting as a guest; they were run with longer waits.
+- The assessment lists the event endpoints as protected, so they were left so; guests use a separate
+  read-only route, and a test checks that the protected ones still answer 401.
