@@ -62,7 +62,7 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
       }}
       className={`relative ${className}`}
     >
-      <div className="bg-line/60 focus-within:ring-ink flex items-center gap-2 rounded-full px-4 focus-within:ring-2">
+      <div className="bg-line/60 focus-within:ring-brand flex items-center gap-2 rounded-full px-4 focus-within:ring-2">
         <svg viewBox="0 0 20 20" className="text-muted size-4 shrink-0" aria-hidden="true">
           <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
           <path d="m13 13 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -70,6 +70,8 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
         <input
           ref={input}
           type="search"
+          // The pill around it shows that it is selected.
+          data-bare
           aria-label="Search events"
           placeholder="Search events"
           autoComplete="off"

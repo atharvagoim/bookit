@@ -310,3 +310,9 @@ button:not(:disabled):active {
 [data-booking-header] li[aria-current='step'] > span[aria-hidden='true'] {
   animation: pop-in 0.5s ease-out;
 }
+
+/* A box inside a pill that already shows the ring. */
+input[data-bare]:focus-visible,
+.dark-surface input[data-bare]:focus-visible {
+  outline: none;
+}

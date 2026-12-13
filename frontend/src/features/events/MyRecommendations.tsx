@@ -15,14 +15,9 @@ export function MyRecommendations() {
 
   return (
     <section aria-labelledby="my-recommendations" className="mt-12">
-      <h2 id="my-recommendations" className="text-2xl whitespace-nowrap sm:text-3xl">
+      <h2 id="my-recommendations" className="mb-5 text-2xl whitespace-nowrap sm:text-3xl">
         Our recommendations
       </h2>
-      <p className="text-muted mt-1 mb-5 text-sm">
-        {mine.data.basis === 'history'
-          ? 'Based on what you’ve booked'
-          : 'A random pick until you book something'}
-      </p>
       <EventRow events={mine.data.events} />
     </section>
   );
