@@ -14,8 +14,8 @@ async function open(routes: Parameters<typeof mockApi>[0] = {}) {
   const calls = mockApi({ ...events, ...routes });
   const user = renderApp('/events');
   await screen.findByText('Jazz Night');
-  await user.click(screen.getByRole('button', { name: 'Ask AI' }));
-  const panel = () => within(screen.getByRole('dialog', { name: 'Ask AI' }));
+  await user.click(screen.getByRole('button', { name: 'Ask' }));
+  const panel = () => within(screen.getByRole('dialog', { name: 'Ask' }));
   const say = async (text: string) => {
     await user.type(panel().getByRole('textbox', { name: 'Ask Bookit' }), text);
     await user.click(panel().getByRole('button', { name: 'Send' }));
@@ -107,7 +107,7 @@ describe('the assistant chat', () => {
     await say('comedy shows');
     await panel().findByText('Two shows.');
     await user.click(panel().getByRole('button', { name: 'Close' }));
-    await user.click(screen.getByRole('button', { name: 'Ask AI' }));
+    await user.click(screen.getByRole('button', { name: 'Ask' }));
     expect(panel().getByText('Two shows.')).toBeInTheDocument();
   });
 

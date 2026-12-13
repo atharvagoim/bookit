@@ -80,12 +80,13 @@ describe('the grounds', () => {
 });
 
 describe('on a phone', () => {
-  it('shrinks Ask AI to its icon, keeping its name', async () => {
+  it('keeps the word Ask on its button, in white', async () => {
     mockApi({});
     renderApp('/');
-    const button = screen.getByRole('button', { name: 'Ask AI' });
-    expect(within(button).getByText('Ask AI').className).toContain('sr-only');
-    expect(within(button).getByText('Ask AI').className).toContain('sm:not-sr-only');
+    const button = screen.getByRole('button', { name: 'Ask' });
+    expect(within(button).getByText('Ask').className).not.toContain('sr-only');
+    expect(button.className).toContain('text-white');
+    expect(button.className).not.toContain('text-brand');
   });
 
   it('lets the admin tabs scroll rather than widen the page', async () => {
@@ -163,7 +164,7 @@ describe('booking a film on a phone', () => {
 
   it('keeps Ask AI off the booking bar, but not off other pages', async () => {
     await openHall();
-    expect(screen.getByRole('button', { name: 'Ask AI' }).parentElement!.className).toContain(
+    expect(screen.getByRole('button', { name: 'Ask' }).parentElement!.className).toContain(
       'max-sm:hidden',
     );
   });
@@ -174,7 +175,7 @@ describe('booking a film on a phone', () => {
       'GET /api/events/search': { body: { data: [], meta: { page: 1, limit: 12, total: 0 } } },
     });
     renderApp('/events');
-    expect(screen.getByRole('button', { name: 'Ask AI' }).parentElement!.className).not.toContain(
+    expect(screen.getByRole('button', { name: 'Ask' }).parentElement!.className).not.toContain(
       'max-sm:hidden',
     );
   });

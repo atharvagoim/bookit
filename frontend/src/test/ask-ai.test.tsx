@@ -4,7 +4,7 @@ import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
 const ask = 'POST /api/assistant/ask';
 const events = { 'GET /api/events/search': page([anEvent()]) };
-const launcher = () => screen.getByRole('button', { name: 'Ask AI' });
+const launcher = () => screen.getByRole('button', { name: 'Ask' });
 
 async function open(routes: Parameters<typeof mockApi>[0] = {}) {
   signIn();
@@ -12,7 +12,7 @@ async function open(routes: Parameters<typeof mockApi>[0] = {}) {
   const user = renderApp('/events');
   await screen.findByText('Jazz Night');
   await user.click(launcher());
-  const panel = within(screen.getByRole('dialog', { name: 'Ask AI' }));
+  const panel = within(screen.getByRole('dialog', { name: 'Ask' }));
   return { calls, user, panel };
 }
 
@@ -38,7 +38,7 @@ describe('floating Ask AI button', () => {
     await screen.findByText('Jazz Night');
     const button = launcher();
     expect(button.className).toContain('liquid-glass');
-    expect(button.className).toContain('text-brand');
+    expect(button.className).toContain('text-white');
     expect(button.querySelectorAll('svg')).toHaveLength(1);
     expect(button.querySelector('[data-part]')).toBeNull();
   });
@@ -113,6 +113,6 @@ describe('floating Ask AI button', () => {
     mockApi({});
     renderApp(path);
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByRole('button', { name: 'Ask AI' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ask' })).not.toBeInTheDocument();
   });
 });

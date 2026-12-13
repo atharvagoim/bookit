@@ -77,6 +77,14 @@ describe('the banner with its neighbours', () => {
     expect(screen.getByRole('main').parentElement!.className).toContain('overflow-x-clip');
   });
 
+  it('has a margin and curved corners on phones', async () => {
+    const banner = await home();
+    expect(banner.getByRole('link').className).toMatch(/(^| )rounded-2xl( |$)/);
+    const frame = document.querySelector('[data-banner-frame]')!;
+    expect(frame.className).toContain('mx-4');
+    expect(frame.className).toContain('lg:mx-auto');
+  });
+
   it('turns to a neighbour when it is clicked', async () => {
     const banner = await home();
     fireEvent.click(preview('next').parentElement!.querySelector('[data-turn="next"]')!);

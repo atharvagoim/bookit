@@ -54,3 +54,12 @@ describe('the search box in the top bar', () => {
     expect(css).toMatch(/input\[data-bare\]:focus-visible \{\s*outline: none;/);
   });
 });
+
+describe('the Ask button’s glass', () => {
+  it('has no colour in it, in either theme', () => {
+    const rules = [...css.matchAll(/\.liquid-glass(?:::before)? \{[^}]*\}/g)].map((m) => m[0]);
+    expect(rules.length).toBeGreaterThan(0);
+    expect(rules.join()).not.toMatch(/--color-brand|#[0-9a-f]{6}/i);
+    expect(rules.join()).toContain('backdrop-filter: blur');
+  });
+});
