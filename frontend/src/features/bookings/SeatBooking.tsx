@@ -60,11 +60,11 @@ function Hall({
           Larger seats
         </button>
       </div>
-      <div className="max-h-[28rem] overflow-auto py-1">
+      <div className="max-h-[24rem] overflow-auto py-1">
         <div
           role="group"
           aria-label="Seats"
-          className={`mx-auto w-full max-w-md space-y-1 ${large ? 'min-w-[34rem]' : ''}`}
+          className={`mx-auto w-full max-w-sm space-y-1 ${large ? 'min-w-[34rem]' : ''}`}
         >
           {map.rows.map((row) => (
             <div
@@ -115,7 +115,7 @@ function Hall({
 
 /** A curved screen with its light falling towards the seats. */
 const Screen = () => (
-  <div className="mx-auto mb-3 max-w-md text-center">
+  <div className="mx-auto mb-3 max-w-sm text-center">
     <svg viewBox="0 0 400 46" className="w-full" aria-hidden="true">
       <defs>
         <linearGradient id="screen-light" x1="0" y1="0" x2="0" y2="1">
@@ -187,19 +187,19 @@ export function SeatBooking({ event }: { event: EventDetails }) {
   const confirmed = booking.data;
 
   return (
-    <div className="mt-4 grid gap-3 sm:mt-6 sm:gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <div className="mt-3 grid gap-3 sm:mt-5 sm:gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
       <aside aria-label="Booking summary" className="panel h-fit p-3 sm:p-5">
         {/* Side by side on a phone, so the hall is not pushed off the screen. */}
-        <div className="flex gap-4 lg:block">
+        <div className="flex gap-4">
           <EventImage
             cover={event.cover}
             seed={event.eventCode}
             name={event.name}
             category={event.category}
-            className="h-fit w-16 shrink-0 rounded-lg sm:w-24 sm:rounded-xl lg:w-full"
+            className="h-fit w-16 shrink-0 rounded-lg sm:w-20"
           />
           <div className="min-w-0">
-            <h1 className="text-xl break-words sm:text-3xl lg:mt-4">{event.name}</h1>
+            <h1 className="text-lg break-words sm:text-xl">{event.name}</h1>
             <dl className="mt-2 space-y-1 text-sm">
               <dt className="sr-only">When</dt>
               <dd>
