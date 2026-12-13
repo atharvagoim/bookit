@@ -4,14 +4,14 @@ import { Notice } from '../../components/states';
 import { formatMoney } from '../../lib/format';
 import { payWithRazorpay } from '../../lib/razorpay';
 import type { PaymentToken } from '../../lib/types';
+import { BillSheet, type BillLine } from './BillSheet';
 
-/**
- * The step before Razorpay's window. A plain overlay rather than a modal <dialog>: a modal would
- * sit above Razorpay's window and block it.
- */
+/** The bill, with the button that opens Razorpay's window. */
 export function RazorpayCheckout({
   amount,
   order,
+  event,
+  line,
   pending,
   error,
   onPay,
@@ -19,6 +19,8 @@ export function RazorpayCheckout({
 }: {
   amount: string;
   order: OrderRequest;
+  event: { name: string; venue: string; eventDate: string };
+  line: BillLine;
   pending: boolean;
   error: Error | null;
   onPay: (payment: PaymentToken) => void;
@@ -41,37 +43,23 @@ export function RazorpayCheckout({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-2">
-      <div
-        role="dialog"
-        aria-label="Payment"
-        className="bg-card text-ink w-full max-w-md space-y-4 rounded-2xl p-5 shadow-2xl"
+    <BillSheet
+      label="Payment"
+      event={event}
+      line={line}
+      total={amount}
+      totalLabel="Amount due"
+      onBack={onClose}
+    >
+      {(problem || error) && <Notice tone="error">{problem ?? error?.message}</Notice>}
+      <button
+        type="button"
+        onClick={pay}
+        disabled={opening || pending}
+        className="btn bg-brand hover:bg-brand/90 w-full text-white"
       >
-        <div className="flex items-start justify-between gap-4">
-          <h2 className="text-xl font-bold">Payment</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="hover:bg-ink/5 -mt-1 -mr-2 size-10 cursor-pointer rounded-full text-2xl"
-          >
-            ×
-          </button>
-        </div>
-        <p className="bg-brand/10 rounded-xl p-3 text-sm">
-          <strong>Test mode: no money is taken.</strong> Use Razorpay’s test payment details, for
-          example the UPI ID success@razorpay.
-        </p>
-        {(problem || error) && <Notice tone="error">{problem ?? error?.message}</Notice>}
-        <button
-          type="button"
-          onClick={pay}
-          disabled={opening || pending}
-          className="btn bg-brand hover:bg-brand/90 w-full text-white"
-        >
-          {pending ? 'Booking…' : opening ? 'Opening…' : `Pay ${formatMoney(amount)} with Razorpay`}
-        </button>
-      </div>
-    </div>
+        {pending ? 'Booking…' : opening ? 'Opening…' : `Pay ${formatMoney(amount)} with Razorpay`}
+      </button>
+    </BillSheet>
   );
 }

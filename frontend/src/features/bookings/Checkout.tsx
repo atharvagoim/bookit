@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { Dialog } from '../../components/Dialog';
 import { Field } from '../../components/Field';
 import { Notice } from '../../components/states';
 import { formatMoney } from '../../lib/format';
 import { TEST_CARDS, TEST_UPI, tokenise } from '../../lib/mock-gateway';
 import type { PaymentToken } from '../../lib/types';
 import type { OrderRequest } from '../../api/endpoints';
+import { BillSheet, type BillLine } from './BillSheet';
 import { RazorpayCheckout } from './RazorpayCheckout';
 import { usePaymentProvider } from './usePaymentProvider';
 
@@ -13,6 +13,9 @@ interface Props {
   amount: string;
   /** What is being bought, for providers that need an order first. */
   order: OrderRequest;
+  /** What the bill lists. */
+  event: { name: string; venue: string; eventDate: string };
+  line: BillLine;
   pending: boolean;
   error: Error | null;
   onPay: (payment: PaymentToken) => void;
@@ -27,7 +30,7 @@ export function Checkout(props: Props) {
 }
 
 /** The mock payment step. It hands back a token; the card details go nowhere. */
-function MockCheckout({ amount, pending, error, onPay, onClose }: Props) {
+function MockCheckout({ amount, event, line, pending, error, onPay, onClose }: Props) {
   const [kind, setKind] = useState<'card' | 'upi'>('card');
   const [card, setCard] = useState({ number: '', expiry: '', cvv: '' });
   const [upi, setUpi] = useState('');
@@ -55,7 +58,14 @@ function MockCheckout({ amount, pending, error, onPay, onClose }: Props) {
   );
 
   return (
-    <Dialog title="Payment" onClose={onClose}>
+    <BillSheet
+      label="Payment"
+      event={event}
+      line={line}
+      total={amount}
+      totalLabel="Amount due"
+      onBack={onClose}
+    >
       <form onSubmit={submit} noValidate className="space-y-4">
         <p className="bg-brand/10 rounded-xl p-3 text-sm">
           <strong>Test payment: no money is taken.</strong>{' '}
@@ -107,6 +117,6 @@ function MockCheckout({ amount, pending, error, onPay, onClose }: Props) {
           {pending ? 'Paying…' : `Pay ${formatMoney(amount)}`}
         </button>
       </form>
-    </Dialog>
+    </BillSheet>
   );
 }

@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
 import { api } from '../../api/endpoints';
 import { Notice } from '../../components/states';
 import { Checkout } from './Checkout';
+import { PaidBill } from './PaidBill';
 import { usePaymentProvider } from './usePaymentProvider';
-import { formatDate, formatMoney, formatPrice, hasStarted, multiplyMoney } from '../../lib/format';
+import { formatMoney, formatPrice, hasStarted, multiplyMoney } from '../../lib/format';
 import { hasTiers } from '../../lib/ground';
 import type { PaymentToken, EventDetails } from '../../lib/types';
 
@@ -56,30 +56,14 @@ export function BookingForm({ event }: { event: EventDetails }) {
   });
 
   if (booking.isSuccess) {
-    const confirmed = booking.data;
     return (
-      <div role="status" className="space-y-4">
-        <h3 className="text-moss text-2xl font-extrabold">You’re going!</h3>
-        <dl className="panel grid grid-cols-2 gap-y-2 p-4 text-sm">
-          <dt className="text-muted">Reference</dt>
-          <dd className="text-right font-mono">{confirmed.id.slice(0, 8).toUpperCase()}</dd>
-          <dt className="text-muted">Tickets</dt>
-          <dd className="text-right font-semibold">{confirmed.tickets}</dd>
-          <dt className="text-muted">Total</dt>
-          <dd className="text-right font-semibold">{formatMoney(confirmed.totalPrice)}</dd>
-          <dt className="text-muted">When</dt>
-          <dd className="text-right">{formatDate(confirmed.event.eventDate)}</dd>
-          {confirmed.paymentReference && (
-            <>
-              <dt className="text-muted">Payment</dt>
-              <dd className="text-right font-mono">{confirmed.paymentReference}</dd>
-            </>
-          )}
-        </dl>
-        <Link to="/bookings" className="btn-secondary w-full">
-          View my bookings
-        </Link>
-      </div>
+      <PaidBill
+        booking={booking.data}
+        onBack={() => {
+          booking.reset();
+          setPaying(false);
+        }}
+      />
     );
   }
 
@@ -180,6 +164,8 @@ export function BookingForm({ event }: { event: EventDetails }) {
         <Checkout
           amount={multiplyMoney(price, tickets)}
           order={{ eventId: event.id, booking: { tickets, stand: tier?.code } }}
+          event={event}
+          line={{ item: tier?.name ?? 'Ticket', quantity: tickets, unitPrice: price }}
           pending={booking.isPending}
           error={booking.error}
           onPay={(payment) => booking.mutate({ quantity: tickets, payment })}
