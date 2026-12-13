@@ -169,6 +169,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Content-based recommendations (API)       | 7         | `84986c1`            | `5d01d56` | All failed first.                                                                                                               |
 | Home sections and smaller hall            | 5         | `d7344fd`            | `0b156b9` | 4 of 5 failed first.                                                                                                            |
 | Tennis poster                             | 2         | `0fdd74a`            | `dc70660` | Both failed first.                                                                                                              |
+| Badminton poster and full-width banners   | 3         | `86cd94a`            | `fd0f278` | All failed first.                                                                                                               |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
