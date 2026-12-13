@@ -240,10 +240,19 @@ export function AccountPage() {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-3xl font-extrabold">Account settings</h1>
-      <Profile user={user} />
-      <Email user={user} />
-      <Password />
-      <Devices />
+      {user.demo ? (
+        <p className="bg-brand/10 rounded-xl px-4 py-3 text-sm">
+          This is a shared demo account, so its name, email and password cannot be changed. Create
+          your own account to try that.
+        </p>
+      ) : (
+        <>
+          <Profile user={user} />
+          <Email user={user} />
+          <Password />
+          <Devices />
+        </>
+      )}
       <Leave />
     </div>
   );

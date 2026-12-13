@@ -40,8 +40,9 @@ async function signOut(page: Page) {
 test('capture application screens', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize(DESKTOP);
-  await page.goto('/');
-  await shot(page, '01-welcome');
+  await page.goto('/login');
+  await expect(page.getByRole('button', { name: 'Try as a customer' })).toBeVisible();
+  await shot(page, '01-sign-in');
 
   await page.goto('/register');
   await page.getByLabel('Full name').fill('Priya Shah');
