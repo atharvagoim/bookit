@@ -42,6 +42,7 @@ import {
 } from './modules/bookings/bookings.routes.js';
 import { BookingsService } from './modules/bookings/bookings.service.js';
 import { cachedUserLookup } from './modules/users/user-cache.js';
+import { myRecommendationsHandler } from './modules/recommendations/recommendations.routes.js';
 import { bannerAdminRoutes, bannerImage, bannerList } from './modules/banners/banners.js';
 import { deleteCover, getCover, putCover } from './modules/events/covers.js';
 import { eventRoutes } from './modules/events/events.routes.js';
@@ -236,6 +237,7 @@ export function createApp({
       limiter('ai-recommend', limits.ai),
     ),
   );
+  recommendations.get('/', myRecommendationsHandler(db, clock));
   app.use('/api/recommendations', requireUser, recommendations);
 
   app.get('/api/banners', requireUser, bannerList(db, clock));

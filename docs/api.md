@@ -24,6 +24,7 @@ Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 | `POST /api/events/:id/order`         | User          | Razorpay only: an order for what would be booked                                 |
 | `PUT`/`DELETE /api/events/:id/cover` | Admin         | Add, change or remove a cover; `GET` it without signing in                       |
 | `GET /api/admin/events?q=`           | Admin         | Search the inventory by name or code                                             |
+| `GET /api/recommendations`           | User          | Picked from your bookings, or at random without any                              |
 | `GET /api/banners`                   | User          | The home page banners                                                            |
 | `/api/admin/banners`                 | Admin         | Add, point at another event, `/:id/move`, `/:id/image`, delete                   |
 | `GET /api/events/:id/stands`         | User          | Cricket and football. Book with `{ stand: "PAV", tickets: 2 }`                   |

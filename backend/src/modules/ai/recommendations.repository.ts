@@ -62,3 +62,13 @@ export function candidateEvents(
     .orderBy(asc(events.eventDate), asc(events.id))
     .limit(limit);
 }
+
+/** The events the customer holds a confirmed booking for. */
+export async function bookedEvents(db: Executor, userId: string): Promise<EventRow[]> {
+  const rows = await db
+    .select({ event: events })
+    .from(bookings)
+    .innerJoin(events, eq(bookings.eventId, events.id))
+    .where(and(eq(bookings.userId, userId), eq(bookings.status, 'confirmed')));
+  return rows.map((row) => row.event);
+}
