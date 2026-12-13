@@ -827,21 +827,21 @@ paths:
   /api/events/{id}/cover:
     get:
       tags:
-      - Events
+        - Events
       summary: The uploaded cover of an event (public)
       security: []
       parameters:
-      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
       responses:
         '200': { description: The image }
         '404': { description: No cover }
     put:
       tags:
-      - Events
+        - Events
       summary: Add or change a cover (admin)
       description: The image itself as the body; JPEG, PNG or WebP up to 3 MB.
       parameters:
-      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
       requestBody:
         required: true
         content:
@@ -856,10 +856,67 @@ paths:
         '415': { description: Not a supported image type }
     delete:
       tags:
-      - Events
+        - Events
       summary: Remove a cover (admin)
       parameters:
-      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Removed }
+  /api/banners:
+    get:
+      tags:
+        - Events
+      summary: The home page banners for events still to come
+      responses:
+        '200': { description: 'id, image and event of each' }
+  /api/banners/{id}/image:
+    get:
+      tags:
+        - Events
+      summary: A banner's picture (public)
+      security: []
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: The image }
+        '404': { description: No picture }
+  /api/admin/banners:
+    get:
+      tags:
+        - Admin
+      summary: Every banner, past events included (admin)
+      responses:
+        '200': { description: The banners in order }
+    post:
+      tags:
+        - Admin
+      summary: Add a banner for an event, five at most (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                eventId: { type: string, format: uuid }
+      responses:
+        '201': { description: Added }
+        '409': { description: Already five }
+  /api/admin/banners/{id}:
+    put:
+      tags:
+        - Admin
+      summary: Point a banner at another event (admin); move, image and delete have their own paths
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Changed }
+    delete:
+      tags:
+        - Admin
+      summary: Remove a banner (admin)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
       responses:
         '204': { description: Removed }
   /api/assistant/ask:

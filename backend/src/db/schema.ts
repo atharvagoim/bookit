@@ -132,6 +132,19 @@ export const eventCovers = pgTable('event_covers', {
   updatedAt: timestamptz('updated_at').notNull().defaultNow(),
 });
 
+/** The home page's sliding banners, chosen by an admin. */
+export const banners = pgTable('banners', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  eventId: uuid('event_id')
+    .notNull()
+    .references(() => events.id, { onDelete: 'cascade' }),
+  position: integer('position').notNull(),
+  /** A wide picture of its own; without one the banner is drawn from the event's cover. */
+  contentType: text('content_type'),
+  data: bytea('data'),
+  updatedAt: timestamptz('updated_at').notNull().defaultNow(),
+});
+
 export type ProfileRow = typeof profiles.$inferSelect;
 export type EventRow = typeof events.$inferSelect;
 export type BookingRow = typeof bookings.$inferSelect;

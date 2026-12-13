@@ -43,6 +43,7 @@ describe('Row Level Security', () => {
     'UPDATE events SET available_seats = 0',
     'DELETE FROM bookings',
     'DELETE FROM booking_seats',
+    'DELETE FROM banners',
   ])('stops a signed-in user running: %s', async (query) => {
     const user = await h.createUser();
     await expect(asSupabaseUser(user.id, query)).rejects.toThrow(/permission denied/);
