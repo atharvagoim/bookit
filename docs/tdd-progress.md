@@ -227,3 +227,11 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 - **RED:** the home banner test now expects no "Book now" text; it failed (1 failed, 4 passed).
 - **GREEN:** the button is gone from both banner layouts; the whole banner is still the link.
   Frontend: 438 tests passed, with lint, typecheck and format clean.
+
+## Sliding banners
+
+- **RED:** three banner tests failed (neighbours must be there to slide, the same slide element must
+  travel to the middle, and a gap under the top bar); 5 passed.
+- **GREEN:** the banners sit on one track that moves sideways and never rewinds. Frontend: 440 tests
+  passed. A browser screenshot taken mid-slide showed them moving together, with no sideways scroll
+  at 390px or 1280px.
