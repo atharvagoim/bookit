@@ -58,17 +58,27 @@ describe('icons', () => {
     expect(iconIn(footer.getByText('Policies'))).toBe('shield');
   });
 
-  it('head each part of the account page', async () => {
+  it('are left off the headings of a page', async () => {
+    signIn();
+    mockApi({
+      'GET /api/events': page([anEvent(), anEvent({ id: 'e2' })]),
+      'GET /api/recommendations': { body: { data: { basis: 'random', events: [anEvent()] } } },
+    });
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'My recommendations' });
+    for (const heading of within(screen.getByRole('main')).getAllByRole('heading')) {
+      expect(iconIn(heading), heading.textContent!).toBeUndefined();
+    }
+  });
+
+  it('are left off the headings of the account page too', async () => {
     signIn();
     mockApi({});
     renderApp('/account');
     await screen.findByRole('heading', { level: 1, name: 'Account settings' });
-    expectIcons(within(screen.getByRole('main')), 'heading', [
-      ['Profile', 'user'],
-      ['Email', 'mail'],
-      ['Password', 'lock'],
-      ['Devices', 'device'],
-    ]);
+    for (const heading of within(screen.getByRole('main')).getAllByRole('heading')) {
+      expect(iconIn(heading), heading.textContent!).toBeUndefined();
+    }
   });
 
   it('label the facts on a ticket', async () => {
