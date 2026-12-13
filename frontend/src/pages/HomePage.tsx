@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { api } from '../api/endpoints';
@@ -71,6 +72,7 @@ function Discover() {
       <section aria-labelledby="happening">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <h1 id="happening" className="text-2xl sm:text-3xl">
+            <Icon name="compass" className="mr-2" />
             What’s happening across India?
           </h1>
           <Link to="/events" className="font-semibold underline-offset-4 hover:underline">
@@ -85,6 +87,7 @@ function Discover() {
       {more.length > 0 && (
         <section aria-labelledby="more-to-explore" className="mt-12">
           <h2 id="more-to-explore" className="mb-6 text-2xl whitespace-nowrap sm:text-3xl">
+            <Icon name="grid" className="mr-2" />
             More to explore
           </h2>
           <EventRow events={more} />

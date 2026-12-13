@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon';
 import { seatSummary } from '../lib/ground';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -69,6 +70,7 @@ export function MyBookingsPage() {
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-base font-bold">{booking.event.name}</h2>
                 <p className="text-muted truncate text-xs">
+                  <Icon name="calendar" className="mr-1.5" />
                   {formatDate(booking.event.eventDate)} · {booking.event.venue}
                 </p>
                 <p className="truncate text-xs">
@@ -92,6 +94,7 @@ export function MyBookingsPage() {
                     aria-label={`Cancel booking for ${booking.event.name}`}
                     onClick={() => setPending(booking)}
                   >
+                    <Icon name="close" className="mr-1" />
                     Cancel
                   </button>
                 )}

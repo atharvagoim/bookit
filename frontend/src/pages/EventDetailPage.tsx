@@ -1,3 +1,4 @@
+import { Icon, categoryIcon } from '../components/Icon';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { api } from '../api/endpoints';
@@ -52,16 +53,23 @@ export function EventDetailPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div>
           <p className="text-muted text-xs font-bold tracking-widest uppercase">
+            <Icon name={categoryIcon(data.category)} className="mr-1.5" />
             {categoryLabel(data.category)} · {data.eventCode}
           </p>
           <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">{data.name}</h1>
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
             <div>
-              <dt className="text-muted text-sm">When</dt>
+              <dt className="text-muted text-sm">
+                <Icon name="calendar" className="mr-1.5" />
+                When
+              </dt>
               <dd className="font-semibold">{formatDate(data.eventDate)}</dd>
             </div>
             <div>
-              <dt className="text-muted text-sm">Where</dt>
+              <dt className="text-muted text-sm">
+                <Icon name="pin" className="mr-1.5" />
+                Where
+              </dt>
               <dd className="font-semibold">{data.venue}</dd>
             </div>
           </dl>

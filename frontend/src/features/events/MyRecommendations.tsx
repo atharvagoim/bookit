@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import { EventRow } from './EventRow';
@@ -16,6 +17,7 @@ export function MyRecommendations() {
   return (
     <section aria-labelledby="my-recommendations" className="mt-12">
       <h2 id="my-recommendations" className="text-2xl whitespace-nowrap sm:text-3xl">
+        <Icon name="sparkle" className="mr-2" />
         My recommendations
       </h2>
       <p className="text-muted mt-1 mb-5 text-sm">

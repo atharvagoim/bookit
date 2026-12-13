@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { currentTheme, setTheme } from '../../lib/theme';
@@ -57,19 +58,24 @@ export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => 
           className="border-line absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border bg-card p-2 shadow-xl"
         >
           <Link to="/account" className={`${item} border-line mb-1 border-b`} onClick={close}>
+            <Icon name="user" className="mr-1.5" />
             Account settings
           </Link>
           <Link to="/bookings" className={item} onClick={close}>
+            <Icon name="ticket" className="mr-1.5" />
             My bookings
           </Link>
           <Link to="/recommendations" className={item} onClick={close}>
+            <Icon name="sparkle" className="mr-1.5" />
             For you
           </Link>
           <Link to="/support" className={item} onClick={close}>
+            <Icon name="help" className="mr-1.5" />
             Help
           </Link>
           {user.role === 'admin' && (
             <Link to="/admin" className={item} onClick={close}>
+              <Icon name="shield" className="mr-1.5" />
               Admin
             </Link>
           )}
@@ -83,7 +89,10 @@ export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => 
             }}
             className={`${item} border-line flex w-full cursor-pointer items-center justify-between border-t`}
           >
-            Dark mode
+            <span>
+              <Icon name="moon" className="mr-1.5" />
+              Dark mode
+            </span>
             <span
               aria-hidden="true"
               className={`flex h-5 w-9 rounded-full p-0.5 transition-colors ${dark ? 'bg-brand' : 'bg-ink/20'}`}
@@ -101,6 +110,7 @@ export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => 
             }}
             className={`${item} w-full cursor-pointer text-left`}
           >
+            <Icon name="logout" className="mr-1.5" />
             Sign out
           </button>
         </div>

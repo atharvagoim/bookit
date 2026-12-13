@@ -1,9 +1,11 @@
+import { Icon, type IconName } from '../../components/Icon';
 import { Link } from 'react-router';
 import { LogoImage } from '../header/Logo';
 
-const COLUMNS: { title: string; links: [label: string, to: string][] }[] = [
+const COLUMNS: { title: string; icon: IconName; links: [label: string, to: string][] }[] = [
   {
     title: 'Explore',
+    icon: 'compass',
     links: [
       ['All events', '/events'],
       ['Concerts', '/events?category=concert'],
@@ -16,6 +18,7 @@ const COLUMNS: { title: string; links: [label: string, to: string][] }[] = [
   },
   {
     title: 'Your account',
+    icon: 'user',
     links: [
       ['My bookings', '/bookings'],
       ['For you', '/recommendations'],
@@ -24,6 +27,7 @@ const COLUMNS: { title: string; links: [label: string, to: string][] }[] = [
   },
   {
     title: 'Policies',
+    icon: 'shield',
     links: [
       ['Booking', '/policies/booking'],
       ['Cancellation and refunds', '/policies/cancellation-and-refunds'],
@@ -49,6 +53,7 @@ export function Footer() {
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <p className="mb-3 text-xs font-bold tracking-widest text-white/50 uppercase">
+              <Icon name={column.icon} className="mr-1.5" />
               {column.title}
             </p>
             <ul className="space-y-2 text-sm">

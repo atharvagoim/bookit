@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
@@ -105,6 +106,7 @@ export function InventoryPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold">Admin dashboard</h1>
         <Link to="/admin/events/new" className="btn-primary">
+          <Icon name="plus" className="mr-1.5" />
           New event
         </Link>
       </div>
@@ -172,6 +174,7 @@ export function InventoryPage() {
                       aria-label={`Add seats to ${event.name}`}
                       onClick={() => setAction({ kind: 'seats', event })}
                     >
+                      <Icon name="plus" className="mr-1.5" />
                       Add seats
                     </button>
                     <Link
@@ -179,6 +182,7 @@ export function InventoryPage() {
                       className="btn-secondary"
                       aria-label={`Edit ${event.name}`}
                     >
+                      <Icon name="edit" className="mr-1.5" />
                       Edit
                     </Link>
                     <button
@@ -187,6 +191,7 @@ export function InventoryPage() {
                       aria-label={`Delete ${event.name}`}
                       onClick={() => setAction({ kind: 'delete', event })}
                     >
+                      <Icon name="trash" className="mr-1.5" />
                       Delete
                     </button>
                   </div>

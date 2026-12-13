@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
@@ -201,9 +202,15 @@ export function SeatBooking({ event }: { event: EventDetails }) {
             <h1 className="text-xl break-words sm:text-3xl lg:mt-4">{event.name}</h1>
             <dl className="mt-2 space-y-1 text-sm">
               <dt className="sr-only">When</dt>
-              <dd>{formatDate(event.eventDate)}</dd>
+              <dd>
+                <Icon name="calendar" className="mr-1.5" />
+                {formatDate(event.eventDate)}
+              </dd>
               <dt className="sr-only">Where</dt>
-              <dd>{event.venue}</dd>
+              <dd>
+                <Icon name="pin" className="mr-1.5" />
+                {event.venue}
+              </dd>
             </dl>
           </div>
         </div>
