@@ -267,3 +267,9 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 - **RED:** two tests expecting the smaller size failed.
 - **GREEN:** all three section headings are smaller. One older layout test still named the old size
   and was updated. Frontend: 451 of 452 passed on the full run, and that one passed once updated.
+
+## White, ticket-sized popup
+
+- **RED:** two tests (no box round the ticket; white in either theme) failed; 5 passed.
+- **GREEN:** the popup is the ticket itself. Frontend: 454 passed, with lint and format clean, and
+  checked in a browser at 390px.
