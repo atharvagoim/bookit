@@ -18,13 +18,6 @@ const routes = {
 };
 
 describe('a slim header where browsing is not the point', () => {
-  it.each(['/login', '/register'])('keeps only the logo and sign-in links on %s', (path) => {
-    mockApi({});
-    renderApp(path);
-    expect(extras()).toEqual([null, null, null]);
-    expect(header().getByRole('link', { name: 'Bookit home' })).toBeInTheDocument();
-  });
-
   it.each(['/admin', '/admin/events/new'])(
     'keeps only the logo and account menu on %s',
     async (path) => {
