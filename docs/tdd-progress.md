@@ -165,6 +165,7 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Black Back link                           | 3         | `7975ca8`            | `e76737a` | All failed first.                                                                                                               |
 | Ticket stepper, bill and Back button      | 7         | `a835894`            | `4d0bd32` | All failed first. One bill assertion was wrong and was corrected in a follow-up test commit.                                    |
 | Smaller banner with previews              | 5         | `614ab27`            | `9957bcd` | 3 of 5 failed first.                                                                                                            |
+| Bill on the page, with the logo           | 2         | `a2e2cc9`            | `8152f83` | Both failed first.                                                                                                              |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
