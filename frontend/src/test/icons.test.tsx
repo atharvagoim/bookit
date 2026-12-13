@@ -12,7 +12,7 @@ function expectIcons(within_: ReturnType<typeof within>, role: string, icons: [s
   }
 }
 
-const events = { 'GET /api/events': page([anEvent()]) };
+const events = { 'GET /api/events/search': page([anEvent()]) };
 
 describe('icons', () => {
   it('mark the top bar and the account menu, without changing their names', async () => {

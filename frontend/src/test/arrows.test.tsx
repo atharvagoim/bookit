@@ -10,7 +10,7 @@ describe('dropdown arrows', () => {
     await screen.findByRole('article');
 
     for (const name of [/^Browse categories$/, /^City: /, /^Sort by/]) {
-      const arrow = screen.getByRole('button', { name }).querySelector('svg')!;
+      const arrow = screen.getByRole('button', { name }).querySelector('svg:not([data-icon])')!;
       expect(arrow.getAttribute('class'), String(name)).toMatch(/(^| )w-2( |$)/);
     }
   });
