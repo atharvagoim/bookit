@@ -18,6 +18,8 @@ async function home(mine?: { basis: 'history' | 'random'; events: typeof picks }
   });
   renderApp('/');
   await screen.findByRole('heading', { name: 'More to explore' });
+  // The picks are a request of their own and may arrive after the rest.
+  if (mine?.events.length) await screen.findByRole('region', { name: 'My recommendations' });
 }
 const section = (name: string) => screen.getByRole('region', { name });
 

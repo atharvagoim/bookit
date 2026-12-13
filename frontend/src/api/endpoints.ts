@@ -102,6 +102,12 @@ export const api = {
 
   searchEvents: (params: Record<string, string | number>) =>
     request<Page<EventDetails>>(`/api/events/search?${query(params)}`),
+  myRecommendations: () =>
+    unwrap(
+      request<Data<{ basis: 'history' | 'random'; events: EventDetails[] }>>(
+        '/api/recommendations',
+      ),
+    ),
   upcomingEvents: (limit: number) => request<Page<EventDetails>>(`/api/events?limit=${limit}`),
   event: (id: string) => unwrap(request<Data<EventDetails>>(`/api/events/${id}`)),
   createEvent: (body: EventPayload & { totalSeats: number }) =>
