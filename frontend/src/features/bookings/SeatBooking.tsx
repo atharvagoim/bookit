@@ -23,7 +23,11 @@ const bySeat = (a: string, b: string) => {
 
 /** Label, three seats, aisle, six, aisle, three, label. Shares of the width, so it always fits. */
 const COLUMNS =
-  'minmax(1rem, 1.5rem) repeat(3, minmax(0, 1fr)) minmax(0.25rem, 0.6fr) repeat(6, minmax(0, 1fr)) minmax(0.25rem, 0.6fr) repeat(3, minmax(0, 1fr)) minmax(1rem, 1.5rem)';
+  'var(--label) repeat(3, minmax(0, 1fr)) var(--aisle) repeat(6, minmax(0, 1fr)) var(--aisle) repeat(3, minmax(0, 1fr)) var(--end)';
+
+/** Phones give the space to the seats: narrow labels and aisles, and no right-hand letters. */
+const SPACING =
+  '[--aisle:0.3rem] [--end:0px] [--label:0.8rem] sm:[--aisle:0.9rem] sm:[--end:1.5rem] sm:[--label:1.5rem]';
 
 /** The grid column of seat 1 to 12: after the row label, stepping over the two aisles. */
 const column = (number: number) => number + 1 + (number > 3 ? 1 : 0) + (number > 9 ? 1 : 0);
@@ -63,7 +67,7 @@ function Hall({
           {map.rows.map((row) => (
             <div
               key={row.label}
-              className="grid items-center gap-0.5 sm:gap-1.5"
+              className={`grid items-center gap-0.5 sm:gap-1.5 ${SPACING}`}
               style={{ gridTemplateColumns: COLUMNS }}
             >
               <span className="text-muted text-center text-xs font-semibold">{row.label}</span>
@@ -94,7 +98,7 @@ function Hall({
                 );
               })}
               <span
-                className="text-muted text-center text-xs font-semibold"
+                className="text-muted hidden text-center text-xs font-semibold sm:block"
                 style={{ gridColumn: 16 }}
               >
                 {row.label}
@@ -179,18 +183,18 @@ export function SeatBooking({ event }: { event: EventDetails }) {
   const confirmed = booking.data;
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-      <aside aria-label="Booking summary" className="panel h-fit p-5">
+    <div className="mt-4 grid gap-3 sm:mt-6 sm:gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <aside aria-label="Booking summary" className="panel h-fit p-3 sm:p-5">
         {/* Side by side on a phone, so the hall is not pushed off the screen. */}
         <div className="flex gap-4 lg:block">
           <EventImage
             seed={event.eventCode}
             name={event.name}
             category={event.category}
-            className="h-fit w-24 shrink-0 rounded-xl lg:w-full"
+            className="h-fit w-16 shrink-0 rounded-lg sm:w-24 sm:rounded-xl lg:w-full"
           />
           <div className="min-w-0">
-            <h1 className="text-2xl break-words sm:text-3xl lg:mt-4">{event.name}</h1>
+            <h1 className="text-xl break-words sm:text-3xl lg:mt-4">{event.name}</h1>
             <dl className="mt-2 space-y-1 text-sm">
               <dt className="sr-only">When</dt>
               <dd>{formatDate(event.eventDate)}</dd>
@@ -217,7 +221,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
         </p>
       </aside>
 
-      <section aria-label="Seat selection" className="panel min-w-0 p-3 sm:p-6">
+      <section aria-label="Seat selection" className="panel min-w-0 p-2 sm:p-6">
         {confirmed ? (
           <div role="status" className="mx-auto max-w-sm space-y-4 py-8">
             <h3 className="text-moss text-3xl font-extrabold">You’re going!</h3>
@@ -262,13 +266,15 @@ export function SeatBooking({ event }: { event: EventDetails }) {
             )}
             {!paying && booking.isError && <Notice tone="error">{booking.error.message}</Notice>}
             {/* Stays in reach on a phone while the hall scrolls past. */}
-            <div className="border-line bg-card sticky bottom-0 z-10 mt-5 flex flex-wrap items-center gap-3 border-t py-3 max-sm:pr-16">
+            <div className="border-line bg-card sticky bottom-0 z-10 mt-4 flex flex-wrap items-center gap-2 border-t py-3 max-sm:flex-nowrap sm:gap-3">
               <p
                 role="status"
                 aria-label="Chosen seats"
-                className="border-line flex min-h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold"
+                className="border-line flex min-h-10 min-w-0 items-center rounded-xl border px-3 py-1 text-sm font-semibold max-sm:flex-1"
               >
-                {chosen.length ? chosen.join(', ') : 'No seats chosen'}
+                <span className="line-clamp-2">
+                  {chosen.length ? chosen.join(', ') : 'No seats chosen'}
+                </span>
               </p>
               {chosen.length > 0 && (
                 <button
@@ -278,17 +284,20 @@ export function SeatBooking({ event }: { event: EventDetails }) {
                     setPicked([]);
                     setFull(false);
                   }}
-                  className="size-8 cursor-pointer rounded-full text-xl hover:bg-black/5"
+                  className="size-8 shrink-0 cursor-pointer rounded-full text-xl hover:bg-black/5"
                 >
                   ×
                 </button>
               )}
-              <span aria-hidden="true" className="font-display ml-auto text-2xl font-bold">
+              <span
+                aria-hidden="true"
+                className="font-display ml-auto text-lg font-bold whitespace-nowrap sm:text-2xl"
+              >
                 {total}
               </span>
               <button
                 type="button"
-                className="btn bg-brand hover:bg-brand/90 text-white"
+                className="btn bg-brand hover:bg-brand/90 shrink-0 px-4 text-white"
                 disabled={!chosen.length || booking.isPending}
                 onClick={() => {
                   booking.reset();

@@ -85,7 +85,12 @@ export function AskAiButton() {
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end sm:right-6 sm:bottom-6">
+    <div
+      // On a phone it would sit on top of the booking bar of an event page.
+      className={`fixed right-4 bottom-4 z-40 flex flex-col items-end sm:right-6 sm:bottom-6 ${
+        location.pathname.startsWith('/events/') ? 'max-sm:hidden' : ''
+      }`}
+    >
       {shown && <Panel chat={chat} onClose={() => setOpen(false)} />}
       <button
         ref={button}
