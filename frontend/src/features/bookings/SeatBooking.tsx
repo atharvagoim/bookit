@@ -64,12 +64,12 @@ function Hall({
         <div
           role="group"
           aria-label="Seats"
-          className={`mx-auto w-full max-w-sm space-y-1 ${large ? 'min-w-[34rem]' : ''}`}
+          className={`mx-auto w-full max-w-[18rem] space-y-0.5 ${large ? 'min-w-[34rem]' : ''}`}
         >
           {map.rows.map((row) => (
             <div
               key={row.label}
-              className={`grid items-center gap-0.5 sm:gap-1 ${SPACING}`}
+              className={`grid items-center gap-0.5 ${SPACING}`}
               style={{ gridTemplateColumns: COLUMNS }}
             >
               <span className="text-muted text-center text-xs font-semibold">{row.label}</span>
@@ -87,7 +87,7 @@ function Hall({
                     disabled={gone}
                     onClick={() => onToggle(seat)}
                     style={{ gridColumn: column(i + 1) }}
-                    className={`${chair} text-[0.55rem] leading-none font-semibold transition-transform sm:text-[0.7rem] ${
+                    className={`${chair} text-[0.55rem] leading-none font-semibold transition-transform ${
                       gone
                         ? 'border-transparent bg-ink/20 text-transparent'
                         : picked
@@ -115,7 +115,7 @@ function Hall({
 
 /** A curved screen with its light falling towards the seats. */
 const Screen = () => (
-  <div className="mx-auto mb-3 max-w-sm text-center">
+  <div className="mx-auto mb-2 max-w-[18rem] text-center">
     <svg viewBox="0 0 400 46" className="w-full" aria-hidden="true">
       <defs>
         <linearGradient id="screen-light" x1="0" y1="0" x2="0" y2="1">
