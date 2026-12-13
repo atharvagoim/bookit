@@ -113,11 +113,12 @@ describe('search in the top bar', () => {
     expect(lastSearch(calls)).not.toContain('name=');
   });
 
-  it('is there for visitors who are not signed in, and asks them to sign in', async () => {
-    mockApi({});
+  it('works for visitors who are not signed in', async () => {
+    const calls = mockApi({ 'GET /api/public/events/search': page([anEvent()]) });
     const user = renderApp('/');
     await user.type(header().getByRole('searchbox', { name: 'Search events' }), 'jazz{Enter}');
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(await screen.findByRole('article')).toHaveTextContent('Jazz Night');
+    expect(calls.at(-1)!.path).toContain('name=jazz');
   });
 });
 

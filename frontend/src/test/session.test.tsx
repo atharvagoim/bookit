@@ -49,14 +49,14 @@ describe('staying signed in', () => {
   it('asks to sign in once the session has really ended', async () => {
     localStorage.setItem(MARKER, '1');
     mockApi({ [REFRESH]: ended });
-    renderApp('/events');
+    renderApp('/bookings');
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     expect(localStorage.getItem(MARKER)).toBeNull();
   });
 
   it('does not try to renew for someone who never signed in', async () => {
     const calls = mockApi({});
-    renderApp('/events');
+    renderApp('/bookings');
     await screen.findByRole('heading', { name: 'Sign in' });
     expect(refreshes(calls)).toBe(0);
   });
