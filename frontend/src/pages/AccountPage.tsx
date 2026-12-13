@@ -1,4 +1,4 @@
-import { Icon, type IconName } from '../components/Icon';
+import { Icon } from '../components/Icon';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useId, type ReactNode } from 'react';
@@ -24,20 +24,11 @@ const keepUser = (user: User) => {
 const keepSession = ({ accessToken, expiresAt, user }: Session) =>
   sessionStore.set({ accessToken, expiresAt, user });
 
-function Section({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon: IconName;
-  children: ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="panel p-5 sm:p-6">
       <h2 id={id} className="mb-4 text-xl font-bold">
-        <Icon name={icon} className="mr-2" />
         {title}
       </h2>
       {children}
@@ -55,7 +46,7 @@ function Profile({ user }: { user: User }) {
     onSuccess: (result) => keepUser(result.user),
   });
   return (
-    <Section title="Profile" icon="user">
+    <Section title="Profile">
       <form
         noValidate
         className="space-y-4"
@@ -88,7 +79,7 @@ function Email({ user }: { user: User }) {
   });
   const { errors } = form.formState;
   return (
-    <Section title="Email" icon="mail">
+    <Section title="Email">
       <p className="text-muted mb-4 text-sm break-all">You sign in with {user.email}.</p>
       <form
         noValidate
@@ -136,7 +127,7 @@ function Password() {
   });
   const { errors } = form.formState;
   return (
-    <Section title="Password" icon="lock">
+    <Section title="Password">
       <form
         noValidate
         className="space-y-4"
@@ -177,7 +168,7 @@ function Devices() {
     onSuccess: () => sessionStore.set(null),
   });
   return (
-    <Section title="Devices" icon="device">
+    <Section title="Devices">
       <p className="text-muted mb-4 text-sm">
         Sign out here and on every other phone or computer. Another device can stay signed in for up
         to an hour.
