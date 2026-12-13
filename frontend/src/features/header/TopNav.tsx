@@ -17,7 +17,10 @@ export function TopNav({ className = '' }: { className?: string }) {
   const chosen = new URLSearchParams(location.search).get('category') ?? '';
 
   return (
-    <nav aria-label="Browse" className={`flex flex-wrap items-center gap-x-6 gap-y-1 ${className}`}>
+    <nav
+      aria-label="Browse"
+      className={`flex flex-nowrap items-center gap-x-3 sm:gap-x-6 ${className}`}
+    >
       {LINKS.map(({ label, category, icon }) => {
         const active = location.pathname === '/events' && chosen === (category ?? '');
         const link = (
@@ -30,7 +33,7 @@ export function TopNav({ className = '' }: { className?: string }) {
             }`}
           >
             {/* Left out on the narrowest phones, to keep the bar on one line. */}
-            <Icon name={icon} className="mr-1.5 max-[380px]:hidden" />
+            <Icon name={icon} className="mr-1 sm:mr-1.5 max-[360px]:hidden" />
             {label}
           </Link>
         );
