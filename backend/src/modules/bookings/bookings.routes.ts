@@ -1,11 +1,13 @@
 import { Router, type RequestHandler } from 'express';
 import { currentUser } from '../../middleware/authenticate.js';
+import { bookingEmail } from '../mail/booking-email.js';
+import type { Mailer } from '../mail/mailer.js';
 import { parse, parseId } from '../../shared/validation.js';
 import type { BookingsService } from './bookings.service.js';
 import { bookSchema, idempotencyKeySchema } from './bookings.validators.js';
 
 /** POST /api/events/:id/book lives under /events but belongs to this module. */
-export function bookEventHandler(service: BookingsService): RequestHandler {
+export function bookEventHandler(service: BookingsService, mailer?: Mailer): RequestHandler {
   return async (req, res) => {
     const { tickets, seats, stand, payment } = parse(bookSchema, req.body);
     const header = req.get('Idempotency-Key');
@@ -21,6 +23,12 @@ export function bookEventHandler(service: BookingsService): RequestHandler {
     });
     if (replayed) res.set('Idempotent-Replayed', 'true');
     res.status(replayed ? 200 : 201).json({ data: booking });
+    // Once per booking, and after the answer: a slow or failing mail server costs nothing.
+    if (mailer && !replayed) {
+      mailer
+        .send(bookingEmail(currentUser(req), booking))
+        .catch(() => req.log.warn({ bookingId: booking.id }, 'Booking email not sent'));
+    }
   };
 }
 

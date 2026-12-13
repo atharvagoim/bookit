@@ -26,7 +26,9 @@ const fields = z.object({
   GROQ_API_KEY: z.string().min(1).optional(),
   GROQ_MODEL: z.string().min(1).default('qwen/qwen3.8-27b'),
   GROQ_TIMEOUT_MS: z.coerce.number().int().positive().max(60_000).default(15_000),
-  /** Optional: caching and shared rate limits. Set both or neither. Server-side only. */
+  /** Optional: booking emails over SMTP. Set both or neither. Server-side only. */
+  SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+  MAIL_FROM: z.string().min(3).optional(),
   /** Optional: Razorpay test mode. Set both or neither; without them checkout is a mock. */
   RAZORPAY_KEY_ID: z
     .string()
@@ -58,6 +60,10 @@ const fields = z.object({
 });
 
 const envSchema = fields
+  .refine((env) => Boolean(env.SMTP_URL) === Boolean(env.MAIL_FROM), {
+    path: ['MAIL_FROM'],
+    message: 'Set the SMTP URL and the sender together, or neither',
+  })
   .refine((env) => Boolean(env.RAZORPAY_KEY_ID) === Boolean(env.RAZORPAY_KEY_SECRET), {
     path: ['RAZORPAY_KEY_SECRET'],
     message: 'Set the Razorpay key ID and secret together, or neither',
