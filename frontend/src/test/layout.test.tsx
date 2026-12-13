@@ -142,3 +142,40 @@ describe('on a phone', () => {
     expect(match.firstElementChild!.className).toContain('lg:block');
   });
 });
+
+describe('booking a film on a phone', () => {
+  it('gives the seats the width: no right-hand letters and a slimmer panel', async () => {
+    const { hall } = await openHall();
+    const letters = within(hall).getAllByText('A');
+    expect(letters[1]!.className).toContain('hidden');
+    expect(letters[1]!.className).toContain('sm:block');
+    expect(letters[1]!.parentElement!.className).toContain('[--end:0px]');
+    expect(screen.getByRole('region', { name: 'Seat selection' }).className).toContain('p-2');
+  });
+
+  it('keeps the booking bar to one row, with room for a long list of seats', async () => {
+    await openHall();
+    const chosen = screen.getByRole('status', { name: 'Chosen seats' });
+    expect(chosen.className).toContain('min-w-0');
+    expect(chosen.parentElement!.className).toContain('max-sm:flex-nowrap');
+    expect(chosen.parentElement!.className).not.toContain('max-sm:pr-16');
+  });
+
+  it('keeps Ask AI off the booking bar, but not off other pages', async () => {
+    await openHall();
+    expect(screen.getByRole('button', { name: 'Ask AI' }).parentElement!.className).toContain(
+      'max-sm:hidden',
+    );
+  });
+
+  it('still offers Ask AI on the events list', () => {
+    signIn();
+    mockApi({
+      'GET /api/events/search': { body: { data: [], meta: { page: 1, limit: 12, total: 0 } } },
+    });
+    renderApp('/events');
+    expect(screen.getByRole('button', { name: 'Ask AI' }).parentElement!.className).not.toContain(
+      'max-sm:hidden',
+    );
+  });
+});
