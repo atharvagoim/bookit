@@ -410,13 +410,13 @@ const catalogue: SeedEvent[] = [
   },
   {
     eventCode: 'MOV-CLASSIC-HINDI',
-    name: 'Yeh Prem Mol Liya',
+    name: 'Spider-Man: Brand New Day',
     venue: 'Regal Cinema, Mumbai',
     category: 'theatre',
     daysAhead: 4,
     ticketPrice: '300.00',
     totalSeats: 450,
-    description: 'A big-screen showing of Yeh Prem Mol Liya.',
+    description: 'A big-screen showing of Spider-Man: Brand New Day.',
   },
   {
     eventCode: 'MOV-OPENAIR-BLR',

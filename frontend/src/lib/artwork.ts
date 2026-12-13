@@ -18,7 +18,7 @@ export const FILM_POSTERS: Record<string, string> = {
   vrushakarma: '/movies/vrushakarma.jpg',
   'idupu kayitham': '/movies/idupu-kayitham.jpg',
   'maatrubhumi: may war rest in peace': '/movies/maatrubhumi.jpg',
-  'yeh prem mol liya': '/movies/yeh-prem-mol-liya.jpg',
+  'spider-man: brand new day': '/movies/spider-man-brand-new-day.jpg',
   'mayan: beyond the shadows': '/movies/mayan.jpg',
   'the hunger games: sunrise on the reaping': '/movies/hunger-games.jpg',
   'godzilla minus zero': '/movies/godzilla.jpg',
