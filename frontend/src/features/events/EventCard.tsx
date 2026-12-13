@@ -12,7 +12,7 @@ export function EventCard({ event }: { event: EventDetails }) {
   const badge = availabilityBadge(event);
   return (
     <article className="group relative flex flex-col">
-      <div className="bg-ink relative overflow-hidden rounded-xl">
+      <div className="bg-night relative overflow-hidden rounded-xl">
         <EventImage
           cover={event.cover}
           seed={event.eventCode}
@@ -26,7 +26,7 @@ export function EventCard({ event }: { event: EventDetails }) {
             {badge}
           </span>
         )}
-        <p className="bg-ink absolute inset-x-0 bottom-0 px-3 py-2 text-sm text-white">
+        <p className="bg-night absolute inset-x-0 bottom-0 px-3 py-2 text-sm text-white">
           {formatShortDate(event.eventDate)}
         </p>
       </div>

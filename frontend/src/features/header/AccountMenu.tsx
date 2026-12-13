@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { currentTheme, setTheme } from '../../lib/theme';
 import type { User } from '../../lib/types';
 
 /** The avatar and the links that do not fit in the top bar. */
 export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(() => currentTheme() === 'dark');
   const box = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -52,12 +54,11 @@ export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => 
       {open && (
         <div
           id={panelId}
-          className="border-line absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border bg-white p-2 shadow-xl"
+          className="border-line absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border bg-card p-2 shadow-xl"
         >
-          <div className="border-line mb-1 border-b px-3 pt-2 pb-3">
-            <p className="font-semibold">{user.name}</p>
-            <p className="text-muted text-sm break-all">{user.email}</p>
-          </div>
+          <Link to="/account" className={`${item} border-line mb-1 border-b`} onClick={close}>
+            Account settings
+          </Link>
           <Link to="/bookings" className={item} onClick={close}>
             My bookings
           </Link>
@@ -72,6 +73,26 @@ export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => 
               Admin
             </Link>
           )}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={dark}
+            onClick={() => {
+              setTheme(dark ? 'light' : 'dark');
+              setDark(!dark);
+            }}
+            className={`${item} border-line flex w-full cursor-pointer items-center justify-between border-t`}
+          >
+            Dark mode
+            <span
+              aria-hidden="true"
+              className={`flex h-5 w-9 rounded-full p-0.5 transition-colors ${dark ? 'bg-brand' : 'bg-ink/20'}`}
+            >
+              <span
+                className={`size-4 rounded-full bg-white transition-transform ${dark ? 'translate-x-4' : ''}`}
+              />
+            </span>
+          </button>
           <button
             type="button"
             onClick={() => {

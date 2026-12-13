@@ -57,7 +57,7 @@ export function useAssistantChat() {
 
 function Reply({ reply, onNavigate }: { reply: AssistantReply; onNavigate?: () => void }) {
   return (
-    <div className="space-y-2 rounded-2xl bg-white/80 p-3 text-sm">
+    <div className="space-y-2 rounded-2xl bg-card/80 p-3 text-sm">
       <p className="whitespace-pre-line">{reply.answer}</p>
       {reply.events.length > 0 && (
         <ul className="space-y-1.5">
@@ -66,7 +66,7 @@ function Reply({ reply, onNavigate }: { reply: AssistantReply; onNavigate?: () =
               <Link
                 to={`/events/${event.id}`}
                 onClick={onNavigate}
-                className="border-line hover:border-brand block rounded-xl border bg-white p-2"
+                className="border-line hover:border-brand block rounded-xl border bg-card p-2"
               >
                 <span className="block font-semibold">{event.name}</span>
                 <span className="text-muted block text-xs">
@@ -146,7 +146,7 @@ export function AssistantChat({
                 key={suggestion}
                 type="button"
                 onClick={() => ask(suggestion)}
-                className="border-brand/30 text-brand cursor-pointer rounded-full border bg-white/80 px-3 py-1.5 text-xs font-semibold hover:bg-white"
+                className="border-brand/30 text-brand cursor-pointer rounded-full border bg-card/80 px-3 py-1.5 text-xs font-semibold hover:bg-card"
               >
                 {suggestion}
               </button>
@@ -182,7 +182,7 @@ export function AssistantChat({
             ask(draft);
           }}
           placeholder="Find events or ask about policies"
-          className="focus:border-brand w-full resize-none rounded-2xl border border-black/10 bg-white/80 px-3 py-2 text-sm outline-none"
+          className="focus:border-brand w-full resize-none rounded-2xl border border-ink/10 bg-card/80 px-3 py-2 text-sm outline-none"
         />
         {(problem || asking.isError) && (
           <Notice tone="error">{problem ?? asking.error?.message}</Notice>
@@ -190,7 +190,7 @@ export function AssistantChat({
         <button
           type="submit"
           disabled={asking.isPending}
-          className="btn text-brand from-white/85 via-white/70 to-brand/30 w-full rounded-full border border-white/70 bg-linear-to-br shadow-lg ring-1 shadow-black/15 ring-black/10 backdrop-blur-xl backdrop-saturate-200 transition-transform hover:scale-[1.02]"
+          className="btn text-brand from-card/85 via-white/70 to-brand/30 w-full rounded-full border border-ink/10 bg-linear-to-br shadow-lg ring-1 shadow-black/15 ring-black/10 backdrop-blur-xl backdrop-saturate-200 transition-transform hover:scale-[1.02]"
         >
           {asking.isPending ? 'Thinking…' : submitLabel}
         </button>

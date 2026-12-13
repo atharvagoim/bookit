@@ -18,7 +18,7 @@ describe('leaving an event page', () => {
       const back = await screen.findByRole('link', { name: 'Back' });
       expect(back).toHaveAttribute('href', '/events');
       expect(back.className).toContain('bg-ink');
-      expect(back.className).toContain('text-white');
+      expect(back.className).toContain('text-paper'); // white in light, dark in dark
       expect(back).toHaveTextContent(/^Back$/);
     },
   );

@@ -29,7 +29,7 @@ function Panel({
     <div
       role="dialog"
       aria-labelledby={titleId}
-      className="text-ink mb-3 flex max-h-[75vh] w-[min(25rem,calc(100vw-2rem))] flex-col rounded-3xl border border-white/60 bg-white/80 p-4 shadow-2xl ring-1 ring-black/10 backdrop-blur-2xl"
+      className="text-ink mb-3 flex max-h-[75vh] w-[min(25rem,calc(100vw-2rem))] flex-col rounded-3xl border border-ink/10 bg-card/85 p-4 shadow-2xl ring-1 ring-black/10 backdrop-blur-2xl"
     >
       <div className="mb-2 flex items-center justify-between">
         <p id={titleId} className="text-brand flex items-center gap-2 font-bold">
@@ -39,7 +39,7 @@ function Panel({
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="size-8 cursor-pointer rounded-full text-xl hover:bg-black/5"
+          className="size-8 cursor-pointer rounded-full text-xl hover:bg-ink/5"
         >
           ×
         </button>

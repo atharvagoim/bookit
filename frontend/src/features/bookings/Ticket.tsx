@@ -26,8 +26,8 @@ export function Ticket({ booking, holder }: { booking: Booking; holder?: string 
   const notch = 'bg-card absolute -top-3 size-6 rounded-full';
 
   return (
-    <article className="overflow-hidden rounded-2xl bg-zinc-100">
-      <header className="dark-surface bg-ink flex gap-3 p-4 text-white">
+    <article className="overflow-hidden rounded-2xl bg-stub">
+      <header className="dark-surface bg-night flex gap-3 p-4 text-white">
         <EventImage
           cover={event.cover}
           seed={event.eventCode}
@@ -53,7 +53,7 @@ export function Ticket({ booking, holder }: { booking: Booking; holder?: string 
         <Fact label="Booked" value={formatDate(booking.bookedAt)} wide />
       </dl>
 
-      <div className="relative border-t-2 border-dashed border-zinc-300">
+      <div className="relative border-t-2 border-dashed border-ink/20">
         <span aria-hidden="true" className={`${notch} -left-3`} />
         <span aria-hidden="true" className={`${notch} -right-3`} />
         <div className="flex flex-col items-center gap-2 p-4 text-center">

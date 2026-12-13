@@ -7,6 +7,10 @@ import { BrowserRouter } from 'react-router';
 import { ApiError } from './api/client';
 import { App } from './App';
 import './index.css';
+import { initTheme } from './lib/theme';
+
+// Before the first paint, so a dark visit does not flash white.
+initTheme();
 
 const queryClient = new QueryClient({
   defaultOptions: {

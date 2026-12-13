@@ -14,7 +14,7 @@ function Welcome() {
     PHOTOS.find((photo) => photo.category === category)!,
   );
   return (
-    <section className="dark-surface bg-ink relative isolate overflow-hidden rounded-3xl text-white">
+    <section className="dark-surface bg-night relative isolate overflow-hidden rounded-3xl text-white">
       <div aria-hidden="true" className="absolute inset-0 -z-20 grid grid-cols-2 md:grid-cols-4">
         {collage.map((photo) => (
           <img key={photo.src} src={photo.src} alt="" className="size-full min-h-0 object-cover" />

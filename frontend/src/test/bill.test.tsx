@@ -65,7 +65,7 @@ describe('the bill', () => {
     const { bill } = await open();
     const back = bill().getByRole('button', { name: 'Back' });
     expect(back.className).toContain('bg-ink');
-    expect(back.className).toContain('text-white');
+    expect(back.className).toContain('text-paper'); // white in light, dark in dark
     expect(back).toHaveTextContent(/^Back$/);
   });
 

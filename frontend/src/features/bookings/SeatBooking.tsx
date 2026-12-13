@@ -91,7 +91,7 @@ function Hall({
                         ? 'border-transparent bg-black/20 text-transparent'
                         : picked
                           ? 'border-brand bg-brand -translate-y-0.5 cursor-pointer text-white shadow-md'
-                          : 'border-brand/40 text-ink/60 hover:border-brand hover:bg-brand/10 cursor-pointer bg-white'
+                          : 'border-brand/40 text-ink/60 hover:border-brand hover:bg-brand/10 cursor-pointer bg-card'
                     }`}
                   >
                     {i + 1}
@@ -247,7 +247,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
             {event.availableSeats === 0 && <Notice tone="error">This event is sold out.</Notice>}
             <Hall map={map.data} chosen={chosen} onToggle={toggle} />
             <ul className="text-muted mt-4 flex flex-wrap justify-center gap-6 text-sm">
-              <Key label="Available" look="border-ink/60 bg-white" />
+              <Key label="Available" look="border-ink/60 bg-card" />
               <Key label="Selected" look="border-brand bg-brand" />
               <Key label="Unavailable" look="border-transparent bg-black/25" />
             </ul>
@@ -276,7 +276,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
                     setPicked([]);
                     setFull(false);
                   }}
-                  className="size-8 shrink-0 cursor-pointer rounded-full text-xl hover:bg-black/5"
+                  className="size-8 shrink-0 cursor-pointer rounded-full text-xl hover:bg-ink/5"
                 >
                   ×
                 </button>

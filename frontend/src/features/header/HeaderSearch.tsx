@@ -80,7 +80,7 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
           }}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
-          className="min-h-10 w-full bg-transparent text-sm outline-none placeholder:text-black/45"
+          className="min-h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted"
         />
       </div>
 
@@ -89,7 +89,7 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
           aria-label="Search suggestions"
           // Keeps the box focused while a suggestion is pressed, so it is not closed first.
           onMouseDown={(e) => e.preventDefault()}
-          className="border-line text-ink absolute inset-x-0 top-full z-30 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border bg-white p-2 shadow-xl"
+          className="border-line text-ink absolute inset-x-0 top-full z-30 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border bg-card p-2 shadow-xl"
         >
           <ul>
             {found.events.map((event) => (

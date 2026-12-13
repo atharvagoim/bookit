@@ -21,7 +21,7 @@ export function EventDetailPage() {
   const back = (
     <Link
       to="/events"
-      className="bg-ink hover:bg-ink/85 inline-flex min-h-11 items-center rounded-full px-6 text-sm font-semibold text-white"
+      className="bg-ink hover:bg-ink/85 inline-flex min-h-11 items-center rounded-full px-6 text-sm font-semibold text-paper"
     >
       Back
     </Link>

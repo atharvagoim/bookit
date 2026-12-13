@@ -37,7 +37,7 @@ const COLUMNS: { title: string; links: [label: string, to: string][] }[] = [
 
 export function Footer() {
   return (
-    <footer className="dark-surface bg-ink mt-16 text-white">
+    <footer className="dark-surface bg-night mt-16 text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="sm:col-span-3 lg:col-span-1">
           <LogoImage alt="Bookit" className="h-14" />

@@ -251,7 +251,7 @@ describe('account menu', () => {
     );
   });
 
-  it('shows who is signed in and the customer links', async () => {
+  it('leads to the account page and the customer links', async () => {
     signIn();
     mockApi(events);
     const user = renderApp('/events');
@@ -260,7 +260,10 @@ describe('account menu', () => {
       'aria-expanded',
       'true',
     );
-    expect(screen.getByText('t@example.test')).toBeInTheDocument();
+    expect(header().getByRole('link', { name: 'Account settings' })).toHaveAttribute(
+      'href',
+      '/account',
+    );
     expect(header().getByRole('link', { name: 'My bookings' })).toHaveAttribute(
       'href',
       '/bookings',

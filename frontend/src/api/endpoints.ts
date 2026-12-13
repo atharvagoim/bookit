@@ -99,6 +99,19 @@ export const api = {
 
   /** The current account as the server sees it, including its role right now. */
   me: () => unwrap(request<Data<User>>('/api/auth/me')),
+  rename: (body: { name: string }) =>
+    unwrap(request<Data<{ user: User }>>('/api/auth/account/name', { method: 'PUT', body })),
+  changeEmail: (body: { email: string; password: string }) =>
+    unwrap(
+      request<Data<Session & { pending: boolean }>>('/api/auth/account/email', {
+        method: 'PUT',
+        body,
+      }),
+    ),
+  changePassword: (body: { currentPassword: string; newPassword: string }) =>
+    unwrap(request<Data<Session>>('/api/auth/account/password', { method: 'PUT', body })),
+  signOutEverywhere: () =>
+    request<void>('/api/auth/account/sign-out-everywhere', { method: 'POST' }),
 
   searchEvents: (params: Record<string, string | number>) =>
     request<Page<EventDetails>>(`/api/events/search?${query(params)}`),
