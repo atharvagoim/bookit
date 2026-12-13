@@ -144,6 +144,8 @@ existing tests unchanged), the e2e port settings and journey fixes for the large
 | Smaller dropdown arrows                   | 1         | `1db8a0e`            | `79d8f12` | Failed first.                                                                                                                   |
 | Centred links on phones                   | 1         | `2a063a3`            | `3670987` | Failed first.                                                                                                                   |
 | Film booking on phones                    | 4         | `b813936`            | `e36f52c` | 3 of 4 failed first.                                                                                                            |
+| Live search suggestions                   | 9         | `b516f90`            | `123e3d1` | 8 of 9 failed first.                                                                                                            |
+| Suggestions when ready, gone on leaving   | 10        | `837eef3`            | `0db2d11` | 4 failed first. The recommendations were removed.                                                                               |
 
 The atomic seat reservation is a refactor under the existing booking tests.
 
