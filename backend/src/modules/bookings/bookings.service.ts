@@ -231,20 +231,15 @@ export class BookingsService {
     });
   }
 
-  async listMine(userId: string) {
-    const rows = await repository.listForUser(this.db, userId);
-    const seats = await repository.seatsOf(
-      this.db,
-      rows.map(({ booking }) => booking.id),
-    );
-    const covers = await coverUrls(
-      this.db,
-      rows.map(({ event }) => event.id),
-    );
-    const returned = await paymentsRepository.refunded(
-      this.db,
-      rows.map(({ booking }) => booking.id),
-    );
+  /** Newest first. With a limit, only as many are read. */
+  async listMine(userId: string, limit?: number) {
+    const rows = await repository.listForUser(this.db, userId, limit);
+    const ids = rows.map(({ booking }) => booking.id);
+    const [seats, covers, returned] = await Promise.all([
+      repository.seatsOf(this.db, ids),
+      this.coversOf(rows),
+      paymentsRepository.refunded(this.db, ids),
+    ]);
     return rows.map(({ booking, event }) => ({
       ...this.toDto(booking, event, seats.get(booking.id), covers.get(event.id)),
       refunded: returned.has(booking.id),
@@ -352,14 +347,13 @@ export class BookingsService {
 
   async listAll(pagination: Pagination) {
     const { rows, total } = await repository.listAll(this.db, pagination);
-    const seats = await repository.seatsOf(
-      this.db,
-      rows.map(({ booking }) => booking.id),
-    );
-    const covers = await coverUrls(
-      this.db,
-      rows.map(({ event }) => event.id),
-    );
+    const [seats, covers] = await Promise.all([
+      repository.seatsOf(
+        this.db,
+        rows.map(({ booking }) => booking.id),
+      ),
+      this.coversOf(rows),
+    ]);
     return {
       data: rows.map(({ booking, event, customer }) => ({
         ...this.toDto(booking, event, seats.get(booking.id), covers.get(event.id)),
@@ -367,6 +361,10 @@ export class BookingsService {
       })),
       meta: { ...pagination, total },
     };
+  }
+
+  private coversOf(rows: { event: EventRow }[]) {
+    return coverUrls(this.db, [...new Set(rows.map(({ event }) => event.id))]);
   }
 
   private toDto(booking: BookingRow, event: EventRow, seats: string[] = [], cover?: string) {

@@ -28,7 +28,7 @@ interface EventSource {
 }
 
 interface BookingSource {
-  listMine(userId: string): Promise<SupportBooking[]>;
+  listMine(userId: string, limit: number): Promise<SupportBooking[]>;
 }
 
 const MAX_EVENTS = 6;
@@ -113,15 +113,15 @@ export class AssistantService {
       `<history>\n${history.map((t) => `${t.role}: ${plain(t.text)}`).join('\n')}\n</history>\n` +
       `<question>${plain(question)}</question>`;
 
-    const filters = await this.plan(chat);
-    const found = filters
-      ? await this.events.search(searchSchema.parse({ ...filters, page: 1, limit: MAX_EVENTS }))
-      : null;
+    // Only this user's bookings are loaded, so other customers' data can never be in the prompt.
+    // Read while the model plans: neither waits for the other.
+    const [[filters, found], mine] = await Promise.all([
+      this.findEvents(chat),
+      this.bookings.listMine(userId, MAX_BOOKINGS),
+    ]);
     // Earlier questions help a follow-up like "and after it starts?" find its subject.
     const asked = history.filter((t) => t.role === 'user').slice(-1);
     const passages = retrieve([question, ...asked.map((t) => t.text)].join(' '));
-    // Only this user's bookings are loaded, so other customers' data can never be in the prompt.
-    const mine = (await this.bookings.listMine(userId)).slice(0, MAX_BOOKINGS);
 
     const events = found?.data ?? [];
     const results = !found
@@ -159,6 +159,14 @@ export class AssistantService {
         .filter((p) => answer.data.sources.includes(p.id))
         .map(({ slug, title, section }) => ({ slug, title, section })),
     };
+  }
+
+  private async findEvents(chat: string) {
+    const filters = await this.plan(chat);
+    const found = filters
+      ? await this.events.search(searchSchema.parse({ ...filters, page: 1, limit: MAX_EVENTS }))
+      : null;
+    return [filters, found] as const;
   }
 
   /** The filters to search with, or null. An unusable plan means "answer without searching". */

@@ -15,7 +15,7 @@ export interface SupportBooking {
 }
 
 interface BookingSource {
-  listMine(userId: string): Promise<SupportBooking[]>;
+  listMine(userId: string, limit: number): Promise<SupportBooking[]>;
 }
 
 const MAX_BOOKINGS = 10;
@@ -55,7 +55,7 @@ export class SupportService {
 
   async ask(userId: string, question: string): Promise<{ answer: string }> {
     // Only this user's bookings are loaded, so other customers' data can never be in the prompt.
-    const mine = (await this.bookings.listMine(userId)).slice(0, MAX_BOOKINGS);
+    const mine = await this.bookings.listMine(userId, MAX_BOOKINGS);
     const list = mine.length ? mine.map(describe).join('\n') : 'The customer has no bookings.';
 
     const reply = await this.llm.complete({
