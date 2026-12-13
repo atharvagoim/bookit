@@ -29,7 +29,36 @@ describe('the headings on the home page', () => {
     const heading = await screen.findByRole('heading', {
       name: 'What’s happening across India?',
     });
-    expect(heading.className).toContain('text-2xl');
+    expect(heading.className).toContain('text-[clamp(1.05rem,4.6vw,1.5rem)]');
     expect(heading.className).toContain('sm:text-3xl');
+  });
+});
+
+describe('the home page on a phone', () => {
+  async function home() {
+    signIn();
+    mockApi({ 'GET /api/events': page([anEvent()]) });
+    renderApp('/');
+    return screen.findByRole('heading', { name: 'What’s happening across India?' });
+  }
+
+  it('keeps the heading on one line, sized to the screen', async () => {
+    const heading = await home();
+    expect(heading.className).toContain('whitespace-nowrap');
+    expect(heading.className).toContain('text-[clamp(1.05rem,4.6vw,1.5rem)]');
+  });
+
+  it('shows “Browse all events” in purple', async () => {
+    await home();
+    expect(screen.getByRole('link', { name: 'Browse all events' }).className).toContain(
+      'text-brand',
+    );
+  });
+
+  it('fits the four top links on one row', async () => {
+    await home();
+    const bar = screen.getByRole('navigation', { name: 'Browse' });
+    expect(bar.className).toContain('flex-nowrap');
+    expect(bar.className).not.toMatch(/(^| )flex-wrap( |$)/);
   });
 });
