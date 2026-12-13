@@ -7,13 +7,13 @@ export function BookingHeader({ title }: { title: string }) {
   return (
     <div
       data-booking-header
-      className="border-line flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b pb-3"
+      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-2xl bg-[#7a2ff0] px-4 py-3 text-white"
     >
       <div className="flex items-center gap-2">
         <Link
           to="/events"
           aria-label="Back"
-          className="text-ink hover:bg-ink/5 -ml-2 inline-grid size-10 place-items-center rounded-full text-xl"
+          className="-ml-2 inline-grid text-white hover:bg-white/15 size-10 place-items-center rounded-full text-xl"
         >
           <Icon name="back" />
         </Link>
@@ -24,12 +24,12 @@ export function BookingHeader({ title }: { title: string }) {
           <li
             key={step}
             aria-current={i === 0 ? 'step' : undefined}
-            className={`flex items-center gap-2 ${i === 0 ? 'text-ink' : 'text-muted'}`}
+            className={`flex items-center gap-2 ${i === 0 ? '' : 'text-white/75'}`}
           >
-            {i > 0 && <span aria-hidden="true" className="bg-line h-px w-4 sm:w-8" />}
+            {i > 0 && <span aria-hidden="true" className="h-px w-4 bg-white/40 sm:w-8" />}
             <span
               aria-hidden="true"
-              className={`grid size-5 place-items-center rounded-full ${i === 0 ? 'bg-ink text-paper' : 'border-line border'}`}
+              className={`grid size-5 place-items-center rounded-full ${i === 0 ? 'bg-white text-[#7a2ff0]' : 'border border-white/50'}`}
             >
               {i + 1}
             </span>

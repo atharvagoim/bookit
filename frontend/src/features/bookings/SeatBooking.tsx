@@ -89,7 +89,7 @@ function Hall({
                     style={{ gridColumn: column(i + 1) }}
                     className={`${chair} text-[0.55rem] leading-none font-semibold transition-transform sm:text-[0.7rem] ${
                       gone
-                        ? 'border-transparent bg-black/20 text-transparent'
+                        ? 'border-transparent bg-ink/20 text-transparent'
                         : picked
                           ? 'border-brand bg-brand -translate-y-0.5 cursor-pointer text-white shadow-md'
                           : 'border-brand/40 text-ink/60 hover:border-brand hover:bg-brand/10 cursor-pointer bg-card'
@@ -256,7 +256,7 @@ export function SeatBooking({ event }: { event: EventDetails }) {
             <ul className="text-muted mt-4 flex flex-wrap justify-center gap-6 text-sm">
               <Key label="Available" look="border-ink/60 bg-card" />
               <Key label="Selected" look="border-brand bg-brand" />
-              <Key label="Unavailable" look="border-transparent bg-black/25" />
+              <Key label="Unavailable" look="border-transparent bg-ink/25" />
             </ul>
             {full && (
               <p className="text-flame-dark mt-3 text-center text-sm">
