@@ -26,7 +26,7 @@ export function bookEventHandler(service: BookingsService, mailer?: Mailer): Req
     res.status(replayed ? 200 : 201).json({ data: booking });
     // Once per booking, and after the answer: a slow or failing mail server costs nothing. Vercel
     // pauses the server once it has answered, so it is asked to wait for this.
-    if (mailer && !replayed) {
+    if (mailer && !replayed && !currentUser(req).demo) {
       waitUntil(
         mailer
           .send(bookingEmail(currentUser(req), booking))

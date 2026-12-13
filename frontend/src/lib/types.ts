@@ -17,6 +17,8 @@ export interface User {
   name: string;
   email: string;
   role: 'customer' | 'admin';
+  /** A shared demo account: it can look, but not change itself or, as an admin, anything. */
+  demo?: true;
 }
 
 export interface Session {

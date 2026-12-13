@@ -116,7 +116,7 @@ describe('staying signed in', () => {
       window.dispatchEvent(new StorageEvent('storage', { key: MARKER, newValue: null }));
     });
     // Still looking at the events, now as a guest.
-    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Login' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
   });
 });

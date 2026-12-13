@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useLocation } from 'react-router';
@@ -7,10 +7,11 @@ import { z } from 'zod';
 import { api } from '../api/endpoints';
 import { sessionStore } from '../api/session-store';
 import { Field } from '../components/Field';
-import { Icon } from '../components/Icon';
+import { Icon, type IconName } from '../components/Icon';
 import { LogoImage } from '../features/header/Logo';
 import { Notice } from '../components/states';
 import { useSession } from '../features/auth/useSession';
+import type { Session, User } from '../lib/types';
 
 const email = z.email('Enter a valid email address');
 const loginSchema = z.object({ email, password: z.string().min(1, 'Enter your password') });
@@ -35,8 +36,16 @@ const registerSchema = z.object({
 /** Where to go once a session exists: back to the page that asked for sign-in. */
 function useReturnPath() {
   const state = useLocation().state as { from?: string } | null;
-  return state?.from?.startsWith('/') ? state.from : '/events';
+  const user = useSession()?.user;
+  if (state?.from?.startsWith('/')) return state.from;
+  // Someone trying the admin demo came to see the portal.
+  return user?.demo && user.role === 'admin' ? '/admin' : '/events';
 }
+
+const start = (session: Session) => {
+  sessionStore.set(session);
+  sessionStore.remember();
+};
 
 const TAGLINE = 'Find it, book it, be there.';
 
@@ -148,6 +157,53 @@ function Layout({
   );
 }
 
+const DEMOS: { role: User['role']; name: string; icon: IconName }[] = [
+  { role: 'customer', name: 'Try as a customer', icon: 'ticket' },
+  { role: 'admin', name: 'Try as an admin', icon: 'grid' },
+];
+
+/** One click each. The password is the server's business; the browser never sees it. */
+function TryDemo() {
+  const offered = useQuery({
+    queryKey: ['demo'],
+    queryFn: api.hasDemo,
+    retry: false,
+    staleTime: Infinity,
+  });
+  const open = useMutation({ mutationFn: api.demo, onSuccess: start });
+  if (!offered.data?.available) return null;
+
+  return (
+    <section aria-labelledby="demo" className="mt-6">
+      <h2
+        id="demo"
+        className="text-muted flex items-center gap-3 font-sans text-xs font-normal tracking-normal normal-case [font-stretch:100%] before:h-px before:flex-1 before:bg-white/15 after:h-px after:flex-1 after:bg-white/15"
+      >
+        or look round with a demo account
+      </h2>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {DEMOS.map(({ role, name, icon }) => (
+          <button
+            key={role}
+            type="button"
+            className="btn-secondary border-white/25 px-3 text-sm whitespace-nowrap text-white hover:border-white"
+            disabled={open.isPending}
+            onClick={() => open.mutate(role)}
+          >
+            <Icon name={icon} />
+            {name}
+          </button>
+        ))}
+      </div>
+      {open.isError && (
+        <div className="mt-3">
+          <Notice tone="error">{open.error.message}</Notice>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function LoginPage() {
   const session = useSession();
   const returnPath = useReturnPath();
@@ -158,10 +214,7 @@ export function LoginPage() {
   });
   const login = useMutation({
     mutationFn: api.login,
-    onSuccess: (result) => {
-      sessionStore.set(result);
-      sessionStore.remember();
-    },
+    onSuccess: start,
   });
   const { errors } = form.formState;
 
@@ -194,6 +247,7 @@ export function LoginPage() {
           {login.isPending ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
+      <TryDemo />
       <p className="text-muted mt-6 text-center text-sm">
         New here?{' '}
         <Link to="/register" state={state} className="font-semibold text-white hover:text-white/80">
@@ -215,10 +269,7 @@ export function RegisterPage() {
   const register = useMutation({
     mutationFn: api.register,
     onSuccess: (result) => {
-      if (!result.requiresEmailConfirmation) {
-        sessionStore.set(result);
-        sessionStore.remember();
-      }
+      if (!result.requiresEmailConfirmation) start(result);
     },
   });
   const { errors } = form.formState;

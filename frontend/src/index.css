@@ -79,6 +79,10 @@
   .btn-primary {
     @apply btn bg-ink hover:bg-ink/80 disabled:bg-muted text-paper;
   }
+  /* The same purple in dark mode, where the lighter brand colour is too pale for white text. */
+  .btn-brand {
+    @apply btn bg-[#7a2ff0] text-white hover:bg-[#6a22dc];
+  }
   .btn-secondary {
     @apply btn border-ink/25 text-ink hover:border-ink bg-transparent border;
   }

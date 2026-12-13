@@ -396,3 +396,17 @@ Measured first, and only what the numbers supported was changed.
   After the changes the built output was laid out as Vercel does, started against the local test
   database, and answered correctly for health, policies, events, protected events and the API docs.
 - **Not verified:** a real deployment, the region setting, and sending email from Vercel.
+
+## One home page, and demo accounts
+
+- **API, RED:** the demo tests could not load, as there was no demo module, and 1 guest test failed.
+  **GREEN:** 81 tests in the related files, then all 623.
+- **Pages, RED:** 7 tests failed. One renders the home page as a guest and signed in, and compares the
+  two. **GREEN:** all 535. The old test of a welcome for visitors was changed, as there is none now.
+- A journey opens both demo accounts in a real browser; all 5 journeys passed with the usual waits.
+- **Not covered by a test:** `scripts/demo-setup.ts` writes to Supabase's own auth tables, which the test
+  database only imitates.
+
+## One Login button
+
+- **RED:** 3 header and session tests failed. **GREEN:** all 45 in those files.

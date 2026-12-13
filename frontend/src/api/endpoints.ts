@@ -122,18 +122,18 @@ export interface AdminOverview {
 }
 
 /**
- * Reads the events: as whoever is signed in, or for a guest from the public copy of the same
- * answers. Someone whose session has just ended carries on as a guest.
+ * Reads what the shop shows: as whoever is signed in, or for a guest from the public copy of the
+ * same answers. Someone whose session has just ended carries on as a guest.
  */
 async function browse<T>(path: string): Promise<T> {
   if (sessionStore.get()) {
     try {
-      return await request<T>(`/api/events${path}`);
+      return await request<T>(`/api${path}`);
     } catch (error) {
       if (!(error instanceof ApiError && error.status === 401) || sessionStore.get()) throw error;
     }
   }
-  return request<T>(`/api/public/events${path}`);
+  return request<T>(`/api/public${path}`);
 }
 
 export const api = {
@@ -142,6 +142,11 @@ export const api = {
     unwrap(request<Data<RegisterResult>>('/api/auth/register', { method: 'POST', body })),
   login: (body: { email: string; password: string }) =>
     unwrap(request<Data<Session>>('/api/auth/login', { method: 'POST', body })),
+
+  /** Whether this server has demo accounts to try, and signing in to one. */
+  hasDemo: () => unwrap(request<Data<{ available: boolean }>>('/api/auth/demo')),
+  demo: (role: User['role']) =>
+    unwrap(request<Data<Session>>('/api/auth/demo', { method: 'POST', body: { role } })),
 
   /** The current account as the server sees it, including its role right now. */
   me: () => unwrap(request<Data<User>>('/api/auth/me')),
@@ -164,15 +169,13 @@ export const api = {
     request<void>('/api/auth/account/sign-out-everywhere', { method: 'POST' }),
 
   searchEvents: (params: Record<string, string | number>) =>
-    browse<Page<EventDetails>>(`/search?${query(params)}`),
+    browse<Page<EventDetails>>(`/events/search?${query(params)}`),
   myRecommendations: () =>
     unwrap(
-      request<Data<{ basis: 'history' | 'random'; events: EventDetails[] }>>(
-        '/api/recommendations',
-      ),
+      browse<Data<{ basis: 'history' | 'random'; events: EventDetails[] }>>('/recommendations'),
     ),
-  upcomingEvents: (limit: number) => browse<Page<EventDetails>>(`?limit=${limit}`),
-  event: (id: string) => unwrap(browse<Data<EventDetails>>(`/${id}`)),
+  upcomingEvents: (limit: number) => browse<Page<EventDetails>>(`/events?limit=${limit}`),
+  event: (id: string) => unwrap(browse<Data<EventDetails>>(`/events/${id}`)),
   createEvent: (body: EventPayload & { totalSeats: number }) =>
     unwrap(request<Data<EventDetails>>('/api/events', { method: 'POST', body })),
   updateEvent: (id: string, body: EventPayload) =>
@@ -194,7 +197,7 @@ export const api = {
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
-  seatMap: (eventId: string) => unwrap(browse<Data<SeatMap>>(`/${eventId}/seats`)),
+  seatMap: (eventId: string) => unwrap(browse<Data<SeatMap>>(`/events/${eventId}/seats`)),
   bookSeats: (eventId: string, seats: string[], idempotencyKey: string, payment?: PaymentToken) =>
     unwrap(
       request<Data<Booking>>(`/api/events/${eventId}/book`, {
@@ -203,7 +206,7 @@ export const api = {
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
-  stands: (eventId: string) => unwrap(browse<Data<StandMap>>(`/${eventId}/stands`)),
+  stands: (eventId: string) => unwrap(browse<Data<StandMap>>(`/events/${eventId}/stands`)),
   bookStand: (
     eventId: string,
     stand: string,
@@ -231,7 +234,7 @@ export const api = {
   cancelBooking: (id: string) =>
     unwrap(request<Data<Booking>>(`/api/bookings/${id}/cancel`, { method: 'POST' })),
 
-  banners: () => unwrap(request<Data<Banner[]>>('/api/banners')),
+  banners: () => unwrap(browse<Data<Banner[]>>('/banners')),
   adminBanners: () => unwrap(request<Data<Banner[]>>('/api/admin/banners')),
   addBanner: (eventId: string) =>
     request<void>('/api/admin/banners', { method: 'POST', body: { eventId } }),

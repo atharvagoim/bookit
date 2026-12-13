@@ -82,6 +82,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/auth/demo:
+    get:
+      tags:
+        - Auth
+      summary: Whether there is a demo sign-in
+      security: []
+      responses:
+        '200': { description: available }
+    post:
+      tags:
+        - Auth
+      summary: Sign in to a shared demo account, without a password
+      description: The demo admin can read everything except who customers are, and change nothing. Neither account can change itself.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string, enum: [customer, admin] }
+      responses:
+        '200': { description: 'Session, as for signing in' }
+        '404': { description: There is no demo on this server }
+        '429': { description: Too many attempts }
   /api/auth/me:
     get:
       tags:
@@ -876,6 +903,22 @@ paths:
       summary: The home page banners for events still to come
       responses:
         '200': { description: 'id, image and event of each' }
+  /api/public/banners:
+    get:
+      tags:
+        - Events
+      summary: The same banners, for guests
+      security: []
+      responses:
+        '200': { description: 'id, image and event of each' }
+  /api/public/recommendations:
+    get:
+      tags:
+        - Events
+      summary: A random few events, for guests
+      security: []
+      responses:
+        '200': { description: basis (always random) and events }
   /api/banners/{id}/image:
     get:
       tags:
@@ -1203,6 +1246,9 @@ components:
           enum:
             - customer
             - admin
+        demo:
+          type: boolean
+          description: Present and true for the shared demo accounts only
     AuthResult:
       type: object
       properties:

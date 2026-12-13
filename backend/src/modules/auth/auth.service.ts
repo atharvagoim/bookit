@@ -1,7 +1,8 @@
 import type { Database } from '../../db/client.js';
 import { removeAvatar, saveAvatar, withAvatar } from '../users/avatars.js';
-import { AppError } from '../../shared/errors.js';
+import { AppError, notFound } from '../../shared/errors.js';
 import { findUserById } from '../users/users.repository.js';
+import { DEMO } from './demo.js';
 import type { AuthProvider, Credentials, Session } from './auth.provider.js';
 
 /** A wrong current password is a mistake in a form, not an ended session, so not a 401. */
@@ -20,7 +21,17 @@ export class AuthService {
   constructor(
     private readonly provider: AuthProvider,
     private readonly db: Database,
+    private readonly demoPassword?: string,
   ) {}
+
+  get hasDemo() {
+    return Boolean(this.demoPassword);
+  }
+
+  async demo(role: keyof typeof DEMO) {
+    if (!this.demoPassword) throw notFound('Demo account');
+    return this.login({ email: DEMO[role].email, password: this.demoPassword });
+  }
 
   async register(input: Credentials & { name: string; age?: number }) {
     const { session } = await this.provider.signUp(input);

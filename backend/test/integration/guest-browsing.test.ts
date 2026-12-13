@@ -33,6 +33,25 @@ describe('browsing without an account', () => {
     expect((await h.api().get(`/api/public/events/${match.id}/stands`)).status).toBe(200);
   });
 
+  it('shows the same banners, and picks to choose from', async () => {
+    const admin = await h.createUser('admin');
+    const jazz = await h.createEvent({ name: 'Jazz Night' });
+    const gone = await h.createEvent({ name: 'Full House', totalSeats: 1 });
+    await h.api().post(`/api/events/${gone.id}/book`).set(admin.auth).send({ tickets: 1 });
+    await h.api().post('/api/admin/banners').set(admin.auth).send({ eventId: jazz.id });
+
+    const banners = await h.api().get('/api/public/banners');
+    expect(banners.status).toBe(200);
+    expect(banners.body).toEqual((await h.api().get('/api/banners').set(admin.auth)).body);
+
+    const picks = await h.api().get('/api/public/recommendations');
+    expect(picks.status).toBe(200);
+    expect(picks.body.data.basis).toBe('random');
+    expect(picks.body.data.events.map((e: { name: string }) => e.name)).toEqual(['Jazz Night']);
+    expect((await h.api().get('/api/banners')).status).toBe(401);
+    expect((await h.api().get('/api/recommendations')).status).toBe(401);
+  });
+
   it('is for looking only: nothing can be booked, ordered or changed this way', async () => {
     const { id } = await h.createEvent();
     for (const [method, path] of [

@@ -29,6 +29,8 @@ const fields = z.object({
   /** Optional: booking emails over SMTP. Set both or neither. Server-side only. */
   SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
   MAIL_FROM: z.string().min(3).optional(),
+  /** Optional: switches on the one-click demo sign-in. See `npm run demo:setup`. */
+  DEMO_PASSWORD: z.string().min(16).optional(),
   /** Optional: Razorpay test mode. Set both or neither; without them checkout is a mock. */
   RAZORPAY_KEY_ID: z
     .string()

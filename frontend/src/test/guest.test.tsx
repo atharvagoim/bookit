@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { anEvent, mockApi, page, renderApp } from './utils';
+import { anEvent, mockApi, page, renderApp, signIn as signInAs } from './utils';
 
 const PUBLIC = '/api/public/events';
 const session = {
@@ -22,12 +22,32 @@ async function signIn(user: User) {
 }
 
 describe('looking round without an account', () => {
-  it('shows what is on from the first page, with no sign-in in the way', async () => {
-    const calls = mockApi({ [`GET ${PUBLIC}`]: page([anEvent()]) });
-    renderApp('/');
-    expect(await screen.findByRole('article')).toHaveTextContent('Jazz Night');
-    expect(screen.getByRole('link', { name: 'Browse events' })).toHaveAttribute('href', '/events');
+  const pick = anEvent({ id: 'p1', name: 'Picked One' });
+  const picks = { body: { data: { basis: 'random', events: [pick] } } };
+  const banner = { id: 'b1', image: null, event: anEvent({ id: 'e9', name: 'On the banner' }) };
+  const homeData = (at: string) => ({
+    [`GET ${at}/events`]: page([anEvent()]),
+    [`GET ${at}/banners`]: { body: { data: [banner] } },
+    [`GET ${at}/recommendations`]: picks,
+  });
+
+  it('shows the same home page as everyone else, using only what is public', async () => {
+    const shown = async () => {
+      renderApp('/');
+      await screen.findByRole('region', { name: 'Our recommendations' });
+      await screen.findByText('On the banner');
+      const { innerHTML } = screen.getByRole('main');
+      cleanup();
+      // Generated ids count up from one rendering to the next.
+      return innerHTML.replace(/_r_\w+_/g, '');
+    };
+    const calls = mockApi(homeData('/api/public'));
+    const asGuest = await shown();
     expect(calls.every((c) => c.path.startsWith('/api/public/'))).toBe(true);
+
+    signInAs();
+    mockApi(homeData('/api'));
+    expect(await shown()).toBe(asGuest);
   });
 
   it('lists, filters and opens events', async () => {

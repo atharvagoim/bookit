@@ -1,9 +1,11 @@
 import { Router, type Request, type RequestHandler, type Response } from 'express';
+import { refuseDemo } from '../../middleware/authenticate.js';
 import { AppError } from '../../shared/errors.js';
 import { parse } from '../../shared/validation.js';
 import { avatarBody } from '../users/avatars.js';
 import type { AuthService } from './auth.service.js';
 import {
+  demoSchema,
   emailChangeSchema,
   loginSchema,
   passwordChangeSchema,
@@ -44,6 +46,14 @@ export function authRoutes(
     sendSession(req, res, await service.login(parse(loginSchema, req.body)));
   });
 
+  router.get('/demo', (_req, res) => {
+    res.json({ data: { available: service.hasDemo } });
+  });
+
+  router.post('/demo', limiter, async (req, res) => {
+    sendSession(req, res, await service.demo(parse(demoSchema, req.body).role));
+  });
+
   router.post('/refresh', refreshLimiter, async (req, res) => {
     const token = readRefreshCookie(req);
     if (!token) throw sessionExpired();
@@ -64,35 +74,36 @@ export function authRoutes(
   });
 
   // The account page. Each acts on whoever is signed in, never on an id from the request.
+  const own = [limiter, authenticate, refuseDemo];
   const bearer = (req: Request) => req.get('authorization')!.slice('Bearer '.length);
 
-  router.put('/account/name', limiter, authenticate, async (req, res) => {
+  router.put('/account/name', ...own, async (req, res) => {
     const { name } = parse(renameSchema, req.body);
     res.json({ data: await service.rename(req.user!.id, bearer(req), name) });
   });
 
-  router.put('/account/email', limiter, authenticate, async (req, res) => {
+  router.put('/account/email', ...own, async (req, res) => {
     const { email, password } = parse(emailChangeSchema, req.body);
     sendSession(req, res, await service.changeEmail({ email: req.user!.email, password }, email));
   });
 
-  router.put('/account/password', limiter, authenticate, async (req, res) => {
+  router.put('/account/password', ...own, async (req, res) => {
     const { currentPassword, newPassword } = parse(passwordChangeSchema, req.body);
     const current = { email: req.user!.email, password: currentPassword };
     sendSession(req, res, await service.changePassword(current, newPassword));
   });
 
-  router.post('/account/sign-out-everywhere', limiter, authenticate, async (req, res) => {
+  router.post('/account/sign-out-everywhere', ...own, async (req, res) => {
     await service.signOutEverywhere(bearer(req));
     clearRefreshCookie(req, res);
     res.status(204).end();
   });
 
   router.get('/account/avatar/:id', photo);
-  router.put('/account/avatar', limiter, authenticate, avatarBody, async (req, res) => {
+  router.put('/account/avatar', ...own, avatarBody, async (req, res) => {
     res.json({ data: await service.setPhoto(req.user!.id, req) });
   });
-  router.delete('/account/avatar', limiter, authenticate, async (req, res) => {
+  router.delete('/account/avatar', ...own, async (req, res) => {
     res.json({ data: await service.removePhoto(req.user!.id) });
   });
 

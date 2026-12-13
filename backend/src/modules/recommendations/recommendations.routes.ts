@@ -1,6 +1,5 @@
 import type { RequestHandler } from 'express';
 import type { Database } from '../../db/client.js';
-import { currentUser } from '../../middleware/authenticate.js';
 import type { Clock } from '../../shared/validation.js';
 import { bookedEvents, candidateEvents } from '../ai/recommendations.repository.js';
 import { coverUrls } from '../events/covers.js';
@@ -10,12 +9,12 @@ import { recommend } from './content-based.js';
 /** How many upcoming events are compared. */
 const POOL = 300;
 
-/** GET /api/recommendations. The customer's own picks, worked out here rather than by an AI. */
+/** The customer's own picks, worked out here rather than by an AI. A guest gets a random few. */
 export function myRecommendationsHandler(db: Database, clock: Clock): RequestHandler {
   return async (req, res) => {
-    const userId = currentUser(req).id;
+    const userId = req.user?.id;
     const [history, candidates] = await Promise.all([
-      bookedEvents(db, userId),
+      userId ? bookedEvents(db, userId) : [],
       candidateEvents(db, userId, { now: clock(), limit: POOL }),
     ]);
     const { basis, events } = recommend(history, candidates);

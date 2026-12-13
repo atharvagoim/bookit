@@ -41,6 +41,22 @@ const card = (page: Page, name: string) => page.getByRole('article').filter({ ha
 
 test.describe.configure({ mode: 'serial' });
 
+test('a visitor tries both demo accounts in one click each', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'What’s happening across India?' })).toBeVisible();
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Try as a customer' }).click();
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await openAccountMenu(page);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Try as an admin' }).click();
+  await expect(page.getByText(/You are the demo admin/)).toBeVisible();
+  await page.getByRole('link', { name: 'Bookings' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Bookings' })).toBeVisible();
+});
+
 test('admin creates an event, adds seats and edits it', async ({ page }) => {
   await signInAdmin(page);
   await openAccountMenu(page);

@@ -136,8 +136,12 @@ npm run dev:frontend            # http://localhost:5173
 - **Admin portal** (`/admin`): an overview of revenue, bookings, tickets and cancellations against the
   period before, top and nearly full events, then events, bookings, banners, analytics and insights.
 - **Guests** can browse, search and choose seats without an account, and are asked to sign in only to
-  book; what they chose is kept. They read `/api/public/events`, which is read-only. `/api/events` stays
-  protected, as the assessment asks.
+  book; what they chose is kept. The home page is the same for everyone. Guests read `/api/public/...`,
+  which is read-only. `/api/events` stays protected, as the assessment asks.
+- **Demo accounts:** the sign-in page opens a customer or an admin in one click, when `DEMO_PASSWORD` is
+  set. The customer can book and cancel. The admin can open the whole portal, but the server refuses
+  its changes and hides customers' names and emails. Neither can change its own account. The password
+  never reaches the browser.
 - **Account settings** (from the profile menu): change name, email or password, and sign out of all
   devices. The same menu has a **dark mode** switch.
 - **Tickets:** tapping a booking opens its ticket, with a QR picture that is a mock and scans as
@@ -162,6 +166,8 @@ npm run dev:frontend            # http://localhost:5173
    `SUPABASE_JWT_SECRET`.
 8. Make yourself an admin: register in the app, then
    `npm run make-admin -w backend -- you@example.com`, then open the Admin page (or press "Check again" on the "Admin access required" page). The app re-checks your role with the server, so you do not need to sign in again. The Admin link appears once it is confirmed.
+9. Optional, for the demo accounts: `npm run demo:setup -w backend`. It makes both accounts and adds a
+   random `DEMO_PASSWORD` to `backend/.env`. Run it again to restore them.
 
 ## 10. Environment variables
 
@@ -177,6 +183,7 @@ npm run dev:frontend            # http://localhost:5173
 | `GROQ_API_KEY`                             | backend       | Optional. Switches the AI features on. Server-side only             |
 | `GROQ_MODEL`, `GROQ_TIMEOUT_MS`            | backend       | Optional. Defaults `qwen/qwen3.8-27b` and 15000                     |
 | `SMTP_URL`, `MAIL_FROM`                    | backend       | Optional. Booking emails over SMTP. Set both or neither             |
+| `DEMO_PASSWORD`                            | backend       | Optional. Switches on the one-click demo accounts                   |
 | `VITE_API_URL`                             | frontend      | API base URL (public)                                               |
 
 The backend validates these at startup.
@@ -304,7 +311,7 @@ catalogue (not a live Supabase project). Regenerate them with
 
 |                                                                                      |                                                                                 |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| **Welcome**<br>![Welcome](docs/screenshots/01-welcome.png)                           | **Home**<br>![Home](docs/screenshots/02-home.png)                               |
+| **Sign in, or try a demo**<br>![Sign in](docs/screenshots/01-sign-in.png)            | **Home**<br>![Home](docs/screenshots/02-home.png)                               |
 | **Events, filters and sorting**<br>![Events](docs/screenshots/03-events.png)         | **Live search**<br>![Live search](docs/screenshots/04-live-search.png)          |
 | **Film seats**<br>![Film seats](docs/screenshots/05-film-seats.png)                  | **Cricket stands**<br>![Cricket stands](docs/screenshots/06-cricket-stands.png) |
 | **Concert ticket types**<br>![Ticket types](docs/screenshots/07-concert-tickets.png) | **Mock payment**<br>![Payment](docs/screenshots/08-payment.png)                 |
@@ -371,7 +378,7 @@ was run with Vercel's CLI and its output started and checked locally.
 2. **Vercel:** Add New, Project, import this repository, and keep the root directory as the repository root.
 3. **Environment variables:** `DATABASE_URL` (the `app_api` one), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
    and the optional ones you use: `GROQ_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
-   `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SMTP_URL`, `MAIL_FROM`. Never `MIGRATION_DATABASE_URL`.
+   `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SMTP_URL`, `MAIL_FROM`, `DEMO_PASSWORD`. Never `MIGRATION_DATABASE_URL`.
    Do not paste the whole `backend/.env`: `NODE_ENV`, `PORT`, `CORS_ORIGINS`, `TRUST_PROXY` and the two test
    databases are for your own machine, and would replace the values that suit Vercel.
 4. **Supabase Auth:** set the site URL to the Vercel address.

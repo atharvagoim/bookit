@@ -87,6 +87,12 @@ export function AdminLayout() {
           {session && <AccountMenu user={session.user} onSignOut={() => void signOut()} />}
         </header>
         <main id="main" className="px-4 py-6 sm:px-8">
+          {session?.user.demo && (
+            <p className="bg-brand/10 mb-5 rounded-xl px-4 py-3 text-sm">
+              You are the demo admin: look anywhere you like, but changes are not saved and
+              customers’ details are hidden.
+            </p>
+          )}
           <div key={pathname} className="page-enter">
             <Suspense fallback={<Loading label="Loading" />}>
               <Outlet />
