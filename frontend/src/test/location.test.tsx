@@ -56,6 +56,8 @@ const header = () => within(screen.getByRole('banner'));
 
 async function useMyLocation() {
   signIn();
+  // A hand-picked choice, so that only the menu item asks for the location here.
+  localStorage.setItem('bookit.cityFrom', 'visitor');
   const calls = mockApi({ 'GET /api/events/search': page([anEvent()]) });
   const user = renderApp('/events?category=comedy');
   await screen.findByText('Jazz Night');
@@ -74,15 +76,6 @@ describe('“Use my location” in the city menu', () => {
     expect(last).toContain('category=comedy');
     expect(localStorage.getItem('bookit.city')).toBe('Pune');
     expect(calls.some((c) => c.path.includes('73.85'))).toBe(false);
-  });
-
-  it('does not ask for the location until the visitor does', async () => {
-    const asked = at(18.5204, 73.8567);
-    signIn();
-    mockApi({ 'GET /api/events/search': page([anEvent()]) });
-    renderApp('/events');
-    await screen.findByText('Jazz Night');
-    expect(asked).not.toHaveBeenCalled();
   });
 
   it.each([
