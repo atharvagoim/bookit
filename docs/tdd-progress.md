@@ -221,3 +221,9 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
   cover the new top bar, and were run three times in a row against it.
 - **The 10-ticket cycles.** Their RED and GREEN runs happened in an earlier session and were not
   re-observed here.
+
+## Banner without a "Book now" button
+
+- **RED:** the home banner test now expects no "Book now" text; it failed (1 failed, 4 passed).
+- **GREEN:** the button is gone from both banner layouts; the whole banner is still the link.
+  Frontend: 438 tests passed, with lint, typecheck and format clean.
