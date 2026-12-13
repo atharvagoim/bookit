@@ -36,13 +36,13 @@ describe('comedy artwork', () => {
     expect(imageFor('CNF-1', 'conference')).toBe(photoFor('CNF-1', 'conference').src);
   });
 
-  it('shows the poster on the card, uncropped in a 3:4 frame', async () => {
+  it('shows the poster on the card, in a tall 2:3 frame', async () => {
     signIn();
     mockApi({ 'GET /api/events/search': page([comedy]) });
     renderApp('/events');
     const image = (await screen.findByRole('article')).querySelector('img')!;
     expect(COMEDY_POSTERS).toContain(image.getAttribute('src'));
-    expect(image.className).toContain('aspect-[3/4]');
+    expect(image.className).toContain('aspect-[2/3]');
   });
 });
 
