@@ -27,6 +27,7 @@ import { RecommendationsService } from './modules/ai/recommendations.service.js'
 import { InsightsService } from './modules/ai/insights.service.js';
 import { EventContentService } from './modules/ai/event-content.service.js';
 import { SearchInterpreterService } from './modules/ai/search-interpreter.service.js';
+import { overviewHandler } from './modules/admin/overview.js';
 import { SupportService } from './modules/ai/support.service.js';
 import type { LlmProvider } from './modules/ai/llm.provider.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
@@ -257,6 +258,7 @@ export function createApp({
   });
 
   const admin = Router();
+  admin.get('/overview', overviewHandler(db, clock));
   admin.use('/banners', bannerAdminRoutes(db));
   admin.get('/events', async (req, res) => {
     res.json(await events.listAll(parse(adminListSchema, req.query)));

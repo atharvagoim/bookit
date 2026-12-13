@@ -37,6 +37,7 @@ Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 | `GET /api/events/:id/stands`                 | User          | Cricket and football. Book with `{ stand: "PAV", tickets: 2 }`                   |
 | `GET /api/bookings/me`                       | User          |                                                                                  |
 | `POST /api/bookings/:id/cancel`              | Booking owner |                                                                                  |
+| `GET /api/admin/overview?days=`              | Admin         | Figures, days, top and nearly full events for 7, 30 or 90 days                   |
 | `GET /api/admin/events`                      | Admin         | Includes past events                                                             |
 | `GET /api/admin/bookings`                    | Admin         |                                                                                  |
 
