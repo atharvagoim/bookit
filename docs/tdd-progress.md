@@ -322,3 +322,10 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 ## Smaller theatre map
 
 - **RED:** one test failed; **GREEN:** frontend 484 passed, checked in a browser.
+
+## Sign-in forms, age and agreement
+
+- **RED:** icons, show-password and policy links (4 failing); age, tick box and curved panel (7 in the
+  frontend, 5 in the API). **GREEN:** backend 580, frontend 495, 4 end-to-end journeys passed.
+- Age is kept in Supabase user metadata. The API accepts it as optional; the sign-up form requires
+  it, and the tick box is checked only in the browser. The minimum age of 13 is an assumption.
