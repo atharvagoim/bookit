@@ -77,7 +77,7 @@ export function StandBooking({ event }: { event: EventDetails }) {
           <ErrorState error={map.error} onRetry={() => void map.refetch()} />
         ) : (
           <GroundMap
-            ground={map.data.ground}
+            ground={map.data.ground as 'cricket' | 'football'}
             stands={map.data.stands}
             chosen={code}
             onChoose={setCode}

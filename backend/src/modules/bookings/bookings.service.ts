@@ -17,7 +17,16 @@ import * as eventsRepository from '../events/events.repository.js';
 import { hasStarted, isCancellable } from './booking.rules.js';
 import { bySeat, hasSeatMap, isSeat, rowsFor } from './seat-map.js';
 import * as repository from './bookings.repository.js';
-import { capacities, groundOf, STANDS, standPrice, standSeats, type Ground } from './stands.js';
+import {
+  capacities,
+  groundOf,
+  showOf,
+  STANDS,
+  standPrice,
+  standSeats,
+  tierCapacities,
+  TIERS,
+} from './stands.js';
 
 interface BookCommand {
   userId: string;
@@ -71,9 +80,14 @@ export class BookingsService {
           throw validationError([{ field: 'seats', message }]);
         }
         const ground = groundOf(event);
-        const chosenStand = ground ? STANDS[ground].find((s) => s.code === stand) : undefined;
-        if (ground ? !chosenStand : stand) {
-          const message = ground ? 'Choose a stand at this ground' : 'This event has no stands';
+        // A match needs a stand. A show's ticket type is optional: without one it sells by number.
+        const show = showOf(event);
+        const offered = ground ? STANDS[ground] : show ? TIERS[show] : [];
+        const chosenStand = offered.find((s) => s.code === stand);
+        if (ground ? !chosenStand : stand && !chosenStand) {
+          const message = offered.length
+            ? 'Choose one of the types offered'
+            : 'This event has one price';
           throw validationError([{ field: 'stand', message }]);
         }
 
@@ -118,10 +132,9 @@ export class BookingsService {
           }
         }
 
-        const assigned =
-          ground && chosenStand
-            ? await this.assignStandSeats(tx, ground, chosenStand.code, reserved, tickets)
-            : seats;
+        const assigned = chosenStand
+          ? await this.assignStandSeats(tx, chosenStand.code, reserved, tickets)
+          : seats;
         const price = chosenStand
           ? standPrice(reserved.ticketPrice, chosenStand)
           : reserved.ticketPrice;
@@ -206,12 +219,11 @@ export class BookingsService {
   /** The lowest free numbers in the stand. Safe: the event row is locked until commit. */
   private async assignStandSeats(
     tx: Parameters<typeof repository.takenSeats>[0],
-    ground: Ground,
     code: string,
     event: EventRow,
     tickets: number,
   ) {
-    const capacity = capacities(ground, event.totalSeats).get(code)!;
+    const capacity = this.roomIn(event).get(code)!;
     const used = standSeats(code, await repository.takenSeats(tx, event.id));
     const free: string[] = [];
     for (let n = 1; n <= capacity && free.length < tickets; n++) {
@@ -226,16 +238,25 @@ export class BookingsService {
     return free;
   }
 
-  /** The stands of a match, their prices and how much room each has. */
+  private roomIn(event: EventRow) {
+    const ground = groundOf(event);
+    if (ground) return capacities(ground, event.totalSeats);
+    return tierCapacities(showOf(event)!, event.totalSeats);
+  }
+
+  /** A match's stands or a show's ticket types, with prices and how much room each has. */
   async stands(eventId: string) {
     const event = await eventsRepository.findById(this.db, eventId);
     const ground = event && groundOf(event);
-    if (!event || !ground) throw notFound('Stand map');
+    // A free show has nothing to choose between.
+    const show = event && Number(event.ticketPrice) > 0 ? showOf(event) : null;
+    const kind = ground ?? show;
+    if (!event || !kind) throw notFound('Stand map');
     const taken = await repository.takenSeats(this.db, eventId);
-    const room = capacities(ground, event.totalSeats);
+    const room = this.roomIn(event);
     return {
-      ground,
-      stands: STANDS[ground].map((stand) => {
+      ground: kind,
+      stands: (ground ? STANDS[ground] : TIERS[show!]).map((stand) => {
         const capacity = room.get(stand.code)!;
         const free = capacity - standSeats(stand.code, taken).size;
         return {
@@ -277,9 +298,11 @@ export class BookingsService {
 
   private toDto(booking: BookingRow, event: EventRow, seats: string[] = []) {
     const ground = groundOf(event);
+    const show = showOf(event);
+    const offered = ground ? STANDS[ground] : show ? TIERS[show] : [];
     const code = seats[0]?.split('-')[0];
     return {
-      stand: (ground && STANDS[ground].find((s) => s.code === code)?.name) || null,
+      stand: offered.find((s) => s.code === code)?.name ?? null,
       seats: [...seats].sort(bySeat),
       id: booking.id,
       eventId: booking.eventId,

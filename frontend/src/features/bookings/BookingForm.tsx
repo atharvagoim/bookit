@@ -1,10 +1,11 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/endpoints';
 import { Notice } from '../../components/states';
 import { Checkout } from './Checkout';
-import { formatDate, formatMoney, hasStarted, multiplyMoney } from '../../lib/format';
+import { formatDate, formatMoney, formatPrice, hasStarted, multiplyMoney } from '../../lib/format';
+import { hasTiers } from '../../lib/ground';
 import type { EventDetails } from '../../lib/types';
 
 // Mirrors the API limit in bookings.validators.ts.
@@ -13,23 +14,39 @@ const MAX_TICKETS_PER_BOOKING = 10;
 export function BookingForm({ event }: { event: EventDetails }) {
   const [tickets, setTickets] = useState(1);
   const [paying, setPaying] = useState(false);
+  const [code, setCode] = useState<string>();
+  const tiered = hasTiers(event);
+  const types = useQuery({
+    queryKey: ['stands', event.id],
+    queryFn: () => api.stands(event.id),
+    enabled: tiered,
+    retry: false,
+  });
+  // The cheapest is listed last, and is where the choice starts. Without the list, the event's
+  // own price applies and the booking goes by number alone.
+  const offered = types.data?.stands ?? [];
+  const tier = offered.find((s) => s.code === code && s.available > 0) ?? offered.at(-1);
+  const price = tier?.price ?? event.ticketPrice;
   const queryClient = useQueryClient();
   // One key per intended order, so retrying after a lost response cannot book twice.
-  const attempt = useRef<{ tickets: number; key: string } | null>(null);
+  const attempt = useRef<{ tickets: number; tier?: string; key: string } | null>(null);
 
   const booking = useMutation({
     mutationFn: ({ quantity, payment }: { quantity: number; payment?: string }) => {
-      if (attempt.current?.tickets !== quantity) {
-        attempt.current = { tickets: quantity, key: crypto.randomUUID() };
+      if (attempt.current?.tickets !== quantity || attempt.current.tier !== tier?.code) {
+        attempt.current = { tickets: quantity, tier: tier?.code, key: crypto.randomUUID() };
       }
-      return api.book(event.id, quantity, attempt.current.key, payment);
+      const { key } = attempt.current;
+      return tier
+        ? api.bookStand(event.id, tier.code, quantity, key, payment)
+        : api.book(event.id, quantity, key, payment);
     },
     onSuccess: () => {
       attempt.current = null;
     },
     onSettled: () =>
       Promise.all(
-        ['events', 'event', 'bookings'].map((key) =>
+        ['events', 'event', 'bookings', 'stands'].map((key) =>
           queryClient.invalidateQueries({ queryKey: [key] }),
         ),
       ),
@@ -66,20 +83,41 @@ export function BookingForm({ event }: { event: EventDetails }) {
   if (hasStarted(event.eventDate)) return <Notice tone="error">This event has started.</Notice>;
   if (event.availableSeats === 0) return <Notice tone="error">This event is sold out.</Notice>;
 
-  const max = Math.min(event.availableSeats, MAX_TICKETS_PER_BOOKING);
+  const max = Math.min(tier?.available ?? event.availableSeats, MAX_TICKETS_PER_BOOKING);
   const valid = Number.isInteger(tickets) && tickets >= 1 && tickets <= max;
 
   function submit(e: FormEvent) {
     e.preventDefault();
     if (!valid || booking.isPending) return;
     booking.reset();
-    if (Number(event.ticketPrice) > 0) setPaying(true);
+    if (Number(price) > 0) setPaying(true);
     else booking.mutate({ quantity: tickets });
   }
 
   return (
     <>
       <form onSubmit={submit} noValidate className="space-y-4">
+        {tier && (
+          <div role="group" aria-label="Ticket type" className="space-y-2">
+            <p className="text-sm font-semibold">Ticket type</p>
+            {offered.map((s) => (
+              <button
+                key={s.code}
+                type="button"
+                aria-pressed={s.code === tier.code}
+                disabled={s.available === 0}
+                onClick={() => {
+                  setCode(s.code);
+                  setTickets(1);
+                }}
+                className="border-line aria-pressed:border-brand aria-pressed:bg-brand/10 flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3 text-sm disabled:cursor-default disabled:opacity-50"
+              >
+                <span className="font-semibold">{s.name}</span>
+                <span>{s.available ? formatPrice(s.price) : 'Sold out'}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <div>
           <label htmlFor={`tickets-${event.id}`} className="mb-1.5 block text-sm font-semibold">
             Number of tickets
@@ -122,10 +160,10 @@ export function BookingForm({ event }: { event: EventDetails }) {
 
         <div className="border-line flex items-baseline justify-between border-t-2 border-dashed pt-4">
           <span className="text-muted text-sm">
-            {valid ? `${tickets} × ${formatMoney(event.ticketPrice)}` : 'Total'}
+            {valid ? `${tickets} × ${formatMoney(price)}` : 'Total'}
           </span>
           <output aria-label="Total price" className="font-display text-2xl font-extrabold">
-            {valid ? formatMoney(multiplyMoney(event.ticketPrice, tickets)) : '—'}
+            {valid ? formatMoney(multiplyMoney(price, tickets)) : '—'}
           </output>
         </div>
 
@@ -137,7 +175,7 @@ export function BookingForm({ event }: { event: EventDetails }) {
       </form>
       {paying && (
         <Checkout
-          amount={multiplyMoney(event.ticketPrice, tickets)}
+          amount={multiplyMoney(price, tickets)}
           pending={booking.isPending}
           error={booking.error}
           onPay={(payment) => booking.mutate({ quantity: tickets, payment })}

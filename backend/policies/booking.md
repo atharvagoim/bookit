@@ -16,7 +16,7 @@ You can only book as many tickets as there are available seats. A sold out event
 
 ## Seats for films and stands for matches
 
-For films you choose your seats on the seat map. For cricket and football matches you choose a stand, and seat numbers in it are assigned when you book; each stand has its own price, with the cheapest matching the price shown on the event. A seat can only be booked by one person, and cancelling a booking puts its seats back on sale.
+For films you choose your seats on the seat map. For cricket and football matches you choose a stand, and seat numbers in it are assigned when you book; each stand has its own price, with the cheapest matching the price shown on the event. Concerts sell General, Gold and VIP tickets, and comedy shows Regular and Front Row; the cheapest type is the price shown on the event, and the dearer ones are limited in number. A seat can only be booked by one person, and cancelling a booking puts its seats back on sale.
 
 ## Ticket prices
 

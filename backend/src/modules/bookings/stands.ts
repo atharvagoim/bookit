@@ -9,6 +9,31 @@ export interface Stand {
   share: number;
 }
 
+export type Show = 'concert' | 'comedy';
+
+/**
+ * Ticket types for shows, dearest first. A share below 100 caps a type; the cheapest takes
+ * whatever is left, so it has no cap of its own.
+ */
+export const TIERS: Record<Show, Stand[]> = {
+  concert: [
+    { code: 'VIP', name: 'VIP', factor: 3, share: 10 },
+    { code: 'GOLD', name: 'Gold', factor: 1.75, share: 20 },
+    { code: 'GEN', name: 'General', factor: 1, share: 100 },
+  ],
+  comedy: [
+    { code: 'FRONT', name: 'Front Row', factor: 1.6, share: 20 },
+    { code: 'REG', name: 'Regular', factor: 1, share: 100 },
+  ],
+};
+
+export const showOf = (event: { category: string }): Show | null =>
+  event.category === 'concert' || event.category === 'comedy' ? event.category : null;
+
+/** Seats each type may sell, rounded up so a small room still has one of each. */
+export const tierCapacities = (show: Show, totalSeats: number) =>
+  new Map(TIERS[show].map(({ code, share }) => [code, Math.ceil((totalSeats * share) / 100)]));
+
 export const STANDS: Record<Ground, Stand[]> = {
   cricket: [
     { code: 'PAV', name: 'Pavilion Stand', factor: 4, share: 10 },
@@ -55,7 +80,9 @@ export function capacities(ground: Ground, totalSeats: number): Map<string, numb
 
 /** The stand's price from the event's, worked in paise so nothing is lost to rounding. */
 export function standPrice(ticketPrice: string, { factor }: Stand): string {
-  const paise = Math.round((Math.round(Number(ticketPrice) * 100) * Math.round(factor * 10)) / 10);
+  const paise = Math.round(
+    (Math.round(Number(ticketPrice) * 100) * Math.round(factor * 100)) / 100,
+  );
   return (paise / 100).toFixed(2);
 }
 

@@ -52,7 +52,8 @@ export interface StandInfo {
   available: number;
 }
 export interface StandMap {
-  ground: 'cricket' | 'football';
+  /** A match's ground, or a show whose "stands" are ticket types. */
+  ground: 'cricket' | 'football' | 'concert' | 'comedy';
   stands: StandInfo[];
 }
 
