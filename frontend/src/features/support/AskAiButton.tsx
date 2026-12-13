@@ -1,61 +1,13 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useSession } from '../auth/useSession';
-import { AssistantChat, useAssistantChat } from './AssistantChat';
+import { ChatWindow } from './ChatWindow';
+import { useAssistantChat } from './useAssistantChat';
 
 /** Pages where the button would be in the way or would repeat what is already there. */
 const HIDDEN_ON = new Set(['/support', '/login', '/register']);
 
-const Sparkle = () => (
-  <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-    <path
-      d="M12 2l2.2 6.3L20.5 10.5l-6.3 2.2L12 19l-2.2-6.3L3.5 10.5l6.3-2.2z"
-      fill="currentColor"
-    />
-    <path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z" fill="currentColor" />
-  </svg>
-);
-
-function Panel({
-  chat,
-  onClose,
-}: {
-  chat: ReturnType<typeof useAssistantChat>;
-  onClose: () => void;
-}) {
-  const titleId = useId();
-
-  return (
-    <div
-      role="dialog"
-      aria-labelledby={titleId}
-      className="text-ink mb-3 flex max-h-[75vh] w-[min(25rem,calc(100vw-2rem))] flex-col rounded-3xl border border-ink/10 bg-card/85 p-4 shadow-2xl ring-1 ring-black/10 backdrop-blur-2xl"
-    >
-      <div className="mb-2 flex items-center justify-between">
-        <p id={titleId} className="text-brand flex items-center gap-2 font-bold">
-          <Sparkle /> Ask AI
-        </p>
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-          className="size-8 cursor-pointer rounded-full text-xl hover:bg-ink/5"
-        >
-          ×
-        </button>
-      </div>
-      <AssistantChat
-        chat={chat}
-        label="Ask Bookit"
-        submitLabel="Send"
-        autoFocus
-        onNavigate={onClose}
-      />
-    </div>
-  );
-}
-
-/** The frosted "Ask AI" button that floats in the bottom right corner. */
+/** The clear glass "Ask me" button that floats in the bottom right corner. */
 export function AskAiButton() {
   const session = useSession();
   const navigate = useNavigate();
@@ -91,17 +43,15 @@ export function AskAiButton() {
         location.pathname.startsWith('/events/') ? 'max-sm:hidden' : ''
       }`}
     >
-      {shown && <Panel chat={chat} onClose={() => setOpen(false)} />}
+      {shown && <ChatWindow chat={chat} onClose={() => setOpen(false)} />}
       <button
         ref={button}
         type="button"
         aria-expanded={shown}
         onClick={toggle}
-        className="liquid-glass text-brand flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 sm:px-5 font-bold transition-transform hover:scale-105"
+        className="liquid-glass flex min-h-12 text-white cursor-pointer items-center justify-center gap-2 rounded-full px-5 font-bold transition-transform hover:scale-105"
       >
-        <Sparkle />
-        {/* Only the icon on a phone, where the words would cover the page. */}
-        <span className="sr-only sm:not-sr-only">Ask AI</span>
+        Ask me
       </button>
     </div>
   );

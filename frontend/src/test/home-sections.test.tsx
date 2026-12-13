@@ -38,20 +38,16 @@ describe('“More to explore” on a phone', () => {
 });
 
 describe('“Our recommendations” on the home page', () => {
-  it('shows picks made from your bookings, saying so', async () => {
-    await home({ basis: 'history', events: picks });
-    const mine = within(section('Our recommendations'));
-    expect(mine.getByText('Based on what you’ve booked')).toBeInTheDocument();
-    expect(mine.getAllByRole('article')).toHaveLength(2);
-    expect(mine.getByRole('list').className).toContain('overflow-x-auto');
-  });
-
-  it('says the picks are random until you have booked something', async () => {
-    await home({ basis: 'random', events: picks });
-    expect(
-      within(section('Our recommendations')).getByText('A random pick until you book something'),
-    ).toBeInTheDocument();
-  });
+  it.each(['history', 'random'] as const)(
+    'shows the picks with no line of explanation, from %s',
+    async (basis) => {
+      await home({ basis, events: picks });
+      const mine = within(section('Our recommendations'));
+      expect(mine.getAllByRole('article')).toHaveLength(2);
+      expect(mine.getByRole('list').className).toContain('overflow-x-auto');
+      expect(mine.queryByText(/Based on what|A random pick/)).not.toBeInTheDocument();
+    },
+  );
 
   it('is left out when there is nothing to show', async () => {
     await home({ basis: 'random', events: [] });
@@ -70,7 +66,7 @@ describe('the cinema hall on a desktop', () => {
     });
     renderApp('/events/f1');
     const hall = await screen.findByRole('group', { name: 'Seats' });
-    expect(hall.className).toContain('max-w-sm');
-    expect(screen.getByText('Screen').parentElement!.className).toContain('max-w-sm');
+    expect(hall.className).toContain('max-w-[18rem]');
+    expect(screen.getByText('Screen').parentElement!.className).toContain('max-w-[18rem]');
   });
 });

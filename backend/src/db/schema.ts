@@ -132,6 +132,16 @@ export const eventCovers = pgTable('event_covers', {
   updatedAt: timestamptz('updated_at').notNull().defaultNow(),
 });
 
+/** A profile photo, at most one each. */
+export const avatars = pgTable('avatars', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => profiles.id, { onDelete: 'cascade' }),
+  contentType: text('content_type').notNull(),
+  data: bytea('data').notNull(),
+  updatedAt: timestamptz('updated_at').notNull().defaultNow(),
+});
+
 /** The home page's sliding banners, chosen by an admin. */
 export const banners = pgTable('banners', {
   id: uuid('id').primaryKey().defaultRandom(),

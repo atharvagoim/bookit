@@ -19,6 +19,45 @@ describe('registration', () => {
     expect(calls).toHaveLength(0);
   });
 
+  it.each([
+    ['12', 'You must be 13 or older'],
+    ['200', 'Enter your age'],
+  ])('refuses the age %s', async (age, message) => {
+    const calls = mockApi({});
+    const user = renderApp('/register');
+    await user.type(screen.getByLabelText('Age'), age);
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+  });
+
+  it('needs the policies ticked, and sends the age', async () => {
+    const calls = mockApi({
+      'POST /api/auth/register': {
+        status: 201,
+        body: { data: { requiresEmailConfirmation: true } },
+      },
+    });
+    const user = renderApp('/register');
+    await user.type(screen.getByLabelText('Full name'), 'Priya');
+    await user.type(screen.getByLabelText('Email'), 'p@example.test');
+    await user.type(screen.getByLabelText('Password'), 'long-enough');
+    await user.type(screen.getByLabelText('Age'), '27');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Tick the box to agree')).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+
+    await user.click(screen.getByRole('checkbox', { name: /I agree/ }));
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await screen.findByRole('heading', { name: 'Check your email' });
+    expect(calls[0]!.body).toEqual({
+      name: 'Priya',
+      email: 'p@example.test',
+      password: 'long-enough',
+      age: 27,
+    });
+  });
+
   it('creates an account and opens the events page', async () => {
     mockApi({
       'POST /api/auth/register': {
@@ -31,6 +70,8 @@ describe('registration', () => {
     await user.type(screen.getByLabelText('Full name'), 'Priya');
     await user.type(screen.getByLabelText('Email'), 'p@example.test');
     await user.type(screen.getByLabelText('Password'), 'long-enough');
+    await user.type(screen.getByLabelText('Age'), '27');
+    await user.click(screen.getByRole('checkbox', { name: /I agree/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
   });
@@ -46,6 +87,8 @@ describe('registration', () => {
     await user.type(screen.getByLabelText('Full name'), 'Priya');
     await user.type(screen.getByLabelText('Email'), 'p@example.test');
     await user.type(screen.getByLabelText('Password'), 'long-enough');
+    await user.type(screen.getByLabelText('Age'), '27');
+    await user.click(screen.getByRole('checkbox', { name: /I agree/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
   });

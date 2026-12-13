@@ -53,6 +53,15 @@ describe('the banner with its neighbours', () => {
     expect(preview('previous').textContent).toContain('Show One');
   });
 
+  it('draws the neighbours smaller than the one in the middle', async () => {
+    await home();
+    // Inside the same transform as the shift, so the shift is not shrunk with it.
+    expect(preview('previous').style.transform).toMatch(/translateX\(.*\) scale\(0\.82\)/);
+    expect(preview('next').style.transform).toMatch(/translateX\(.*\) scale\(0\.82\)/);
+    expect(preview('previous').className).toContain('origin-right');
+    expect(preview('next').className).toContain('origin-left');
+  });
+
   it('leaves some room under the top bar', async () => {
     await home();
     const region = screen.getByRole('region', { name: 'Featured event' });
@@ -66,6 +75,14 @@ describe('the banner with its neighbours', () => {
     expect(region.className).toContain('w-screen');
     expect(region.className).toContain('mx-[calc(50%-50vw)]');
     expect(screen.getByRole('main').parentElement!.className).toContain('overflow-x-clip');
+  });
+
+  it('has a margin and curved corners on phones', async () => {
+    const banner = await home();
+    expect(banner.getByRole('link').className).toMatch(/(^| )rounded-2xl( |$)/);
+    const frame = document.querySelector('[data-banner-frame]')!;
+    expect(frame.className).toContain('mx-4');
+    expect(frame.className).toContain('lg:mx-auto');
   });
 
   it('turns to a neighbour when it is clicked', async () => {

@@ -1,4 +1,5 @@
 import type { Database } from '../../db/client.js';
+import { removeAvatar, saveAvatar, withAvatar } from '../users/avatars.js';
 import { AppError } from '../../shared/errors.js';
 import { findUserById } from '../users/users.repository.js';
 import type { AuthProvider, Credentials, Session } from './auth.provider.js';
@@ -21,7 +22,7 @@ export class AuthService {
     private readonly db: Database,
   ) {}
 
-  async register(input: Credentials & { name: string }) {
+  async register(input: Credentials & { name: string; age?: number }) {
     const { session } = await this.provider.signUp(input);
     if (!session) return { requiresEmailConfirmation: true as const };
     return { requiresEmailConfirmation: false as const, ...(await this.withProfile(session)) };
@@ -41,7 +42,22 @@ export class AuthService {
 
   async rename(userId: string, accessToken: string, name: string) {
     await this.provider.rename(accessToken, name);
-    return { user: await findUserById(this.db, userId) };
+    return { user: await this.account(userId) };
+  }
+
+  async setPhoto(userId: string, upload: Parameters<typeof saveAvatar>[2]) {
+    await saveAvatar(this.db, userId, upload);
+    return { user: await this.account(userId) };
+  }
+
+  async removePhoto(userId: string) {
+    await removeAvatar(this.db, userId);
+    return { user: await this.account(userId) };
+  }
+
+  async account(userId: string) {
+    const user = await findUserById(this.db, userId);
+    return user && withAvatar(this.db, user);
   }
 
   async changeEmail(current: Credentials, email: string) {
@@ -62,6 +78,6 @@ export class AuthService {
   private async withProfile({ userId, accessToken, expiresAt, refreshToken }: Session) {
     const user = await findUserById(this.db, userId);
     if (!user) throw new AppError(500, 'PROFILE_MISSING', 'Your account is not fully set up');
-    return { accessToken, expiresAt, refreshToken, user };
+    return { accessToken, expiresAt, refreshToken, user: await withAvatar(this.db, user) };
   }
 }

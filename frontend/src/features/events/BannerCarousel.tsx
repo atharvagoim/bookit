@@ -63,7 +63,7 @@ export function BannerCarousel({ banners }: { banners: Slide[] }) {
     >
       <div className={many ? 'overflow-hidden' : undefined}>
         {/* Just over half the page, with the neighbours running to its edges. */}
-        <div className="relative mx-auto grid lg:w-[52%]">
+        <div data-banner-frame className="relative mx-4 grid lg:mx-auto lg:w-[52%]">
           {/* Stacked in one cell and moved sideways. Keyed by place on the track, so a slide
               keeps its element, and glides, as it moves from one side to the middle and on. */}
           {(many ? [-2, -1, 0, 1, 2] : [0]).map((away) => {
@@ -75,9 +75,13 @@ export function BannerCarousel({ banners }: { banners: Slide[] }) {
                 data-preview={away === -1 ? 'previous' : away === 1 ? 'next' : undefined}
                 aria-hidden={away !== 0 || undefined}
                 inert={away !== 0}
-                style={{ transform: `translateX(calc(${away * 100}% + ${away * 0.75}rem))` }}
+                style={{
+                  transform: `translateX(calc(${away * 100}% + ${away * 0.75}rem)) scale(${away ? 0.82 : 1})`,
+                }}
                 className={`col-start-1 row-start-1 min-w-0 transition-[transform,opacity,visibility] duration-700 ease-in-out ${
-                  away === 0 ? '' : 'invisible opacity-60 lg:visible'
+                  away === 0
+                    ? ''
+                    : `invisible opacity-60 lg:visible ${away < 0 ? 'origin-right' : 'origin-left'}`
                 }`}
               >
                 <BannerSlide event={event} image={image} />

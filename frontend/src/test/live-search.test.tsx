@@ -15,7 +15,7 @@ const search = ({ path }: { path: string }) => {
 async function open(routes: Parameters<typeof mockApi>[0] = {}) {
   signIn();
   const calls = mockApi({ [SEARCH]: search, ...routes });
-  const user = renderApp('/credits');
+  const user = renderApp('/nowhere');
   const box = screen.getByRole('searchbox', { name: 'Search events' });
   const list = () => screen.queryByRole('region', { name: 'Search suggestions' });
   const searches = () =>
@@ -65,7 +65,7 @@ describe('live search in the top bar', () => {
     const { user, box, list } = await open();
     await user.type(box, 'jazz');
     await screen.findByRole('link', { name: /Jazz Night/ });
-    await user.click(screen.getByRole('heading', { level: 1 }));
+    await user.click(screen.getByText('Page not found'));
     expect(list()).not.toBeInTheDocument();
 
     await user.click(box);
@@ -119,7 +119,7 @@ describe('live search in the top bar', () => {
 
   it('offers nothing to visitors who are not signed in', async () => {
     const calls = mockApi({});
-    const user = renderApp('/credits');
+    const user = renderApp('/nowhere');
     await user.type(screen.getByRole('searchbox', { name: 'Search events' }), 'jazz');
     await new Promise((resolve) => setTimeout(resolve, 400));
     expect(screen.queryByRole('region', { name: 'Search suggestions' })).not.toBeInTheDocument();

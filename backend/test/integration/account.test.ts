@@ -129,3 +129,23 @@ describe('signing out everywhere', () => {
     expect((await refresh(who.cookie)).status).toBe(401);
   });
 });
+
+describe('age at sign-up', () => {
+  const join = (age: unknown) =>
+    h
+      .api()
+      .post('/api/auth/register')
+      .send({ ...account, age });
+  const stored = async () =>
+    (await h.owner.query('SELECT raw_user_meta_data FROM auth.users')).rows[0]?.raw_user_meta_data;
+
+  it('is kept with the account', async () => {
+    expect((await join(27)).status).toBe(201);
+    expect(await stored()).toMatchObject({ name: 'Asha', age: 27 });
+  });
+
+  it.each([12, 121, 20.5, 'twenty'])('refuses %s', async (age) => {
+    expect((await join(age)).status).toBe(400);
+    expect(await stored()).toBeUndefined();
+  });
+});

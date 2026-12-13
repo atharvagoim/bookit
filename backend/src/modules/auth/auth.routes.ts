@@ -1,6 +1,7 @@
 import { Router, type Request, type RequestHandler, type Response } from 'express';
 import { AppError } from '../../shared/errors.js';
 import { parse } from '../../shared/validation.js';
+import { avatarBody } from '../users/avatars.js';
 import type { AuthService } from './auth.service.js';
 import {
   emailChangeSchema,
@@ -28,6 +29,7 @@ export function authRoutes(
   authenticate: RequestHandler,
   limiter: RequestHandler,
   refreshLimiter: RequestHandler,
+  photo: RequestHandler,
 ): Router {
   // `authenticate` here must read the account afresh: this route answers "what is my role now?"
   const router = Router();
@@ -86,8 +88,16 @@ export function authRoutes(
     res.status(204).end();
   });
 
-  router.get('/me', authenticate, (req, res) => {
-    res.json({ data: req.user });
+  router.get('/account/avatar/:id', photo);
+  router.put('/account/avatar', limiter, authenticate, avatarBody, async (req, res) => {
+    res.json({ data: await service.setPhoto(req.user!.id, req) });
+  });
+  router.delete('/account/avatar', limiter, authenticate, async (req, res) => {
+    res.json({ data: await service.removePhoto(req.user!.id) });
+  });
+
+  router.get('/me', authenticate, async (req, res) => {
+    res.json({ data: await service.account(req.user!.id) });
   });
 
   return router;

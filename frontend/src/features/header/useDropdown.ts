@@ -43,6 +43,6 @@ export function useDropdown() {
 }
 
 /** The look shared by the header menus. */
-export const menuPanel = 'border-line rounded-2xl border bg-white p-2 text-ink shadow-xl';
+export const menuPanel = 'border-line bg-card text-ink pop-in rounded-2xl border p-2 shadow-xl';
 export const menuItem =
   'hover:bg-line/60 block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-semibold';

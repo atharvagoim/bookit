@@ -92,13 +92,17 @@ export type RegisterResult =
 
 export const api = {
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
-  register: (body: { name: string; email: string; password: string }) =>
+  register: (body: { name: string; email: string; password: string; age: number }) =>
     unwrap(request<Data<RegisterResult>>('/api/auth/register', { method: 'POST', body })),
   login: (body: { email: string; password: string }) =>
     unwrap(request<Data<Session>>('/api/auth/login', { method: 'POST', body })),
 
   /** The current account as the server sees it, including its role right now. */
   me: () => unwrap(request<Data<User>>('/api/auth/me')),
+  setPhoto: (file: File) =>
+    unwrap(request<Data<{ user: User }>>('/api/auth/account/avatar', { method: 'PUT', file })),
+  removePhoto: () =>
+    unwrap(request<Data<{ user: User }>>('/api/auth/account/avatar', { method: 'DELETE' })),
   rename: (body: { name: string }) =>
     unwrap(request<Data<{ user: User }>>('/api/auth/account/name', { method: 'PUT', body })),
   changeEmail: (body: { email: string; password: string }) =>

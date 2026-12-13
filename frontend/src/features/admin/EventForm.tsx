@@ -72,13 +72,21 @@ export function EventForm({
     <form noValidate className="panel grid gap-4 p-6" onSubmit={form.handleSubmit(onSubmit)}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Event name" error={errors.name?.message}>
-          <input className="input" {...form.register('name')} />
+          <input
+            className="input"
+            placeholder="e.g. Sunset Jazz Night"
+            {...form.register('name')}
+          />
         </Field>
         <Field label="Event code" error={errors.eventCode?.message}>
-          <input className="input uppercase" {...form.register('eventCode')} />
+          <input
+            className="input uppercase placeholder:normal-case"
+            placeholder="e.g. JAZZ-001"
+            {...form.register('eventCode')}
+          />
         </Field>
         <Field label="Venue" error={errors.venue?.message}>
-          <input className="input" {...form.register('venue')} />
+          <input className="input" placeholder="e.g. Blue Room, Pune" {...form.register('venue')} />
         </Field>
         <Field label="Category" error={errors.category?.message}>
           <select className="input" {...form.register('category')}>
@@ -93,16 +101,31 @@ export function EventForm({
           <input className="input" type="datetime-local" {...form.register('eventDate')} />
         </Field>
         <Field label="Ticket price (₹)" error={errors.ticketPrice?.message}>
-          <input className="input" inputMode="decimal" {...form.register('ticketPrice')} />
+          <input
+            className="input"
+            inputMode="decimal"
+            placeholder="e.g. 499, or 0 if free"
+            {...form.register('ticketPrice')}
+          />
         </Field>
         {!event && (
           <Field label="Total seats" error={errors.totalSeats?.message}>
-            <input className="input" inputMode="numeric" {...form.register('totalSeats')} />
+            <input
+              className="input"
+              inputMode="numeric"
+              placeholder="e.g. 120"
+              {...form.register('totalSeats')}
+            />
           </Field>
         )}
       </div>
       <Field label="Description" error={errors.description?.message}>
-        <textarea className="input py-2.5" rows={4} {...form.register('description')} />
+        <textarea
+          className="input py-2.5"
+          rows={4}
+          placeholder="What happens, who is on, and what to expect"
+          {...form.register('description')}
+        />
       </Field>
       <div className="flex flex-wrap items-center gap-3">
         <button

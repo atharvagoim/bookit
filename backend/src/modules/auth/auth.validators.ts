@@ -7,7 +7,12 @@ const name = z.string().trim().min(2, 'Enter your name').max(100);
 const newPassword = z.string().min(8, 'Use at least 8 characters').max(72);
 const currentPassword = z.string().min(1, 'Enter your current password').max(72);
 
-export const registerSchema = z.object({ name, email, password: newPassword });
+export const registerSchema = z.object({
+  name,
+  email,
+  password: newPassword,
+  age: z.number().int().min(13, 'You must be 13 or older').max(120).optional(),
+});
 export const renameSchema = z.object({ name });
 export const emailChangeSchema = z.object({ email, password: currentPassword });
 export const passwordChangeSchema = z.object({ currentPassword, newPassword });

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { sessionStore } from '../api/session-store';
 import { initTheme } from '../lib/theme';
@@ -48,6 +48,10 @@ async function account(routes: Parameters<typeof mockApi>[0] = {}) {
   const calls = mockApi(routes);
   const user = renderApp('/account');
   await screen.findByRole('heading', { level: 1, name: 'Account settings' });
+  // Sections are closed until their title is pressed.
+  for (const name of ['Profile', 'Email', 'Password', 'Devices']) {
+    await user.click(screen.getByRole('button', { name }));
+  }
   const section = (name: string) => within(screen.getByRole('region', { name }));
   return { user, calls, section };
 }
@@ -114,6 +118,22 @@ describe('the account page', () => {
     await user.click(section('Devices').getByRole('button', { name: 'Sign out of all devices' }));
     await screen.findByRole('heading', { name: 'Sign in' });
     expect(calls.some((c) => c.path === '/api/auth/account/sign-out-everywhere')).toBe(true);
+    expect(sessionStore.get()).toBeNull();
+  });
+});
+
+describe('signing out', () => {
+  it('is in red in the account menu', async () => {
+    await menu();
+    expect(screen.getByRole('button', { name: 'Sign out' }).className).toContain('text-flame-dark');
+  });
+
+  it('has a red button of its own on the account page', async () => {
+    const { user } = await account({ 'POST /api/auth/logout': { status: 204 } });
+    const out = within(screen.getByRole('main')).getByRole('button', { name: 'Sign out' });
+    expect(out.className).toContain('btn-danger');
+    await user.click(out);
+    await waitFor(() => expect(sessionStore.get()).toBeNull());
     expect(sessionStore.get()).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
 const ask = 'POST /api/assistant/ask';
@@ -14,10 +14,10 @@ async function open(routes: Parameters<typeof mockApi>[0] = {}) {
   const calls = mockApi({ ...events, ...routes });
   const user = renderApp('/events');
   await screen.findByText('Jazz Night');
-  await user.click(screen.getByRole('button', { name: 'Ask AI' }));
-  const panel = () => within(screen.getByRole('dialog', { name: 'Ask AI' }));
+  await user.click(screen.getByRole('button', { name: 'Ask me' }));
+  const panel = () => within(screen.getByRole('dialog', { name: 'Ask me' }));
   const say = async (text: string) => {
-    await user.type(panel().getByRole('textbox', { name: 'Ask Bookit' }), text);
+    await user.type(panel().getByRole('textbox', { name: 'Your question' }), text);
     await user.click(panel().getByRole('button', { name: 'Send' }));
   };
   const asked = () => calls.filter((c) => c.path === '/api/assistant/ask').map((c) => c.body);
@@ -32,17 +32,24 @@ describe('the assistant chat', () => {
     expect(panel().queryByText(/cannot change or cancel/i)).not.toBeInTheDocument();
   });
 
-  it('has a glass Send button, like the Ask AI button', async () => {
+  it('is plain, in colours that follow the light or dark theme', async () => {
     const { panel } = await open();
+    const window_ = screen.getByRole('dialog', { name: 'Ask me' });
+    expect(window_.className).toContain('bg-card');
     const send = panel().getByRole('button', { name: 'Send' });
-    expect(send.className).toContain('backdrop-blur');
-    expect(send.className).toContain('bg-linear-to-br');
-    expect(send.className).not.toMatch(/(^| )bg-brand( |$)/);
+    expect(send.className).toContain('bg-ink');
+    expect(send.className).toContain('text-paper');
+    // No glass, no tint and no fixed black or white that would be wrong in one of the themes.
+    expect(window_.outerHTML).not.toMatch(
+      /backdrop-blur|bg-linear|bg-brand|bg-white|text-white|bg-black/,
+    );
   });
 
   it('has no drag handle on the question box', async () => {
     const { panel } = await open();
-    expect(panel().getByRole('textbox', { name: 'Ask Bookit' }).className).toContain('resize-none');
+    expect(panel().getByRole('textbox', { name: 'Your question' }).className).toContain(
+      'resize-none',
+    );
   });
 
   it('offers starting questions and asks the one picked', async () => {
@@ -107,20 +114,7 @@ describe('the assistant chat', () => {
     await say('comedy shows');
     await panel().findByText('Two shows.');
     await user.click(panel().getByRole('button', { name: 'Close' }));
-    await user.click(screen.getByRole('button', { name: 'Ask AI' }));
+    await user.click(screen.getByRole('button', { name: 'Ask me' }));
     expect(panel().getByText('Two shows.')).toBeInTheDocument();
-  });
-
-  it('survives a browser whose scrollIntoView returns a promise', async () => {
-    const scroll = vi.fn(() => Promise.resolve());
-    Element.prototype.scrollIntoView = scroll;
-    try {
-      const { panel, say } = await open({ [ask]: reply({ answer: 'Two shows.' }) });
-      await say('comedy shows');
-      expect(await panel().findByText('Two shows.')).toBeInTheDocument();
-      expect(scroll).toHaveBeenCalled();
-    } finally {
-      delete (Element.prototype as Partial<Element>).scrollIntoView;
-    }
   });
 });

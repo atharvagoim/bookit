@@ -5,6 +5,7 @@ import { useSession } from '../auth/useSession';
 import { EventImage } from '../events/EventImage';
 import { eventsUrl, useCity } from './useCity';
 import { useSuggestions } from './useSuggestions';
+import { useTypedPlaceholder } from './useTypedPlaceholder';
 
 /**
  * A search box for event names that lists matches as you type. Press Enter for the full results;
@@ -20,6 +21,7 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  useTypedPlaceholder(input, location.pathname === '/');
   const open = openOn === location.key && signedIn;
   const setOpen = (next: boolean) => setOpenOn(next ? location.key : null);
   const found = useSuggestions(text, city, open);
@@ -62,7 +64,7 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
       }}
       className={`relative ${className}`}
     >
-      <div className="bg-line/60 focus-within:ring-ink flex items-center gap-2 rounded-full px-4 focus-within:ring-2">
+      <div className="bg-line/60 focus-within:ring-brand flex items-center gap-2 rounded-full px-4 focus-within:ring-2">
         <svg viewBox="0 0 20 20" className="text-muted size-4 shrink-0" aria-hidden="true">
           <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
           <path d="m13 13 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -70,8 +72,10 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
         <input
           ref={input}
           type="search"
+          // The pill around it shows that it is selected.
+          data-bare
           aria-label="Search events"
-          placeholder="Search events"
+          placeholder="Search events by name"
           autoComplete="off"
           value={text}
           onChange={(e) => {
