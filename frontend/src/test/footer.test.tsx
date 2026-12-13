@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { mockApi, renderApp } from './utils';
+import { anEvent, mockApi, renderApp, signIn } from './utils';
 
 const list = {
   body: { data: [{ slug: 'privacy', title: 'Privacy policy', summary: 'What we store.' }] },
@@ -91,5 +91,32 @@ describe('policy pages', () => {
     });
     renderApp('/policies/nope');
     expect(await screen.findByRole('alert')).toHaveTextContent('Policy not found');
+  });
+});
+
+describe('the footer’s layout', () => {
+  it('pairs its columns on a phone and keeps clear of the Ask AI button', () => {
+    mockApi({});
+    renderApp('/credits');
+    const footer = screen.getByRole('contentinfo');
+    // A line to part it from a dark page.
+    expect(footer.className).toContain('border-t');
+    expect(footer.firstElementChild!.className).toContain('grid-cols-2');
+    expect(footer.lastElementChild!.firstElementChild!.className).toContain('sm:pr-44');
+  });
+});
+
+describe('taken seats after dark', () => {
+  it('are shaded with the text colour, so they show in either theme', async () => {
+    signIn();
+    mockApi({
+      'GET /api/events/e1': { body: { data: anEvent({ category: 'theatre' }) } },
+      'GET /api/events/e1/seats': {
+        body: { data: { rows: [{ label: 'A', seats: 12 }], taken: ['A1'] } },
+      },
+    });
+    renderApp('/events/e1');
+    const gone = await screen.findByRole('button', { name: 'Seat A1, taken' });
+    expect(gone.className).toContain('bg-ink/20');
   });
 });

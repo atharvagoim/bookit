@@ -40,7 +40,7 @@ describe('icons', () => {
     expectIcons(bar, 'button', [['Sign out', 'logout']]);
   });
 
-  it('sit beside the venue on a card and the titles of filters and footer', async () => {
+  it('sit beside the venue on a card and the titles of filters, but not the footer’s', async () => {
     signIn();
     mockApi(events);
     renderApp('/events');
@@ -54,8 +54,8 @@ describe('icons', () => {
       expect(iconIn(screen.getByText(title!, { selector: 'h2, h3, p' })), title).toBe(icon);
     }
     const footer = within(screen.getByRole('contentinfo'));
-    expect(iconIn(footer.getByText('Explore'))).toBe('compass');
-    expect(iconIn(footer.getByText('Policies'))).toBe('shield');
+    expect(iconIn(footer.getByText('Explore'))).toBeUndefined();
+    expect(iconIn(footer.getByText('Policies'))).toBeUndefined();
   });
 
   it('are left off the headings of a page', async () => {

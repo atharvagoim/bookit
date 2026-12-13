@@ -29,6 +29,10 @@ describe('the top of a booking page', () => {
     expect(first).toHaveAttribute('aria-current', 'step');
     expect(second).toHaveTextContent('Payment');
     expect(third).toHaveTextContent('Ticket');
+    // A purple band, with no rule under it.
+    expect(header.className).toContain('bg-[#7a2ff0]');
+    expect(header.className).toContain('text-white');
+    expect(header.className).not.toContain('border-b');
     // Kept to a readable width rather than spread across the screen.
     expect(header.parentElement!.className).toContain('max-w-5xl');
   });
