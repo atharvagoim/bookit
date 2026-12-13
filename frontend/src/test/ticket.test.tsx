@@ -94,3 +94,23 @@ describe('the popup is the ticket itself', () => {
     expect(paper.innerHTML).not.toMatch(/bg-night|bg-ink|bg-stub|bg-card/);
   });
 });
+
+describe('a booking row, tidied', () => {
+  const row = (name: string) =>
+    screen.getByRole('button', { name: `View ticket for ${name}` }).closest('li')!;
+
+  it('has a plain-case title, a status badge and a quiet Cancel', async () => {
+    await myBookings();
+    const li = within(row('Ramayana'));
+    expect(li.getByRole('heading', { name: 'Ramayana' }).className).toContain('normal-case');
+    expect(li.getByText('confirmed').className).toContain('rounded-full');
+    expect(li.getByRole('button', { name: /^Cancel booking/ }).className).not.toContain(
+      'btn-danger',
+    );
+  });
+
+  it('fades the poster of a cancelled booking', async () => {
+    await myBookings([{ ...seats, status: 'cancelled', cancellable: false }]);
+    expect(row('Ramayana').querySelector('img, svg')!.getAttribute('class')).toContain('grayscale');
+  });
+});

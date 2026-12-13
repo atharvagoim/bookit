@@ -100,3 +100,35 @@ describe('help page', () => {
     expect(screen.getByLabelText('Your question')).toHaveValue('Can I cancel?');
   });
 });
+
+describe('the help centre layout', () => {
+  async function help() {
+    signIn();
+    mockApi({});
+    renderApp('/support');
+    await screen.findByRole('heading', { name: 'Help' });
+    return within(screen.getByRole('main'));
+  }
+
+  it('offers the three places people usually want', async () => {
+    const main = await help();
+    for (const [name, to] of [
+      ['My bookings', '/bookings'],
+      ['Policies', '/policies'],
+      ['Browse events', '/events'],
+    ]) {
+      expect(main.getByRole('link', { name })).toHaveAttribute('href', to);
+    }
+  });
+
+  it('lays the assistant out as a clear form', async () => {
+    const main = await help();
+    expect(main.getByRole('heading', { name: 'Ask a question' })).toBeInTheDocument();
+    expect(main.getByText('Common questions')).toBeInTheDocument();
+    expect(main.getByText('Your question').className).not.toContain('sr-only');
+    const ask = main.getByRole('button', { name: 'Ask' });
+    expect(ask.className).toContain('btn-primary');
+    expect(ask.className).not.toContain('w-full');
+    expect(main.getByText(/AI-generated and can be wrong/)).toBeInTheDocument();
+  });
+});
