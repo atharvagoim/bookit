@@ -40,9 +40,12 @@ describe('the bill', () => {
     for (const heading of ['Item', 'Amount']) {
       expect(table.getByRole('columnheader', { name: heading })).toBeInTheDocument();
     }
-    for (const row of [/Subtotal.*₹500\.00/, /Discount.*₹0\.00/, /Total.*₹500\.00/]) {
+    for (const row of [/Subtotal.*₹500\.00/, /Discount.*₹0\.00/]) {
       expect(table.getByRole('row', { name: row })).toBeInTheDocument();
     }
+    // The total's cell is named by its label, so it is read through that.
+    expect(table.getByRole('rowheader', { name: 'Total' })).toBeInTheDocument();
+    expect(table.getByRole('status', { name: 'Amount due' })).toHaveTextContent('₹500.00');
     const coupons = within(bill().getByRole('region', { name: 'Coupons and offers' }));
     expect(coupons.getByText('No coupons are available right now.')).toBeInTheDocument();
     expect(coupons.queryByRole('textbox')).not.toBeInTheDocument();
