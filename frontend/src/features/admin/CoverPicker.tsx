@@ -1,14 +1,17 @@
 import { useId, useState } from 'react';
 import { apiUrl } from '../../api/client';
 import { Notice } from '../../components/states';
+import { loadPicture, type Picture } from '../../lib/crop-image';
+import { CropDialog } from './CropDialog';
 
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp'];
-// Mirrors the API limit in covers.ts.
-const MAX_BYTES = 3 * 1024 * 1024;
+/** For the original: only the cropped piece, far smaller, is uploaded. */
+const MAX_BYTES = 15 * 1024 * 1024;
 
 /** Choose, change or remove an event's cover. What happens to the choice is up to the caller. */
 export function CoverPicker({
   cover,
+  current,
   chosen,
   busy,
   error,
@@ -16,6 +19,8 @@ export function CoverPicker({
   onRemove,
 }: {
   cover?: string | null;
+  /** The address of the picture the event shows now, so that it can be reworked. */
+  current?: string;
   /** The name of a file picked but not yet sent. */
   chosen?: string;
   busy?: boolean;
@@ -26,12 +31,20 @@ export function CoverPicker({
   const id = useId();
   const [problem, setProblem] = useState<string | null>(null);
 
+  const [picture, setPicture] = useState<Picture | null>(null);
+
+  function frame(source: Blob | string) {
+    setProblem(null);
+    loadPicture(source)
+      .then(setPicture)
+      .catch(() => setProblem('That picture could not be opened.'));
+  }
+
   function pick(file: File | undefined) {
     if (!file) return;
     if (!ACCEPTED.includes(file.type)) return setProblem('Choose a JPEG, PNG or WebP image.');
-    if (file.size > MAX_BYTES) return setProblem('The image must be 3 MB or smaller.');
-    setProblem(null);
-    onPick(file);
+    if (file.size > MAX_BYTES) return setProblem('The image must be 15 MB or smaller.');
+    frame(file);
   }
 
   return (
@@ -66,6 +79,16 @@ export function CoverPicker({
               e.target.value = '';
             }}
           />
+          {current && (
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={busy}
+              onClick={() => frame(current)}
+            >
+              Crop current cover
+            </button>
+          )}
           {cover && onRemove && (
             <button type="button" className="btn-secondary" disabled={busy} onClick={onRemove}>
               Remove cover
@@ -76,6 +99,16 @@ export function CoverPicker({
         </div>
         {(problem || error) && <Notice tone="error">{problem ?? error?.message}</Notice>}
       </div>
+      {picture && (
+        <CropDialog
+          picture={picture}
+          onClose={() => setPicture(null)}
+          onSave={(file) => {
+            setPicture(null);
+            onPick(file);
+          }}
+        />
+      )}
     </div>
   );
 }

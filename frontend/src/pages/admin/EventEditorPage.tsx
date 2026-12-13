@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { apiUrl } from '../../api/client';
 import { api } from '../../api/endpoints';
 import { ErrorState, Loading } from '../../components/states';
 import { CoverPicker } from '../../features/admin/CoverPicker';
 import { EventForm } from '../../features/admin/EventForm';
 import { toPayload, type EventFormValues } from '../../features/admin/event-form.schema';
+import { imageFor } from '../../lib/artwork';
 import { toLocalInput } from '../../lib/format';
 
 export function EventEditorPage() {
@@ -57,6 +59,11 @@ export function EventEditorPage() {
         {id ? (
           <CoverPicker
             cover={existing.data?.cover}
+            current={
+              existing.data!.cover
+                ? apiUrl(existing.data!.cover)
+                : imageFor(existing.data!.eventCode, existing.data!.category, existing.data!.name)
+            }
             busy={changeCover.isPending}
             error={changeCover.error}
             onPick={(file) => changeCover.mutate(file)}
