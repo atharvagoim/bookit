@@ -38,7 +38,7 @@ export function AppLayout() {
       >
         Skip to content
       </a>
-      <header className="border-line border-b">
+      <header>
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-3 sm:gap-x-6 px-4 py-3">
           <div className="order-1">
             <Logo />
