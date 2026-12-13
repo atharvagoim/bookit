@@ -7,6 +7,21 @@
 > simulated, and the AI features have only been spot-checked against the live Groq API. CI runs on
 > every push ([workflow](.github/workflows)).
 
+## Contributors
+
+**This project has one author: Atharva Goim**, who wrote it with help from Claude, an AI assistant
+(see [My AI Usage](#14-my-ai-usage)).
+
+> **Known issue: GitHub's contributor list is wrong.** It shows **Andrey Sitnik** (`ai`), who has never
+> worked on this project and has no access to it.
+>
+> - **Why:** earlier AI-assisted commits end with `Co-authored-by: Claude <AI@users.noreply.github.com>`, the
+>   address the assessment gives. GitHub reads it as the account named `ai`, which is his.
+> - **Check it:** `git log --format="%an" | sort -u` lists every commit author, and he is not among them.
+> - **What changed:** commits since 13 December 2026 use Claude's own address, `noreply@anthropic.com`.
+> - **Why he is still listed:** removing him would mean rewriting the commit history, which is kept
+>   exactly as it happened.
+
 ## 1. Project overview
 
 A full-stack application for discovering events and booking tickets, with an admin area for
@@ -310,10 +325,12 @@ catalogue (not a live Supabase project). Regenerate them with
 **Tools used**
 
 - Claude (Anthropic), Claude Sonnet 5.5: generated the initial implementation.
-- Claude Code (the commit trailers name Claude Sonnet 5.5): later work in this repository.
+- Claude Code, with Claude Sonnet 5.5 and later Claude Opus 5.5: the rest of the work in this repository.
 - Groq with `qwen/qwen3.8-27b`: the **runtime** model behind the optional AI features. It is part of
   the product, not a development tool.
 - **TO COMPLETE:** any other tool used, including any used to draft the generation specification.
+
+GitHub also lists a person who had no part in this: see [Contributors](#contributors).
 
 **How it was used so far**
 
@@ -329,8 +346,8 @@ failure and switch models; redesign the interface around posters the author supp
 Redis caching and the scaling work; and build the assistant with its policy documents, seat and
 stand maps, the mock payment gateway, persistent sign-in, admin covers and search, and the phone
 layouts. It also ran the database migrations and sample-data changes on the author's Supabase
-project when asked, and merged and pushed branches on request. Every AI-assisted commit carries a
-`Co-authored-by: Claude <AI@users.noreply.github.com>` trailer. The assistant ran the tests and
+project when asked, and merged and pushed branches on request. AI-assisted commits end with a
+co-author trailer naming Claude. The assistant ran the tests and
 reported their output; its claims about what passed should be read against the commit history and
 [docs/test-report.md](docs/test-report.md).
 

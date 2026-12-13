@@ -46,12 +46,13 @@ See [test-report.md](test-report.md). Update it from real runs only.
 2. Green: the smallest change that passes, commit (`feat: ...` or `fix: ...`).
 3. Refactor with tests green, commit (`refactor: ...`).
 
-For AI-assisted commits, describe the help in the body and end with the trailer the assessment asks
-for, for example:
+For AI-assisted commits, describe the help in the body and end with a co-author trailer, for example:
 
 ```
-Co-authored-by: Claude <AI@users.noreply.github.com>
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+Earlier commits use `AI@users.noreply.github.com`, which GitHub links to an unrelated person (see the README).
 
 ### Built this way so far
 
