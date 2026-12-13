@@ -72,8 +72,8 @@ export function BannerCarousel({ banners }: { banners: Slide[] }) {
       onBlur={() => setHeld(false)}
     >
       <div className={many ? 'overflow-hidden' : undefined}>
-        {/* 62.5% leaves 30% of a neighbour showing on each side. */}
-        <div className="relative mx-auto lg:w-[62.5%]">
+        {/* Just over half the page, with the neighbours running to its edges. */}
+        <div className="relative mx-auto lg:w-[52%]">
           {many && glimpse('previous', -1)}
           {/* Keyed, so each new banner slides in. */}
           <div key={banner.id} className="banner-slide">
