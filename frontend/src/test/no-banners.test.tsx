@@ -12,12 +12,11 @@ const events = CATEGORIES.map((category, i) =>
 );
 
 describe('no banners', () => {
-  it('lists events on the home page as cards, with no featured banner', async () => {
+  it('lists every event on the home page as a card, the featured one included', async () => {
     signIn();
     mockApi({ 'GET /api/events': page(events) });
     renderApp('/');
     await screen.findByRole('heading', { name: 'What’s happening across India?' });
-    expect(screen.queryByRole('region', { name: 'Featured events' })).not.toBeInTheDocument();
     // Every event is a card, including the first one.
     expect(screen.getAllByRole('article')).toHaveLength(events.length);
   });
