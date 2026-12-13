@@ -30,6 +30,7 @@ const booked = aBooking({
   totalPrice: '8000.00',
   stand: 'Pavilion Stand',
   seats: ['PAV-1', 'PAV-2'],
+  event: { ...aBooking().event, category: 'sports' },
 });
 const BOOK = 'POST /api/events/m1/book';
 
