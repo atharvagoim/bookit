@@ -235,3 +235,11 @@ Normal merges, nothing squashed or rebased: `92a95f7` (booking limit), `bcca62b`
 - **GREEN:** the banners sit on one track that moves sideways and never rewinds. Frontend: 440 tests
   passed. A browser screenshot taken mid-slide showed them moving together, with no sideways scroll
   at 390px or 1280px.
+
+## Tickets on My bookings
+
+- **RED:** four new tests (compact rows; a ticket on tapping one; a different code per booking; no
+  code once cancelled), all failing.
+- **GREEN:** compact rows, and a ticket with the show, date, time, seats, holder, amount, reference
+  and a QR picture. The QR is a mock: nothing can be scanned from it. Frontend: 444 tests passed,
+  with lint, typecheck and format clean; checked in a browser at 390px and 1280px.
