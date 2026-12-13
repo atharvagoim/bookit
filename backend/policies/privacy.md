@@ -4,7 +4,7 @@ What Bookit stores and who processes it.
 
 ## Data we store
 
-Bookit stores your name, your email address, your role and your bookings. Sign-in is handled by Supabase Auth, and the application database is hosted on Supabase.
+Bookit stores your name, your email address, your role and your bookings, and the age you give when you register. Sign-in is handled by Supabase Auth, and the application database is hosted on Supabase.
 
 ## Data kept in your browser
 

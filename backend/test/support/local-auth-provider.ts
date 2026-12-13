@@ -38,12 +38,22 @@ const hash = (password: string, salt = randomBytes(16).toString('hex')) =>
 export class LocalAuthProvider implements AuthProvider {
   constructor(private readonly owner: pg.Pool) {}
 
-  async signUp({ name, email, password }: { name: string; email: string; password: string }) {
+  async signUp({
+    name,
+    email,
+    password,
+    age,
+  }: {
+    name: string;
+    email: string;
+    password: string;
+    age?: number;
+  }) {
     const id = randomUUID();
     const result = await this.owner.query(
       `INSERT INTO auth.users (id, email, raw_user_meta_data, encrypted_password)
        VALUES ($1, $2, $3, $4) ON CONFLICT (email) DO NOTHING`,
-      [id, email, { name }, hash(password)],
+      [id, email, { name, age }, hash(password)],
     );
     if (result.rowCount === 0) throw emailTaken();
     return { session: await this.session(id) };

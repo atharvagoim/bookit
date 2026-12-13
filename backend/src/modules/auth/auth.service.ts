@@ -21,7 +21,7 @@ export class AuthService {
     private readonly db: Database,
   ) {}
 
-  async register(input: Credentials & { name: string }) {
+  async register(input: Credentials & { name: string; age?: number }) {
     const { session } = await this.provider.signUp(input);
     if (!session) return { requiresEmailConfirmation: true as const };
     return { requiresEmailConfirmation: false as const, ...(await this.withProfile(session)) };

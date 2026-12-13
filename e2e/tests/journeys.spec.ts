@@ -74,6 +74,8 @@ test('customer registers, searches, books and cancels', async ({ page }) => {
   await page.getByLabel('Full name').fill(customer.name);
   await page.getByLabel('Email').fill(customer.email);
   await page.getByLabel('Password').fill(customer.password);
+  await page.getByLabel('Age').fill('27');
+  await page.getByRole('checkbox', { name: /I agree/ }).check();
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
   await openAccountMenu(page);

@@ -92,7 +92,7 @@ export type RegisterResult =
 
 export const api = {
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
-  register: (body: { name: string; email: string; password: string }) =>
+  register: (body: { name: string; email: string; password: string; age: number }) =>
     unwrap(request<Data<RegisterResult>>('/api/auth/register', { method: 'POST', body })),
   login: (body: { email: string; password: string }) =>
     unwrap(request<Data<Session>>('/api/auth/login', { method: 'POST', body })),

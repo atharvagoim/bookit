@@ -47,6 +47,8 @@ test('capture application screens', async ({ page }) => {
   await page.getByLabel('Full name').fill('Priya Shah');
   await page.getByLabel('Email').fill('priya@example.test');
   await page.getByLabel('Password').fill('demo-password');
+  await page.getByLabel('Age').fill('27');
+  await page.getByRole('checkbox', { name: /I agree/ }).check();
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeAttached();
   await expect(page.getByRole('article').first()).toBeVisible();

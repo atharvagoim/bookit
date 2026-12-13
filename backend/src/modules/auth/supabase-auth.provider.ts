@@ -55,11 +55,11 @@ export class SupabaseAuthProvider implements AuthProvider {
     );
   }
 
-  async signUp({ name, email, password }: Credentials & { name: string }) {
+  async signUp({ name, email, password, age }: Credentials & { name: string; age?: number }) {
     const { data, error } = await this.createAuthClient().auth.signUp({
       email,
       password,
-      options: { data: { name } },
+      options: { data: { name, age } },
     });
     if (error) throw translate(error);
     // With email confirmation on, Supabase hides duplicates behind a user with no identities.

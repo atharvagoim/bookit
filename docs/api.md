@@ -5,7 +5,7 @@ Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 
 | Method and path                              | Who           | Notes                                                                            |
 | -------------------------------------------- | ------------- | -------------------------------------------------------------------------------- |
-| `POST /api/auth/register`                    | Anyone        | `{ name, email, password }`                                                      |
+| `POST /api/auth/register`                    | Anyone        | `{ name, email, password, age? }`                                                |
 | `POST /api/auth/login`                       | Anyone        | `{ email, password }`                                                            |
 | `GET /api/auth/me`                           | User          |                                                                                  |
 | `PUT /api/auth/account/name`                 | User          | `{ name }`                                                                       |

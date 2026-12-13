@@ -1173,6 +1173,10 @@ components:
           type: string
           minLength: 8
           maxLength: 72
+        age:
+          type: integer
+          minimum: 13
+          maximum: 120
     Login:
       type: object
       required:

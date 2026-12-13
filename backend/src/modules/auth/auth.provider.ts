@@ -18,7 +18,7 @@ export interface Session {
  */
 export interface AuthProvider {
   /** Returns a null session when the account still needs email confirmation. */
-  signUp(input: Credentials & { name: string }): Promise<{ session: Session | null }>;
+  signUp(input: Credentials & { name: string; age?: number }): Promise<{ session: Session | null }>;
   signIn(input: Credentials): Promise<Session>;
   refresh(refreshToken: string): Promise<Session>;
   signOut(refreshToken: string): Promise<void>;

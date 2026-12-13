@@ -18,6 +18,18 @@ const registerSchema = z.object({
   name: z.string().trim().min(2, 'Enter your name'),
   email,
   password: z.string().min(8, 'Use at least 8 characters').max(72),
+  age: z
+    .string()
+    .min(1, 'Enter your age')
+    .transform(Number)
+    .pipe(
+      z
+        .number('Enter your age')
+        .int('Enter your age')
+        .min(13, 'You must be 13 or older')
+        .max(120, 'Enter your age'),
+    ),
+  agree: z.boolean().refine(Boolean, 'Tick the box to agree'),
 });
 
 /** Where to go once a session exists: back to the page that asked for sign-in. */
@@ -60,10 +72,11 @@ function PasswordField({ error, ...input }: { error?: string } & ComponentProps<
   );
 }
 
-function Legal() {
+/** `says` is for signing in; signing up asks for a tick instead. */
+function Legal({ says }: { says: boolean }) {
   return (
     <div className="text-muted mt-8 border-t border-white/10 pt-5 text-center text-xs">
-      <p>By continuing you agree to the policies below.</p>
+      {says && <p>By continuing you agree to the policies below.</p>}
       <nav aria-label="Legal" className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
         {POLICIES.map(([name, slug]) => (
           <Link key={slug} to={`/policies/${slug}`} className="underline hover:text-white">
@@ -83,7 +96,17 @@ const HomeLogo = ({ className }: { className: string }) => (
 );
 
 /** The stage fills the screen, with a see-through form over it and one logo at any width. */
-function Layout({ title, about, children }: { title: string; about: string; children: ReactNode }) {
+function Layout({
+  title,
+  about,
+  says = true,
+  children,
+}: {
+  title: string;
+  about: string;
+  says?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div
       data-auth-card
@@ -91,7 +114,7 @@ function Layout({ title, about, children }: { title: string; about: string; chil
     >
       <img src="/auth/stage.jpg" alt="" className="absolute inset-0 -z-10 size-full object-cover" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
-      <section className="auth-panel dark-surface flex flex-col justify-center bg-[#101018]/70 px-6 py-10 backdrop-blur-xl sm:px-10">
+      <section className="auth-panel dark-surface flex flex-col justify-center bg-[#101018]/70 px-6 py-10 backdrop-blur-xl sm:px-10 lg:rounded-r-[2.5rem]">
         <div className="mx-auto w-full max-w-sm">
           {/* Only where there is no second panel to carry the logo. */}
           <div className="mb-8 lg:hidden">
@@ -103,7 +126,7 @@ function Layout({ title, about, children }: { title: string; about: string; chil
           </h1>
           <p className="text-muted mt-1 mb-6 text-sm">{about}</p>
           {children}
-          <Legal />
+          <Legal says={says} />
         </div>
       </section>
       <aside
@@ -178,7 +201,7 @@ export function RegisterPage() {
   const returnPath = useReturnPath();
   const form = useForm({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: '', email: '', password: '' },
+    defaultValues: { name: '', email: '', password: '', age: '', agree: false },
   });
   const register = useMutation({
     mutationFn: api.register,
@@ -207,11 +230,18 @@ export function RegisterPage() {
   }
 
   return (
-    <Layout title="Create your account" about="Concerts, movies, sport and more across India.">
+    <Layout
+      title="Create your account"
+      about="Concerts, movies, sport and more across India."
+      says={false}
+    >
       <form
         noValidate
         className="space-y-4"
-        onSubmit={form.handleSubmit((values) => register.mutate(values))}
+        // The tick is checked here and goes no further.
+        onSubmit={form.handleSubmit(({ name, email, password, age }) =>
+          register.mutate({ name, email, password, age }),
+        )}
       >
         <Field label="Full name" icon="user" error={errors.name?.message}>
           <input className="input pl-10" autoComplete="name" {...form.register('name')} />
@@ -231,6 +261,26 @@ export function RegisterPage() {
           placeholder="At least 8 characters"
           {...form.register('password')}
         />
+        <Field label="Age" icon="calendar" error={errors.age?.message}>
+          <input
+            className="input pl-10"
+            inputMode="numeric"
+            maxLength={3}
+            {...form.register('age')}
+          />
+        </Field>
+        <div>
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+            <input
+              type="checkbox"
+              className="accent-brand mt-0.5 size-4 shrink-0"
+              aria-invalid={Boolean(errors.agree)}
+              {...form.register('agree')}
+            />
+            I agree to the policies below
+          </label>
+          {errors.agree && <p className="text-flame-dark mt-1 text-sm">{errors.agree.message}</p>}
+        </div>
         {register.isError && <Notice tone="error">{register.error.message}</Notice>}
         <button type="submit" className="btn-primary w-full" disabled={register.isPending}>
           {register.isPending ? 'Creating account…' : 'Create account'}
