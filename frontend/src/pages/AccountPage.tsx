@@ -1,13 +1,14 @@
 import { Icon } from '../components/Icon';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { api } from '../api/endpoints';
 import { sessionStore } from '../api/session-store';
 import { Field } from '../components/Field';
 import { Notice } from '../components/states';
+import { ProfilePhoto } from '../features/auth/ProfilePhoto';
 import { useSession } from '../features/auth/useSession';
 import { useSignOut } from '../features/auth/useSignOut';
 import type { Session, User } from '../lib/types';
@@ -25,14 +26,34 @@ const keepUser = (user: User) => {
 const keepSession = ({ accessToken, expiresAt, user }: Session) =>
   sessionStore.set({ accessToken, expiresAt, user });
 
+/** Closed to begin with, so the page is a short list of titles. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
+  const [open, setOpen] = useState(false);
   return (
-    <section aria-labelledby={id} className="panel p-5 sm:p-6">
-      <h2 id={id} className="mb-4 text-xl font-bold">
-        {title}
+    <section aria-labelledby={id} className="panel overflow-hidden">
+      <h2 className="font-sans tracking-normal normal-case [font-stretch:100%]">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-body`}
+          onClick={() => setOpen(!open)}
+          className="hover:bg-ink/5 flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-5 text-left text-base font-semibold"
+        >
+          <span id={id}>{title}</span>
+          <svg
+            viewBox="0 0 12 8"
+            aria-hidden="true"
+            className={`w-3 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          >
+            <path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          </svg>
+        </button>
       </h2>
-      {children}
+      {/* Kept in the page while closed, so what was typed is still there. */}
+      <div id={`${id}-body`} hidden={!open} className="border-line border-t p-5">
+        {children}
+      </div>
     </section>
   );
 }
@@ -48,6 +69,7 @@ function Profile({ user }: { user: User }) {
   });
   return (
     <Section title="Profile">
+      <ProfilePhoto user={user} />
       <form
         noValidate
         className="space-y-4"

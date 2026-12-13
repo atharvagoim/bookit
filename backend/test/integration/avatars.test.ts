@@ -12,7 +12,7 @@ async function signedIn() {
   const res = await h.api().post('/api/auth/register').send(account);
   return { Authorization: `Bearer ${res.body.data.accessToken}` };
 }
-const upload = (auth: object, data: Buffer, type = 'image/png') =>
+const upload = (auth: Record<string, string>, data: Buffer, type = 'image/png') =>
   h.api().put('/api/auth/account/avatar').set(auth).set('Content-Type', type).send(data);
 
 describe('a profile photo', () => {

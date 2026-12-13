@@ -11,6 +11,8 @@ export const CATEGORIES = [
 export type Category = (typeof CATEGORIES)[number] | 'conference';
 
 export interface User {
+  /** The address of the profile photo, if one was added. */
+  avatar?: string;
   id: string;
   name: string;
   email: string;

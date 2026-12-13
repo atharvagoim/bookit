@@ -50,6 +50,13 @@
       "when": 1797147663141,
       "tag": "0006_account_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797164831725,
+      "tag": "0007_avatars",
+      "breakpoints": true
     }
   ]
 }

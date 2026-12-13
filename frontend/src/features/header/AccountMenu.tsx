@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { currentTheme, setTheme } from '../../lib/theme';
 import type { User } from '../../lib/types';
+import { apiUrl } from '../../api/client';
 
 /** The avatar and the links that do not fit in the top bar. */
 export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => void }) {
@@ -45,11 +46,15 @@ export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => 
         onClick={() => setOpen(!open)}
         className="border-brand text-brand bg-brand/10 flex size-11 cursor-pointer items-center justify-center rounded-full border-2 text-lg font-bold"
       >
-        {initial || (
-          <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
-            <circle cx="12" cy="8" r="4" fill="currentColor" />
-            <path d="M4 21a8 8 0 0 1 16 0z" fill="currentColor" />
-          </svg>
+        {user.avatar ? (
+          <img src={apiUrl(user.avatar)} alt="" className="size-full rounded-full object-cover" />
+        ) : (
+          initial || (
+            <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" fill="currentColor" />
+              <path d="M4 21a8 8 0 0 1 16 0z" fill="currentColor" />
+            </svg>
+          )
         )}
       </button>
       {open && (

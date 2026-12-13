@@ -13,19 +13,23 @@ const SLIDERS = [
 export function CropDialog({
   picture,
   wide,
+  round,
   onSave,
   onClose,
 }: {
   picture: Picture;
   /** 16:9 for a banner; otherwise the 2:3 of a cover. */
   wide?: boolean;
+  /** A square, for a profile photo. */
+  round?: boolean;
   onSave: (file: File) => void;
   onClose: () => void;
 }) {
   const [framing, setFraming] = useState<Framing>({ zoom: 1, x: 0.5, y: 0.5 });
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const rect = cropRect(picture.width, picture.height, framing, wide ? 16 / 9 : undefined);
+  const ratio = round ? 1 : wide ? 16 / 9 : undefined;
+  const rect = cropRect(picture.width, picture.height, framing, ratio);
 
   async function save() {
     setSaving(true);
@@ -39,11 +43,14 @@ export function CropDialog({
   }
 
   return (
-    <Dialog title={wide ? 'Crop banner image' : 'Crop cover'} onClose={onClose}>
+    <Dialog
+      title={round ? 'Crop profile photo' : wide ? 'Crop banner image' : 'Crop cover'}
+      onClose={onClose}
+    >
       <div className="space-y-4">
         {/* The picture is scaled and shifted so the chosen piece fills the frame. */}
         <div
-          className={`bg-line relative mx-auto overflow-hidden rounded-xl ${wide ? 'aspect-video w-full' : 'aspect-[2/3] w-44 sm:w-56'}`}
+          className={`bg-line relative mx-auto overflow-hidden rounded-xl ${round ? 'aspect-square w-56 rounded-full' : wide ? 'aspect-video w-full' : 'aspect-[2/3] w-44 sm:w-56'}`}
         >
           <img
             src={picture.url}
@@ -73,7 +80,7 @@ export function CropDialog({
         ))}
         {problem && <Notice tone="error">{problem}</Notice>}
         <button type="button" className="btn-primary w-full" disabled={saving} onClick={save}>
-          {saving ? 'Cropping…' : 'Save cover'}
+          {saving ? 'Cropping…' : round ? 'Save photo' : 'Save cover'}
         </button>
       </div>
     </Dialog>

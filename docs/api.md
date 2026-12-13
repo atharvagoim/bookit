@@ -8,6 +8,9 @@ Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 | `POST /api/auth/register`                    | Anyone        | `{ name, email, password, age? }`                                                |
 | `POST /api/auth/login`                       | Anyone        | `{ email, password }`                                                            |
 | `GET /api/auth/me`                           | User          |                                                                                  |
+| `PUT /api/auth/account/avatar`               | User          | A JPEG, PNG or WebP body, up to 1 MB                                             |
+| `DELETE /api/auth/account/avatar`            | User          | Removes the photo                                                                |
+| `GET /api/auth/account/avatar/:id`           | Anyone        | The photo itself                                                                 |
 | `PUT /api/auth/account/name`                 | User          | `{ name }`                                                                       |
 | `PUT /api/auth/account/email`                | User          | `{ email, password }`; `pending` while the new address awaits confirmation       |
 | `PUT /api/auth/account/password`             | User          | `{ currentPassword, newPassword }`; ends other sessions                          |

@@ -31,6 +31,7 @@ import { SupportService } from './modules/ai/support.service.js';
 import type { LlmProvider } from './modules/ai/llm.provider.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
+import { getAvatar } from './modules/users/avatars.js';
 import type { Mailer } from './modules/mail/mailer.js';
 import type { PaymentGateway } from './modules/payments/gateway.js';
 import type { TokenVerifier } from './modules/auth/token-verifier.js';
@@ -187,6 +188,7 @@ export function createApp({
       limiter('auth', limits.auth),
       // Looser than sign-in: every opened tab asks once.
       limiter('auth-refresh', limits.auth * 6),
+      getAvatar(db),
     ),
   );
 
