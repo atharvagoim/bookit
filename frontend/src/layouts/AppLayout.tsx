@@ -31,7 +31,7 @@ export function AppLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <a
         href="#main"
         className="bg-ink sr-only z-10 p-3 text-white focus:not-sr-only focus:absolute"

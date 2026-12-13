@@ -82,6 +82,7 @@ export const SPORTS_POSTERS = {
   ipl: '/sports/ipl.jpg',
   marathon: '/sports/marathon.jpg',
   tennis: '/sports/tennis.jpg',
+  badminton: '/sports/badminton.jpg',
   general: '/sports/general.jpg',
 } as const;
 
@@ -107,6 +108,7 @@ const SPORTS: [RegExp, keyof typeof SPORTS_POSTERS][] = [
   [/marathon/i, 'marathon'],
   // Table tennis is another game.
   [/(?<!table )tennis/i, 'tennis'],
+  [/badminton/i, 'badminton'],
 ];
 
 /** FNV-1a. Starting values are picked so the sample events share each set of posters evenly. */

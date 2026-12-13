@@ -64,7 +64,8 @@ export function BannerCarousel({ banners }: { banners: Slide[] }) {
     <section
       aria-label="Featured event"
       aria-roledescription={many ? 'carousel' : undefined}
-      className="mb-6"
+      // The whole width of the page, out of its centred column and up to the top bar.
+      className="mx-[calc(50%-50vw)] -mt-6 mb-6 w-screen"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
