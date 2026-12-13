@@ -345,14 +345,26 @@ Complete chat history belongs in [prompts/](prompts/README.md).
 
 ## 15. Deployment
 
-None of this has been executed yet.
+The repository deploys to Vercel as one project with two services, set out in [vercel.json](vercel.json):
+`/api` and `/health` go to the backend and everything else to the frontend, on one domain. Sharing a
+domain is what lets the sign-in cookie work, so leave `VITE_API_URL` unset. Not deployed yet; the build
+was run with Vercel's CLI and its output started and checked locally.
 
-1. **Database:** run the migrations and Supabase steps above against the production project.
-2. **API on Render:** create a Blueprint from `render.yaml`; set the secret variables. Set
-   `CORS_ORIGINS` to the Vercel origin. Do not set `MIGRATION_DATABASE_URL` there.
-3. **Frontend on Vercel:** import the repository with root directory `frontend`; set
-   `VITE_API_URL` to the Render URL.
-4. In Supabase Auth, set the site URL to the Vercel origin if email confirmation is on.
+1. **Database:** run the migrations and Supabase steps above, from your own machine.
+2. **Vercel:** Add New, Project, import this repository, and keep the root directory as the repository root.
+3. **Environment variables:** `DATABASE_URL` (the `app_api` one), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
+   and the optional ones you use: `GROQ_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
+   `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SMTP_URL`, `MAIL_FROM`. Never `MIGRATION_DATABASE_URL`.
+   `TRUST_PROXY`, `DB_POOL_MAX` and `CORS_ORIGINS` have suitable values on Vercel without being set.
+4. **Supabase Auth:** set the site URL to the Vercel address.
+5. Open `/health/ready`, `/policies` and `/api/docs`, then sign in and book.
+
+- **Region:** `icn1` (Seoul), beside the database. If the database moves, change `regions` too.
+- **Connections:** each copy of the server keeps at most 3. With real traffic, raise the limit of
+  Supabase's pooler before `DB_POOL_MAX`.
+- **Rate limits** are counted per copy of the server unless Redis is configured.
+- **The backend's build command** only checks types. If it wrote `dist`, Vercel would start `dist/app.js`,
+  which is not the server, whatever `entrypoint` says.
 
 Auth calls reach Supabase from the API server's IP, so Supabase's own per-IP limits apply to all
 users together. Check them before real traffic.

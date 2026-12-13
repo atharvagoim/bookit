@@ -74,12 +74,25 @@ const envSchema = fields
   });
 
 export type Env = z.infer<typeof envSchema>;
+type Source = Record<string, string | undefined>;
+
+/** What suits Vercel, used where nothing else was set. */
+const onVercel = ({ VERCEL, VERCEL_PROJECT_PRODUCTION_URL: domain }: Source): Source =>
+  VERCEL
+    ? {
+        // Vercel is the one proxy in front, and sets the visitor's address itself.
+        TRUST_PROXY: '1',
+        // Many copies of the server may run at once, sharing the database's few connections.
+        DB_POOL_MAX: '3',
+        ...(domain && { CORS_ORIGINS: `https://${domain}` }),
+      }
+    : {};
 
 /** Validates configuration at startup. Messages name the variable but never echo its value. */
-export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
+export function loadEnv(source: Source = process.env): Env {
   // Treat `KEY=` in a .env file as unset.
   const defined = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''));
-  const result = envSchema.safeParse(defined);
+  const result = envSchema.safeParse({ ...onVercel(defined), ...defined });
   if (!result.success) {
     const problems = result.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`);
     throw new Error(`Invalid environment configuration:\n${problems.join('\n')}`);

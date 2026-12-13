@@ -386,3 +386,13 @@ Measured first, and only what the numbers supported was changed.
 - **Removed:** margins that only undid the padding round them, one type, one helper, one style and two
   icons that nothing used, and exports nothing imported.
 - **Checks:** backend 607 and frontend 530 tests, and the 4 journeys with the usual waits.
+
+## Deploying to Vercel as services
+
+- **RED:** 7 tests for running on Vercel failed, then one more for a folder losing its closing slash.
+  **GREEN:** all pass.
+- The suggested configuration was built with Vercel's CLI, offline, in a Linux container. It built, but
+  started the wrong file, answered 404 for page addresses, and left the API unable to find its own files.
+  After the changes the built output was laid out as Vercel does, started against the local test
+  database, and answered correctly for health, policies, events, protected events and the API docs.
+- **Not verified:** a real deployment, the region setting, and sending email from Vercel.

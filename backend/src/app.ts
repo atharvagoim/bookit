@@ -55,6 +55,7 @@ import { EventsService } from './modules/events/events.service.js';
 import type { ReadCache } from './shared/cache.js';
 import { AppError } from './shared/errors.js';
 import { rateLimiter, type LimiterFactory } from './shared/rate-limit.js';
+import { packaged } from './shared/packaged.js';
 import { paginationSchema, parse, type Clock } from './shared/validation.js';
 
 export interface AppDependencies {
@@ -85,7 +86,9 @@ export interface AppDependencies {
 }
 
 export const openApiDocument = (): Record<string, unknown> =>
-  parseYaml(readFileSync(new URL('../openapi.yaml', import.meta.url), 'utf8'));
+  parseYaml(
+    readFileSync(packaged(new URL('../openapi.yaml', import.meta.url), 'openapi.yaml'), 'utf8'),
+  );
 
 const MINUTE = 60;
 const DEFAULT_LIMITS = { general: 600, auth: 20, ai: 20, search: 120, book: 30 };

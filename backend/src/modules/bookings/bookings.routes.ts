@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import { Router, type RequestHandler } from 'express';
 import { currentUser } from '../../middleware/authenticate.js';
 import { bookingEmail } from '../mail/booking-email.js';
@@ -23,11 +24,14 @@ export function bookEventHandler(service: BookingsService, mailer?: Mailer): Req
     });
     if (replayed) res.set('Idempotent-Replayed', 'true');
     res.status(replayed ? 200 : 201).json({ data: booking });
-    // Once per booking, and after the answer: a slow or failing mail server costs nothing.
+    // Once per booking, and after the answer: a slow or failing mail server costs nothing. Vercel
+    // pauses the server once it has answered, so it is asked to wait for this.
     if (mailer && !replayed) {
-      mailer
-        .send(bookingEmail(currentUser(req), booking))
-        .catch(() => req.log.warn({ bookingId: booking.id }, 'Booking email not sent'));
+      waitUntil(
+        mailer
+          .send(bookingEmail(currentUser(req), booking))
+          .catch(() => req.log.warn({ bookingId: booking.id }, 'Booking email not sent')),
+      );
     }
   };
 }

@@ -100,6 +100,10 @@ describe('a file packed with the server', () => {
     const moved = new URL('../notes.md', pathToFileURL(join(dir, 'app.js')));
     expect(readFileSync(packaged(moved, 'notes.md'), 'utf8')).toBe('packed');
 
+    // A folder keeps its closing slash, or files in it would be looked for one level up.
+    const folder = packaged(new URL('../docs/', moved), 'docs/');
+    expect(new URL('a.md', folder).pathname).toMatch(/backend\/docs\/a\.md$/);
+
     const beside = pathToFileURL(join(dir, 'backend/notes.md'));
     expect(packaged(beside, 'notes.md')).toEqual(beside);
   });
