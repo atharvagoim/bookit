@@ -44,6 +44,27 @@ describe('managing an event’s cover', () => {
     await waitFor(() => expect(calls.some((c) => c.method === 'DELETE')).toBe(true));
   });
 
+  it('can be chosen while creating an event, and is sent once the event exists', async () => {
+    signIn('admin');
+    const calls = mockApi({
+      ...admin,
+      'POST /api/events': { status: 201, body: { data: anEvent({ id: 'e9' }) } },
+      'PUT /api/events/e9/cover': { status: 204 },
+      'GET /api/admin/events': page([]),
+    });
+    const user = renderApp('/admin/events/new');
+    await user.type(await screen.findByLabelText('Event name'), 'Rock Fest');
+    await user.type(screen.getByLabelText('Event code'), 'ROCK-1');
+    await user.type(screen.getByLabelText('Venue'), 'Arena');
+    await user.type(screen.getByLabelText('Date and time'), '2031-05-01T19:30');
+    await user.type(screen.getByLabelText('Ticket price (₹)'), '750');
+    await user.type(screen.getByLabelText('Total seats'), '300');
+    await user.upload(screen.getByLabelText('Add cover'), file('a.jpg', 'image/jpeg'));
+    expect(calls.some((c) => c.method === 'PUT')).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Create event' }));
+    await waitFor(() => expect(calls.some((c) => c.path === '/api/events/e9/cover')).toBe(true));
+  });
+
   it.each([
     ['a type it cannot show', file('a.gif', 'image/gif'), /jpeg, png or webp/i],
     ['a file that is too big', file('a.jpg', 'image/jpeg', 3_200_000), /3 MB/i],
