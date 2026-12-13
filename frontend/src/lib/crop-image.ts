@@ -1,6 +1,7 @@
-/** Covers are tall posters. */
-const RATIO = 2 / 3;
-const OUTPUT_WIDTH = 720;
+/** Covers are tall posters; banners pass 16 / 9 instead. */
+const COVER_RATIO = 2 / 3;
+/** Wide enough for a banner across a desktop, and for a poster. */
+const outputWidth = (ratio: number) => (ratio > 1 ? 1600 : 720);
 
 export interface Framing {
   /** 1 is the largest piece that fits; 2 is half as wide. */
@@ -23,11 +24,16 @@ export interface Picture {
   height: number;
 }
 
-/** The 2:3 piece of a picture that the framing picks, always inside it. */
-export function cropRect(width: number, height: number, { zoom, x, y }: Framing): Rect {
-  const widest = Math.min(width, height * RATIO);
+/** The piece of a picture in the given shape that the framing picks, always inside it. */
+export function cropRect(
+  width: number,
+  height: number,
+  { zoom, x, y }: Framing,
+  ratio = COVER_RATIO,
+): Rect {
+  const widest = Math.min(width, height * ratio);
   const cropWidth = widest / zoom;
-  const cropHeight = cropWidth / RATIO;
+  const cropHeight = cropWidth / ratio;
   return {
     x: Math.round((width - cropWidth) * x),
     y: Math.round((height - cropHeight) * y),
@@ -63,8 +69,9 @@ export async function loadPicture(source: Blob | string): Promise<Picture> {
 export async function cropToFile(url: string, rect: Rect): Promise<File> {
   const image = await draw(url);
   const canvas = document.createElement('canvas');
-  canvas.width = Math.min(OUTPUT_WIDTH, rect.width);
-  canvas.height = Math.round(canvas.width / RATIO);
+  const ratio = rect.width / rect.height;
+  canvas.width = Math.min(outputWidth(ratio), rect.width);
+  canvas.height = Math.round(canvas.width / ratio);
   const context = canvas.getContext('2d')!;
   context.imageSmoothingQuality = 'high';
   context.drawImage(

@@ -10,11 +10,15 @@ async function home(events = [soldOut, goa, pune]) {
   signIn();
   mockApi({
     'GET /api/events': page(events),
+    'GET /api/banners': { body: { data: [] } },
     'GET /api/events/g1': { body: { data: goa } },
   });
   const user = renderApp('/');
   await screen.findByRole('heading', { name: 'What’s happening across India?' });
   const banner = () => screen.queryByRole('region', { name: 'Featured event' });
+  if (events.some((e) => e.availableSeats > 0)) {
+    await screen.findByRole('region', { name: 'Featured event' });
+  }
   return { user, banner };
 }
 

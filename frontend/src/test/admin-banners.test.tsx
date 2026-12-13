@@ -52,7 +52,7 @@ describe('managing the banners', () => {
 
   it('adds a banner for an event found by name', async () => {
     const { user, made } = await open();
-    const add = within(screen.getByRole('group', { name: 'Add a banner' }));
+    const add = within(await screen.findByRole('group', { name: 'Add a banner' }));
     await user.type(add.getByRole('searchbox', { name: 'Find an event' }), 'laugh');
     await user.click(await add.findByRole('button', { name: /Laugh Lab/ }));
     await waitFor(() =>

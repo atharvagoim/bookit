@@ -131,3 +131,21 @@ dialog::backdrop {
     font-size: 16px !important;
   }
 }
+
+/* A home banner arriving from the right. */
+.banner-slide {
+  animation: banner-in 0.4s ease-out;
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0.3;
+    transform: translateX(3%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-slide {
+    animation: none;
+  }
+}

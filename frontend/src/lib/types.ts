@@ -59,6 +59,13 @@ export interface StandMap {
   stands: StandInfo[];
 }
 
+export interface Banner {
+  id: string;
+  /** The address of its own picture, if the admin gave it one. */
+  image: string | null;
+  event: EventDetails;
+}
+
 export interface Booking {
   /** Given when the booking has just been paid for. */
   paymentReference?: string;

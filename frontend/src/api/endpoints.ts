@@ -1,4 +1,13 @@
-import type { Booking, EventDetails, Page, Session, User, SeatMap, StandMap } from '../lib/types';
+import type {
+  Banner,
+  Booking,
+  EventDetails,
+  Page,
+  Session,
+  User,
+  SeatMap,
+  StandMap,
+} from '../lib/types';
 import { request } from './client';
 
 export type EventPayload = Omit<EventDetails, 'id' | 'totalSeats' | 'availableSeats'>;
@@ -136,6 +145,19 @@ export const api = {
   cancelBooking: (id: string) =>
     unwrap(request<Data<Booking>>(`/api/bookings/${id}/cancel`, { method: 'POST' })),
 
+  banners: () => unwrap(request<Data<Banner[]>>('/api/banners')),
+  adminBanners: () => unwrap(request<Data<Banner[]>>('/api/admin/banners')),
+  addBanner: (eventId: string) =>
+    request<void>('/api/admin/banners', { method: 'POST', body: { eventId } }),
+  changeBanner: (id: string, eventId: string) =>
+    request<void>(`/api/admin/banners/${id}`, { method: 'PUT', body: { eventId } }),
+  moveBanner: (id: string, direction: 'up' | 'down') =>
+    request<void>(`/api/admin/banners/${id}/move`, { method: 'POST', body: { direction } }),
+  setBannerImage: (id: string, file: File) =>
+    request<void>(`/api/admin/banners/${id}/image`, { method: 'PUT', file }),
+  removeBannerImage: (id: string) =>
+    request<void>(`/api/admin/banners/${id}/image`, { method: 'DELETE' }),
+  removeBanner: (id: string) => request<void>(`/api/admin/banners/${id}`, { method: 'DELETE' }),
   adminEvents: (page: number, q = '') =>
     request<Page<EventDetails>>(
       `/api/admin/events?page=${page}&limit=20${q ? `&q=${encodeURIComponent(q)}` : ''}`,
