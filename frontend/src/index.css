@@ -294,3 +294,9 @@ input[data-bare]:focus-visible,
 .dark-surface input[data-bare]:focus-visible {
   outline: none;
 }
+
+/* Hints are quieter than what is typed, and the same shade in every browser and theme. */
+::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}

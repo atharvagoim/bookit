@@ -23,7 +23,7 @@ export function EventPicker({ onPick }: { onPick: (eventId: string) => void }) {
       <input
         type="search"
         aria-label="Find an event"
-        placeholder="Find an event by name or code"
+        placeholder="Search by name or event code"
         className="input max-w-md"
         value={text}
         onChange={(e) => setText(e.target.value)}

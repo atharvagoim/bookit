@@ -125,7 +125,7 @@ describe('the help centre layout', () => {
     const main = await help();
     const chat = within(main.getByRole('region', { name: 'Bookit assistant' }));
     expect(chat.getByRole('log', { name: 'Conversation' })).toHaveTextContent(
-      /^Hi .*how can we help/,
+      /Hi .*how can we help/,
     );
     for (const [subject, question] of [
       ['Bookings', 'Can I cancel my booking?'],

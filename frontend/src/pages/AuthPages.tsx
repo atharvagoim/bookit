@@ -79,7 +79,7 @@ function Legal({ says }: { says: boolean }) {
       {says && <p>By continuing you agree to the policies below.</p>}
       <nav aria-label="Legal" className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
         {POLICIES.map(([name, slug]) => (
-          <Link key={slug} to={`/policies/${slug}`} className="underline hover:text-white">
+          <Link key={slug} to={`/policies/${slug}`} className="hover:text-white">
             {name}
           </Link>
         ))}
@@ -179,6 +179,7 @@ export function LoginPage() {
         <PasswordField
           error={errors.password?.message}
           autoComplete="current-password"
+          placeholder="Your password"
           {...form.register('password')}
         />
         {login.isError && <Notice tone="error">{login.error.message}</Notice>}
@@ -188,7 +189,7 @@ export function LoginPage() {
       </form>
       <p className="text-muted mt-6 text-center text-sm">
         New here?{' '}
-        <Link to="/register" className="font-semibold text-white underline">
+        <Link to="/register" className="font-semibold text-white hover:text-white/80">
           Create an account
         </Link>
       </p>
@@ -244,7 +245,12 @@ export function RegisterPage() {
         )}
       >
         <Field label="Full name" icon="user" error={errors.name?.message}>
-          <input className="input pl-10" autoComplete="name" {...form.register('name')} />
+          <input
+            className="input pl-10"
+            autoComplete="name"
+            placeholder="e.g. Priya Shah"
+            {...form.register('name')}
+          />
         </Field>
         <Field label="Email" icon="mail" error={errors.email?.message}>
           <input
@@ -265,6 +271,7 @@ export function RegisterPage() {
           <input
             className="input pl-10"
             inputMode="numeric"
+            placeholder="e.g. 27"
             maxLength={3}
             {...form.register('age')}
           />
@@ -288,7 +295,7 @@ export function RegisterPage() {
       </form>
       <p className="text-muted mt-6 text-center text-sm">
         Already registered?{' '}
-        <Link to="/login" className="font-semibold text-white underline">
+        <Link to="/login" className="font-semibold text-white hover:text-white/80">
           Sign in
         </Link>
       </p>

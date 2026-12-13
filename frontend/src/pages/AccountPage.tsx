@@ -76,7 +76,12 @@ function Profile({ user }: { user: User }) {
         onSubmit={form.handleSubmit((values) => save.mutate(values))}
       >
         <Field label="Name" error={form.formState.errors.name?.message}>
-          <input className="input" autoComplete="name" {...form.register('name')} />
+          <input
+            className="input"
+            autoComplete="name"
+            placeholder="e.g. Priya Shah"
+            {...form.register('name')}
+          />
         </Field>
         {save.isSuccess && <Notice tone="success">Name saved.</Notice>}
         {save.isError && <Notice tone="error">{save.error.message}</Notice>}
@@ -110,13 +115,20 @@ function Email({ user }: { user: User }) {
         onSubmit={form.handleSubmit((values) => change.mutate(values))}
       >
         <Field label="New email" error={errors.email?.message}>
-          <input className="input" type="email" autoComplete="email" {...form.register('email')} />
+          <input
+            className="input"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            {...form.register('email')}
+          />
         </Field>
         <Field label="Your password" error={errors.password?.message}>
           <input
             className="input"
             type="password"
             autoComplete="current-password"
+            placeholder="Your password now"
             {...form.register('password')}
           />
         </Field>
@@ -161,6 +173,7 @@ function Password() {
             className="input"
             type="password"
             autoComplete="current-password"
+            placeholder="Your password now"
             {...form.register('currentPassword')}
           />
         </Field>
@@ -169,6 +182,7 @@ function Password() {
             className="input"
             type="password"
             autoComplete="new-password"
+            placeholder="At least 8 characters"
             {...form.register('newPassword')}
           />
         </Field>

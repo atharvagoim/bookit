@@ -5,6 +5,7 @@ import { useSession } from '../auth/useSession';
 import { EventImage } from '../events/EventImage';
 import { eventsUrl, useCity } from './useCity';
 import { useSuggestions } from './useSuggestions';
+import { useTypedPlaceholder } from './useTypedPlaceholder';
 
 /**
  * A search box for event names that lists matches as you type. Press Enter for the full results;
@@ -20,6 +21,7 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  useTypedPlaceholder(input, location.pathname === '/');
   const open = openOn === location.key && signedIn;
   const setOpen = (next: boolean) => setOpenOn(next ? location.key : null);
   const found = useSuggestions(text, city, open);
@@ -73,7 +75,7 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
           // The pill around it shows that it is selected.
           data-bare
           aria-label="Search events"
-          placeholder="Search events"
+          placeholder="Search events by name"
           autoComplete="off"
           value={text}
           onChange={(e) => {

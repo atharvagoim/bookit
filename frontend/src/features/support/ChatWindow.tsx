@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { Icon, type IconName } from '../../components/Icon';
 import { Notice } from '../../components/states';
 import { useSession } from '../auth/useSession';
-import { Reply, useAssistantChat } from './AssistantChat';
+import { Reply } from './Reply';
+import type { useAssistantChat } from './useAssistantChat';
 
 /** Ready-made questions. Each is answered by a policy, the listings or your own bookings. */
 const SUBJECTS: { name: string; icon: IconName; questions: string[] }[] = [
@@ -37,9 +38,9 @@ const FOLLOW_UPS = SUBJECTS.flatMap(({ questions }) => questions.slice(0, 2));
 const Bot = () => (
   <span
     aria-hidden="true"
-    className="bg-brand grid size-8 shrink-0 place-items-center rounded-full text-sm text-white"
+    className="bg-ink text-paper grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold"
   >
-    <Icon name="sparkle" />
+    B
   </span>
 );
 
@@ -53,7 +54,7 @@ const FromBot = ({ children }: { children: ReactNode }) => (
 );
 
 const FromYou = ({ children }: { children: ReactNode }) => (
-  <p className="bg-brand pop-in ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm break-words text-white">
+  <p className="bg-ink text-paper pop-in ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm break-words">
     {children}
   </p>
 );
@@ -71,13 +72,31 @@ const Typing = () => (
   </div>
 );
 
-/** The assistant as a chat window of its own, for the Help page. */
-export function HelpChat() {
-  const { exchanges, draft, setDraft, problem, asking, ask, clear } = useAssistantChat();
+/**
+ * The assistant as a chat window: part of the Help page, or with `onClose` a popup over any page.
+ * Only theme colours are used, so it is plain in light and dark alike.
+ */
+export function ChatWindow({
+  chat,
+  onClose,
+}: {
+  /** Held by the caller, so a popup's conversation outlives it being closed. */
+  chat: ReturnType<typeof useAssistantChat>;
+  onClose?: () => void;
+}) {
+  const { exchanges, draft, setDraft, problem, asking, ask, clear } = chat;
+  const popup = Boolean(onClose);
   const name = useSession()?.user.name.trim().split(/\s+/)[0] ?? 'there';
   const log = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const titleId = useId();
   const boxId = useId();
   const started = exchanges.length > 0 || asking.isPending;
+
+  // A popup is opened to ask something, so it is ready for typing.
+  useEffect(() => {
+    if (popup) box.current?.focus();
+  }, [popup]);
 
   // The log scrolls to its newest message; the page itself stays where it is.
   useEffect(() => {
@@ -92,22 +111,39 @@ export function HelpChat() {
 
   return (
     <section
-      aria-label="Bookit assistant"
-      className="panel flex h-[calc(100dvh-13rem)] max-h-[46rem] min-h-[30rem] flex-col overflow-hidden shadow-lg"
+      role={popup ? 'dialog' : undefined}
+      aria-labelledby={titleId}
+      className={`border-line bg-card text-ink flex flex-col overflow-hidden rounded-2xl border ${
+        popup
+          ? 'mb-3 h-[min(36rem,calc(100dvh-6.5rem))] w-[min(24rem,calc(100vw-2rem))] shadow-2xl'
+          : 'h-[calc(100dvh-13rem)] max-h-[46rem] min-h-[30rem]'
+      }`}
     >
       <header className="border-line flex items-center gap-3 border-b px-4 py-3">
         <Bot />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">Bookit assistant</p>
+          <p id={titleId} className="font-semibold">
+            {popup ? 'Ask me' : 'Bookit assistant'}
+          </p>
           <p className="text-muted text-xs">AI-generated and can be wrong</p>
         </div>
         {started && (
           <button
             type="button"
             onClick={clear}
-            className="border-line hover:border-brand min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold"
+            className="border-line hover:border-ink/40 min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold"
           >
             New chat
+          </button>
+        )}
+        {onClose && (
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="hover:bg-ink/5 -mr-1 grid size-9 cursor-pointer place-items-center rounded-full"
+          >
+            <Icon name="close" />
           </button>
         )}
       </header>
@@ -123,11 +159,11 @@ export function HelpChat() {
         </FromBot>
 
         {!started && (
-          <div className="stagger grid gap-4 sm:grid-cols-3">
+          <div className={`stagger grid gap-4 ${popup ? '' : 'sm:grid-cols-3'}`}>
             {SUBJECTS.map((subject) => (
               <div key={subject.name} role="group" aria-label={subject.name}>
                 <p className="mb-2 text-sm font-semibold">
-                  <Icon name={subject.icon} className="text-brand mr-1.5" />
+                  <Icon name={subject.icon} className="text-muted mr-1.5" />
                   {subject.name}
                 </p>
                 <div className="space-y-2">
@@ -136,7 +172,7 @@ export function HelpChat() {
                       key={question}
                       type="button"
                       onClick={() => ask(question)}
-                      className="border-line hover:border-brand hover:bg-brand/5 w-full cursor-pointer rounded-xl border px-3 py-2.5 text-left text-sm"
+                      className="border-line hover:border-ink/40 hover:bg-ink/5 w-full cursor-pointer rounded-xl border px-3 py-2.5 text-left text-sm"
                     >
                       {question}
                     </button>
@@ -151,7 +187,7 @@ export function HelpChat() {
           <div key={i} className="space-y-4">
             <FromYou>{question}</FromYou>
             <FromBot>
-              <Reply reply={reply} plain />
+              <Reply reply={reply} onNavigate={onClose} />
             </FromBot>
           </div>
         ))}
@@ -178,7 +214,7 @@ export function HelpChat() {
                 type="button"
                 disabled={asking.isPending}
                 onClick={() => ask(question)}
-                className="border-brand/30 text-brand hover:bg-brand/5 shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                className="border-line hover:border-ink/40 hover:bg-ink/5 shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
               >
                 {question}
               </button>
@@ -199,6 +235,7 @@ export function HelpChat() {
             Your question
           </label>
           <textarea
+            ref={box}
             id={boxId}
             rows={1}
             maxLength={500}
@@ -210,24 +247,26 @@ export function HelpChat() {
           />
           <button
             type="submit"
-            aria-label="Ask"
+            aria-label="Send"
             disabled={asking.isPending}
-            className="bg-brand hover:bg-brand/90 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-lg text-white disabled:opacity-50"
+            className="bg-ink hover:bg-ink/80 text-paper grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-lg disabled:opacity-50"
           >
             <Icon name="send" />
           </button>
         </form>
-        <p className="text-muted text-center text-xs">
-          To cancel, go to{' '}
-          <Link to="/bookings" className="underline">
-            My bookings
-          </Link>
-          . For the full wording, read our{' '}
-          <Link to="/policies" className="underline" aria-label="Policies">
-            policies
-          </Link>
-          .
-        </p>
+        {!popup && (
+          <p className="text-muted text-center text-xs">
+            To cancel, go to{' '}
+            <Link to="/bookings" className="underline">
+              My bookings
+            </Link>
+            . For the full wording, read our{' '}
+            <Link to="/policies" className="underline" aria-label="Policies">
+              policies
+            </Link>
+            .
+          </p>
+        )}
       </div>
     </section>
   );
