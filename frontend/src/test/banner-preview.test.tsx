@@ -44,13 +44,20 @@ describe('the banner with its neighbours', () => {
     const banner = await home();
     const coming = preview('next');
     const from = coming.style.transform;
-    expect(coming.className).toContain('transition-[transform,opacity,visibility]');
+    expect(coming.className).toContain('transition-[transform,opacity,visibility,scale]');
 
     fireEvent.click(banner.getByRole('button', { name: 'Show banner 2' }));
     // The very same slide has travelled to the middle, and the one before it to the side.
     expect(coming).not.toHaveAttribute('aria-hidden');
     expect(coming.style.transform).not.toBe(from);
     expect(preview('previous').textContent).toContain('Show One');
+  });
+
+  it('draws the neighbours smaller than the one in the middle', async () => {
+    await home();
+    expect(preview('previous').className).toContain('lg:scale-[0.82]');
+    expect(preview('previous').className).toContain('origin-right');
+    expect(preview('next').className).toContain('origin-left');
   });
 
   it('leaves some room under the top bar', async () => {
