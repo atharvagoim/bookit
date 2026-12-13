@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHarness } from '../support/harness.js';
 
 const h = createHarness();
@@ -49,5 +49,23 @@ describe('a profile photo', () => {
     const huge = Buffer.concat([png, Buffer.alloc(1024 * 1024)]);
     expect((await upload(auth, huge)).status).toBe(413);
     expect((await upload({}, png)).status).toBe(401);
+  });
+});
+
+describe('before the photos table has been added', () => {
+  beforeEach(() => h.owner.query('ALTER TABLE avatars RENAME TO avatars_missing'));
+  afterEach(() => h.owner.query('ALTER TABLE avatars_missing RENAME TO avatars'));
+
+  it('still signs people in, without a photo', async () => {
+    await signedIn();
+    const res = await h.api().post('/api/auth/login').send(account);
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.avatar).toBeUndefined();
+  });
+
+  it('says photos are not ready, rather than failing without a reason', async () => {
+    const res = await upload(await signedIn(), png);
+    expect(res.status).toBe(503);
+    expect(res.body.error.code).toBe('PHOTOS_NOT_READY');
   });
 });

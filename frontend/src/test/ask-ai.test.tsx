@@ -31,7 +31,7 @@ describe('floating Ask AI button', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('keeps its simple sparkle and label, on glass, with no orb or chevron', async () => {
+  it('has a question mark and its label, on glass, with no orb or chevron', async () => {
     signIn();
     mockApi(events);
     renderApp('/events');
@@ -40,6 +40,7 @@ describe('floating Ask AI button', () => {
     expect(button.className).toContain('liquid-glass');
     expect(button.className).toContain('text-white');
     expect(button.querySelectorAll('svg')).toHaveLength(1);
+    expect(button.querySelector('svg')).toHaveAttribute('data-icon', 'help');
     expect(button.querySelector('[data-part]')).toBeNull();
   });
 
