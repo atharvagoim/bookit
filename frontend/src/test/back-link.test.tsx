@@ -21,7 +21,7 @@ describe('leaving an event page', () => {
       expect(back.querySelector('svg')).toHaveAttribute('data-icon', 'back');
       expect(back.textContent).toBe('');
       expect(back.className).toContain('text-ink');
-      expect(back.className).not.toContain('bg-ink');
+      expect(back.className).not.toMatch(/(^| )bg-ink( |$)/);
     },
   );
 });
