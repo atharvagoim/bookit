@@ -4,7 +4,7 @@ import { anEvent, mockApi, renderApp, signIn } from './utils';
 
 describe('leaving an event page', () => {
   it.each(['concert', 'theatre', 'sports'] as const)(
-    'has a black “Back” link on a %s page',
+    'has a black “Back” button with white text and no arrow, on a %s page',
     async (category) => {
       signIn();
       mockApi({
@@ -17,8 +17,9 @@ describe('leaving an event page', () => {
       renderApp('/events/e1');
       const back = await screen.findByRole('link', { name: 'Back' });
       expect(back).toHaveAttribute('href', '/events');
-      expect(back.className).toContain('text-ink');
-      expect(back.className).not.toContain('text-muted');
+      expect(back.className).toContain('bg-ink');
+      expect(back.className).toContain('text-white');
+      expect(back).toHaveTextContent(/^Back$/);
     },
   );
 });

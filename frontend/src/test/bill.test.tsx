@@ -32,6 +32,30 @@ describe('the bill', () => {
     expect(bill().getByRole('button', { name: 'Back' })).toBeInTheDocument();
   });
 
+  it('reads like a bill: who it is for, what it comes to, and no coupons yet', async () => {
+    const { bill } = await open();
+    expect(bill().getByText('Bookit')).toBeInTheDocument();
+    expect(bill().getByText('t@example.test')).toBeInTheDocument();
+    const table = within(bill().getByRole('table', { name: 'Charges' }));
+    for (const heading of ['Item', 'Amount']) {
+      expect(table.getByRole('columnheader', { name: heading })).toBeInTheDocument();
+    }
+    for (const row of [/Subtotal.*₹500\.00/, /Discount.*₹0\.00/, /Total.*₹500\.00/]) {
+      expect(table.getByRole('row', { name: row })).toBeInTheDocument();
+    }
+    const coupons = within(bill().getByRole('region', { name: 'Coupons and offers' }));
+    expect(coupons.getByText('No coupons are available right now.')).toBeInTheDocument();
+    expect(coupons.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('has a black Back button with white text and no arrow', async () => {
+    const { bill } = await open();
+    const back = bill().getByRole('button', { name: 'Back' });
+    expect(back.className).toContain('bg-ink');
+    expect(back.className).toContain('text-white');
+    expect(back).toHaveTextContent(/^Back$/);
+  });
+
   it('goes back to the booking with the choice kept', async () => {
     const { user, bill } = await open();
     await user.click(bill().getByRole('button', { name: 'Back' }));
