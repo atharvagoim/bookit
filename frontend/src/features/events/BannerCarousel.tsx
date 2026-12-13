@@ -4,7 +4,7 @@ import { BannerSlide } from './BannerSlide';
 
 const EVERY_MS = 5000;
 
-export interface Slide {
+interface Slide {
   id: string;
   image: string | null;
   event: EventDetails;
@@ -55,7 +55,7 @@ export function BannerCarousel({ banners }: { banners: Slide[] }) {
       aria-label="Featured event"
       aria-roledescription={many ? 'carousel' : undefined}
       // The whole width of the page, out of its centred column, just below the top bar.
-      className="mx-[calc(50%-50vw)] -mt-2 mb-6 w-screen"
+      className="mx-[calc(50%-50vw)] mb-6 w-screen"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}

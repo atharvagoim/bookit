@@ -1,12 +1,4 @@
-export const FILTER_KEYS = [
-  'name',
-  'venue',
-  'category',
-  'from',
-  'to',
-  'minPrice',
-  'maxPrice',
-] as const;
+const FILTER_KEYS = ['name', 'venue', 'category', 'from', 'to', 'minPrice', 'maxPrice'] as const;
 export type Filters = Record<(typeof FILTER_KEYS)[number], string>;
 
 export const readFilters = (params: URLSearchParams): Filters =>

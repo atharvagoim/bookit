@@ -1,7 +1,7 @@
 import { hasStarted } from '../../lib/format';
 import type { EventDetails } from '../../lib/types';
 
-export function availability(event: EventDetails) {
+function availability(event: EventDetails) {
   if (hasStarted(event.eventDate)) return { label: 'Started', tone: 'text-muted' };
   if (event.availableSeats === 0) return { label: 'Sold out', tone: 'text-flame-dark' };
   if (event.availableSeats <= Math.max(10, event.totalSeats * 0.1)) {

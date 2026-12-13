@@ -11,7 +11,7 @@ export interface Framing {
   y: number;
 }
 
-export interface Rect {
+interface Rect {
   x: number;
   y: number;
   width: number;

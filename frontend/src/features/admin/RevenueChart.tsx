@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { formatPrice } from '../../lib/format';
 
-export interface Day {
+interface Day {
   day: string;
   revenue: string;
   bookings: number;

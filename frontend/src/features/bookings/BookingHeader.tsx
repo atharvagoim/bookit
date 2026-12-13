@@ -7,8 +7,8 @@ export function BookingHeader({ title }: { title: string }) {
   return (
     <div
       data-booking-header
-      // Out of the page’s centred column to both edges, and up over its top padding.
-      className="mx-[calc(50%-50vw)] -mt-6 w-screen bg-[#7a2ff0] py-4 text-white"
+      // Out of the page’s centred column to both edges.
+      className="mx-[calc(50%-50vw)] w-screen bg-[#7a2ff0] py-4 text-white"
     >
       {/* The words stay in line with the page below. */}
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4">

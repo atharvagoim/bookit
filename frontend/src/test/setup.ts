@@ -1,7 +1,14 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { pages } from '../pages';
 import { sessionStore } from '../api/session-store';
+
+// Tests are about what pages do, not about fetching them; lazy-page.test.tsx covers that. Not any
+// sooner, or a test file could no longer replace a module that a page uses.
+beforeAll(async () => {
+  await Promise.all(Object.values(pages).map((page) => page.preload()));
+});
 
 configure({ asyncUtilTimeout: 15_000 });
 

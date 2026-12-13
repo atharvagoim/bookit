@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
+import { Loading } from '../components/states';
 import { useAutoCity } from '../features/header/useAutoCity';
 import { useSignOut } from '../features/auth/useSignOut';
 import { useSession } from '../features/auth/useSession';
@@ -75,9 +77,15 @@ export function AppLayout() {
           </div>
         </header>
       )}
-      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+      {/* Booking starts with a band of its own, hard against the top. */}
+      <main
+        id="main"
+        className={`mx-auto w-full max-w-7xl flex-1 px-4 pb-6 ${BOOKING.test(pathname) ? '' : 'pt-4'}`}
+      >
         <div key={pathname} className="page-enter">
-          <Outlet />
+          <Suspense fallback={<Loading label="Loading" />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
       <Footer />

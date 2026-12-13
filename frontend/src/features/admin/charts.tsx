@@ -27,7 +27,7 @@ export function ChartCard({
   );
 }
 
-export interface Bar {
+interface Bar {
   label: string;
   value: number;
   /** The value as it should read, e.g. ₹1,200. */

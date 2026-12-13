@@ -1,4 +1,4 @@
-export interface ResultColumn {
+interface ResultColumn {
   key: string;
   label: string;
 }

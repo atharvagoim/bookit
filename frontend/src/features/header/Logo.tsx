@@ -1,13 +1,13 @@
 import { Link } from 'react-router';
 
-/** The supplied Bookit artwork, unaltered apart from being scaled down for the web. */
+/** The supplied Bookit artwork, scaled down for the web and trimmed of its empty border. */
 export function LogoImage({ alt, className }: { alt: string; className: string }) {
   return (
     <img
-      src="/bookit-logo.png"
+      src="/bookit-logo.webp"
       alt={alt}
-      width={800}
-      height={267}
+      width={600}
+      height={180}
       className={`w-auto ${className}`}
     />
   );
@@ -16,7 +16,7 @@ export function LogoImage({ alt, className }: { alt: string; className: string }
 export function Logo() {
   return (
     <Link to="/" aria-label="Bookit home" className="flex items-center">
-      <LogoImage alt="" className="h-12" />
+      <LogoImage alt="" className="h-9" />
     </Link>
   );
 }
