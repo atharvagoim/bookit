@@ -4,6 +4,7 @@ import { api } from '../api/endpoints';
 import { EmptyState, ErrorState, Loading } from '../components/states';
 import { useSession } from '../features/auth/useSession';
 import { EventGrid } from '../features/events/EventGrid';
+import { FeaturedBanner } from '../features/events/FeaturedBanner';
 import { categoryLabel } from '../lib/format';
 import { PHOTOS } from '../lib/photos';
 import { CATEGORIES } from '../lib/types';
@@ -65,6 +66,8 @@ function Discover() {
 
   return (
     <>
+      <FeaturedBanner events={all} />
+
       <nav aria-label="Categories" className="mb-8 flex gap-2 overflow-x-auto pb-1">
         {CATEGORIES.map((category) => (
           <Link key={category} to={`/events?category=${category}`} className="btn-secondary">
