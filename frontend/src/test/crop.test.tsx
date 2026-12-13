@@ -1,11 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cropRect, cropToFile } from '../lib/crop-image';
+import type * as cropImage from '../lib/crop-image';
 import { anEvent, mockApi, renderApp, signIn } from './utils';
 
 // jsdom cannot draw, so the drawing is replaced; the arithmetic is tested for real.
 vi.mock('../lib/crop-image', async (original) => ({
-  ...(await original<typeof import('../lib/crop-image')>()),
+  ...(await original<typeof cropImage>()),
   cropToFile: vi.fn(async () => new File(['cropped'], 'cover.jpg', { type: 'image/jpeg' })),
   loadPicture: vi.fn(async (source: Blob | string) => ({
     url: typeof source === 'string' ? source : 'blob:picked',

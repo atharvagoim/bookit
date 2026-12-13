@@ -1,9 +1,10 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type * as cropImage from '../lib/crop-image';
 import { anEvent, mockApi, page, renderApp, signIn } from './utils';
 
 vi.mock('../lib/crop-image', async (original) => ({
-  ...(await original<typeof import('../lib/crop-image')>()),
+  ...(await original<typeof cropImage>()),
   cropToFile: vi.fn(async () => new File(['cropped'], 'cover.jpg', { type: 'image/jpeg' })),
   loadPicture: vi.fn(async () => ({ url: 'blob:picked', width: 800, height: 1200 })),
 }));
