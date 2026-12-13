@@ -12,7 +12,7 @@ function open(path: string) {
 
 describe.each([
   ['/login', 'Sign in', 'Create an account', '/register'],
-  ['/register', 'Create account', 'Sign in', '/login'],
+  ['/register', 'Create your account', 'Sign in', '/login'],
 ])('the %s page', (path, title, other, to) => {
   it('is a page of its own, with the logo, tagline and stage photo', () => {
     const main = open(path);
