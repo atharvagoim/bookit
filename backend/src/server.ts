@@ -31,10 +31,17 @@ const app = createApp({
   // Razorpay in test mode when its keys are set; otherwise a simulation. No money moves either way.
   payments:
     env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET
-      ? new RazorpayGateway(env.RAZORPAY_KEY_ID, env.RAZORPAY_KEY_SECRET)
+      ? new RazorpayGateway(
+          env.RAZORPAY_KEY_ID,
+          env.RAZORPAY_KEY_SECRET,
+          fetch,
+          env.RAZORPAY_WEBHOOK_SECRET,
+        )
       : new MockPaymentGateway(),
   mailer: env.SMTP_URL && env.MAIL_FROM ? smtpMailer(env.SMTP_URL, env.MAIL_FROM) : undefined,
   demoPassword: env.DEMO_PASSWORD,
+  holdMinutes: env.BOOKING_HOLD_MINUTES,
+  cronSecret: env.CRON_SECRET,
   logger,
   corsOrigins: env.CORS_ORIGINS,
   trustProxy: env.TRUST_PROXY,

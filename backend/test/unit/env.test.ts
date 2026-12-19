@@ -109,4 +109,20 @@ describe('Razorpay settings', () => {
     expect(() => loadEnv({ ...base, ...test, RAZORPAY_KEY_ID: 'rzp_live_abc' })).toThrow();
     expect(() => loadEnv({ ...base, RAZORPAY_KEY_ID: 'rzp_test_abc' })).toThrow();
   });
+
+  it('holds seats for 10 minutes unless told otherwise, and never for long', () => {
+    expect(loadEnv(valid).BOOKING_HOLD_MINUTES).toBe(10);
+    expect(loadEnv({ ...valid, BOOKING_HOLD_MINUTES: '5' }).BOOKING_HOLD_MINUTES).toBe(5);
+    expect(() => loadEnv({ ...valid, BOOKING_HOLD_MINUTES: '120' })).toThrow(
+      /BOOKING_HOLD_MINUTES/,
+    );
+  });
+
+  it('takes a webhook secret only with Razorpay keys, and a long cron secret', () => {
+    expect(() => loadEnv({ ...valid, RAZORPAY_WEBHOOK_SECRET: 'whsec' })).toThrow(
+      /RAZORPAY_WEBHOOK_SECRET/,
+    );
+    expect(() => loadEnv({ ...valid, CRON_SECRET: 'short' })).toThrow(/CRON_SECRET/);
+    expect(loadEnv({ ...valid, CRON_SECRET: 'x'.repeat(32) }).CRON_SECRET).toHaveLength(32);
+  });
 });

@@ -8,8 +8,7 @@ const razorpay = fakeRazorpay();
 const h = createHarness({ payments: new RazorpayGateway(KEY_ID, KEY_SECRET, razorpay.fetcher) });
 
 beforeEach(async () => {
-  razorpay.calls.length = 0;
-  Object.assign(razorpay.state, { down: false, refundsFail: false });
+  razorpay.reset();
   await h.truncate();
 });
 afterAll(() => h.close());
@@ -19,13 +18,13 @@ const post = (user: User, path: string, body: object = {}) =>
   h.api().post(path).set(user.auth).send(body);
 const order = (user: User, eventId: string, body: object) =>
   post(user, `/api/events/${eventId}/order`, body);
-const book = (user: User, eventId: string, body: object) =>
-  post(user, `/api/events/${eventId}/book`, body);
+const confirm = (user: User, bookingId: string, payment: object) =>
+  post(user, `/api/bookings/${bookingId}/confirm`, { payment });
 
-/** Order, pay in the pretend checkout window, and book. */
+/** Hold the seats, pay in the pretend checkout window, and confirm. */
 async function buy(user: User, eventId: string, body: object) {
   const made = await order(user, eventId, body);
-  return book(user, eventId, { ...body, payment: razorpay.pay(made.body.data.orderId) });
+  return confirm(user, made.body.data.bookingId, razorpay.pay(made.body.data.orderId));
 }
 
 describe('paying with Razorpay', () => {
@@ -37,7 +36,7 @@ describe('paying with Razorpay', () => {
     expect(res.body.data).toEqual({ provider: 'razorpay' });
   });
 
-  it('orders exactly what the booking will cost, holding nothing', async () => {
+  it('orders exactly what the booking will cost, holding the seats meanwhile', async () => {
     const event = await h.createEvent({
       category: 'theatre',
       totalSeats: 20,
@@ -48,8 +47,8 @@ describe('paying with Razorpay', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data).toMatchObject({ amount: 40000, currency: 'INR', keyId: KEY_ID });
-    expect(await h.seatsLeft(event.id)).toBe(20);
-    expect(await h.bookingCount(event.id)).toBe(0);
+    expect(await h.seatsLeft(event.id)).toBe(18);
+    expect(await h.bookingCount(event.id)).toBe(1);
     expect(JSON.stringify(res.body)).not.toContain(KEY_SECRET);
   });
 
@@ -66,48 +65,34 @@ describe('paying with Razorpay', () => {
   it('books and captures a paid order', async () => {
     const event = await h.createEvent({ ticketPrice: '250.00' });
     const res = await buy(await h.createUser(), event.id, { tickets: 2 });
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(200);
     expect(res.body.data.paymentReference).toMatch(/^pay_/);
     expect(razorpay.called('capture')).toHaveLength(1);
   });
 
-  it('will not use one payment twice', async () => {
+  it('will not use one payment for two bookings', async () => {
     const event = await h.createEvent();
     const user = await h.createUser();
-    const made = await order(user, event.id, { tickets: 1 });
-    const payment = razorpay.pay(made.body.data.orderId);
-    expect((await book(user, event.id, { tickets: 1, payment })).status).toBe(201);
-    const again = await book(user, event.id, { tickets: 1, payment });
-    expect(again.status).toBe(402);
-    expect(again.body.error.code).toBe('PAYMENT_ALREADY_USED');
-    expect(await h.bookingCount(event.id)).toBe(1);
-  });
-
-  it('does not take the money if the seat has gone by the time of booking', async () => {
-    const event = await h.createEvent({ category: 'theatre', totalSeats: 20 });
-    const [first, second] = [await h.createUser(), await h.createUser()];
-    const late = await order(second, event.id, { seats: ['A1'] });
-    await buy(first, event.id, { seats: ['A1'] });
-    razorpay.calls.length = 0;
-
-    const res = await book(second, event.id, {
-      seats: ['A1'],
-      payment: razorpay.pay(late.body.data.orderId),
-    });
-    expect(res.status).toBe(409);
-    expect(razorpay.called('capture')).toHaveLength(0);
+    const first = await order(user, event.id, { tickets: 1 });
+    const second = await order(user, event.id, { tickets: 1 });
+    const payment = razorpay.pay(first.body.data.orderId);
+    expect((await confirm(user, first.body.data.bookingId, payment)).status).toBe(200);
+    expect((await confirm(user, second.body.data.bookingId, payment)).status).toBe(402);
+    expect(razorpay.called('capture')).toHaveLength(1);
   });
 
   it('refuses a payment for less than is being booked', async () => {
     const event = await h.createEvent();
     const user = await h.createUser();
-    const made = await order(user, event.id, { tickets: 1 });
-    const res = await book(user, event.id, {
-      tickets: 3,
-      payment: razorpay.pay(made.body.data.orderId),
-    });
+    const small = await order(user, event.id, { tickets: 1 });
+    const large = await order(user, event.id, { tickets: 3 });
+    const res = await confirm(
+      user,
+      large.body.data.bookingId,
+      razorpay.pay(small.body.data.orderId),
+    );
     expect(res.status).toBe(402);
-    expect(await h.seatsLeft(event.id)).toBe(10);
+    expect(razorpay.called('capture')).toHaveLength(0);
   });
 
   it('refunds in full on cancellation and records it', async () => {
@@ -133,21 +118,13 @@ describe('paying with Razorpay', () => {
     expect(await h.seatsLeft(event.id)).toBe(10);
   });
 
-  it('books nothing when Razorpay is unreachable', async () => {
+  it('rejects a made-up payment', async () => {
     const event = await h.createEvent();
     const user = await h.createUser();
     const made = await order(user, event.id, { tickets: 1 });
-    const payment = razorpay.pay(made.body.data.orderId);
-    razorpay.state.down = true;
-    const res = await book(user, event.id, { tickets: 1, payment });
-    expect(res.status).toBe(502);
-    expect(await h.seatsLeft(event.id)).toBe(10);
-  });
-
-  it('rejects a made-up payment', async () => {
-    const event = await h.createEvent();
     const payment = { orderId: 'order_x', paymentId: `pay_${randomUUID()}`, signature: 'nope' };
-    const res = await book(await h.createUser(), event.id, { tickets: 1, payment });
+    const res = await confirm(user, made.body.data.bookingId, payment);
     expect(res.status).toBe(402);
+    expect(await h.bookingCount(event.id)).toBe(1);
   });
 });

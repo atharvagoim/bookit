@@ -8,7 +8,7 @@ export interface SupportBooking {
   id: string;
   tickets: number;
   totalPrice: string;
-  status: 'confirmed' | 'cancelled';
+  status: 'confirmed' | 'cancelled' | 'pending' | 'expired';
   bookedAt: string;
   cancellable: boolean;
   event: { name: string; venue: string; eventDate: string };

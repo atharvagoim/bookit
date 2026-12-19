@@ -980,9 +980,11 @@ paths:
     post:
       tags:
         - Bookings
-      summary: Make a Razorpay order for what would be booked; nothing is held
+      summary: Hold the seats for a few minutes, and make a Razorpay order for them
+      description: The booking is pending until the payment is confirmed, and its seats are taken from everyone else meanwhile. A retry with the same Idempotency-Key gets the same hold.
       parameters:
         - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { in: header, name: Idempotency-Key, schema: { type: string } }
       requestBody:
         required: true
         content:
@@ -991,10 +993,63 @@ paths:
               type: object
               description: The booking request without payment
       responses:
-        '200': { description: 'orderId, amount in paise, currency and the public key ID' }
+        '200':
+          {
+            description: 'bookingId, holdExpiresAt, orderId, amount in paise, currency and the public key ID',
+          }
         '404': { description: The provider needs no order }
         '409': { description: Cannot be booked }
         '502': { description: The payment service is unavailable }
+  /api/bookings/{id}/confirm:
+    post:
+      tags:
+        - Bookings
+      summary: Confirm a held booking with what Razorpay's window returned
+      description: Checks the signature, the order, the amount and the buyer, then captures the payment. Confirming twice returns the same booking. A hold that ran out is still booked if its seats are free, and refunded if not.
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payment:
+                  type: object
+                  properties:
+                    orderId: { type: string }
+                    paymentId: { type: string }
+                    signature: { type: string }
+      responses:
+        '200': { description: The confirmed booking, with paymentReference }
+        '402': { description: The payment is not for this booking, or not genuine }
+        '404': { description: No such held booking of yours }
+        '409':
+          {
+            description: 'HOLD_EXPIRED: the hold ran out and the seats have gone; details.refunded',
+          }
+        '502': { description: The payment service is unavailable; the hold is kept }
+  /api/payments/razorpay/webhook:
+    post:
+      tags:
+        - Bookings
+      summary: Razorpay's notice of a payment (payment.authorized, payment.captured)
+      description: Signed with RAZORPAY_WEBHOOK_SECRET in X-Razorpay-Signature over the raw body. Confirms the booking once, however often it is sent. Other events are acknowledged and ignored.
+      security: []
+      responses:
+        '200': { description: Received }
+        '400': { description: BAD_SIGNATURE }
+  /api/internal/sweep:
+    get:
+      tags:
+        - Bookings
+      summary: End seat holds that have run out, confirm any that were paid, and retry failed refunds
+      description: For Vercel Cron, which sends CRON_SECRET as a bearer token. POST works too.
+      security: []
+      responses:
+        '200': { description: 'confirmed, expired and refunded counts' }
+        '401': { description: Wrong or missing secret }
   /api/assistant/ask:
     post:
       tags:

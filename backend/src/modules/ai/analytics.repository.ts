@@ -68,7 +68,7 @@ export async function runAnalytics(
           sql`select b.status::text as status, count(*)::int as bookings,
             sum(b.tickets)::int as tickets, ${money(sql`sum(b.total_price)`)} as revenue
             from bookings b
-            where ${bookedBetween(query.from, query.to)}
+            where b.status in ('confirmed', 'cancelled') and ${bookedBetween(query.from, query.to)}
             group by b.status order by b.status`,
         ),
       };
@@ -129,7 +129,8 @@ export async function runAnalytics(
             (case when count(*) = 0 then 0
               else round(100.0 * count(*) filter (where b.status = 'cancelled') / count(*), 1) end)::float8
               as "ratePercent"
-            from bookings b where ${bookedBetween(query.from, query.to)}`,
+            from bookings b
+            where b.status in ('confirmed', 'cancelled') and ${bookedBetween(query.from, query.to)}`,
         ),
       };
 

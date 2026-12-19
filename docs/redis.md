@@ -49,7 +49,10 @@ it is still refused.
 ## Booking safety
 
 Booking locks the event row in PostgreSQL and never reads the cache, so a stale seat count can be
-shown briefly but cannot oversell. There are no seat holds in Redis, and there is no payment feature.
+shown briefly but cannot oversell. Seats held while a customer pays with Razorpay are held in
+PostgreSQL, as pending bookings, never in Redis; see [scaling.md](scaling.md). The cache is cleared
+for an event after every commit that changes its seats: booking, cancelling, a hold made, ended or
+taken back.
 
 ## Rate limits
 

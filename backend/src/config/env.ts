@@ -37,6 +37,12 @@ const fields = z.object({
     .regex(/^rzp_test_[A-Za-z0-9]+$/, 'Only a Razorpay test key (rzp_test_...) is supported')
     .optional(),
   RAZORPAY_KEY_SECRET: z.string().min(1).optional(),
+  /** Optional: lets Razorpay tell the server about payments itself. Dashboard > Webhooks. */
+  RAZORPAY_WEBHOOK_SECRET: z.string().min(8).optional(),
+  /** How long seats are held while the customer pays. */
+  BOOKING_HOLD_MINUTES: z.coerce.number().int().min(1).max(30).default(10),
+  /** Optional: the secret Vercel Cron sends to the sweep of holds that have run out. */
+  CRON_SECRET: z.string().min(16).optional(),
   /** Optional: caching and shared rate limits. Set both or neither. Server-side only. */
   UPSTASH_REDIS_REST_URL: z.url({ protocol: /^https$/ }).optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
@@ -69,6 +75,10 @@ const envSchema = fields
   .refine((env) => Boolean(env.RAZORPAY_KEY_ID) === Boolean(env.RAZORPAY_KEY_SECRET), {
     path: ['RAZORPAY_KEY_SECRET'],
     message: 'Set the Razorpay key ID and secret together, or neither',
+  })
+  .refine((env) => !env.RAZORPAY_WEBHOOK_SECRET || Boolean(env.RAZORPAY_KEY_ID), {
+    path: ['RAZORPAY_WEBHOOK_SECRET'],
+    message: 'A webhook secret needs the Razorpay keys as well',
   })
   .refine((env) => Boolean(env.UPSTASH_REDIS_REST_URL) === Boolean(env.UPSTASH_REDIS_REST_TOKEN), {
     path: ['UPSTASH_REDIS_REST_TOKEN'],

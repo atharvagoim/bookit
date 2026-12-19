@@ -99,6 +99,7 @@ export async function overview(db: Database, days: number, now: Date) {
       select b.id, e.name, b.tickets, b.total_price::text as total, b.status::text as status,
         b.booked_at as "bookedAt"
       from bookings b join events e on e.id = b.event_id
+      where b.status in ('confirmed', 'cancelled')
       order by b.booked_at desc, b.id limit 6`),
   ]);
 

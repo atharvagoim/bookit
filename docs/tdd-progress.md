@@ -410,3 +410,15 @@ Measured first, and only what the numbers supported was changed.
 ## One Login button
 
 - **RED:** 3 header and session tests failed. **GREEN:** all 45 in those files.
+
+## Hold the seats, then pay
+
+- **API, RED:** 33 tests failed (new: holds, webhook, sweep, late payments; changed: the Razorpay
+  tests, which booked with a payment directly). **GREEN:** all 652.
+- Two of the new tests were wrong and were corrected while going green: one sweep test paid its order
+  by accident, so the sweep rightly booked it, and one used seat C1, which a 20-seat hall lacks.
+- The gateway's unit tests were rewritten with the code, as the method they tested (`charge`) was
+  split into verify and capture.
+- **Pages, RED:** 4 tests failed. **GREEN:** all pass.
+- **Not verified:** real Razorpay, a real webhook delivery, and Vercel Cron calling the sweep.
+  Migration 0008 is not applied to Supabase yet.

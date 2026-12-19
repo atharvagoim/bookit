@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { api, type OrderRequest } from '../../api/endpoints';
 import { Notice } from '../../components/states';
 import { formatMoney } from '../../lib/format';
@@ -28,13 +28,16 @@ export function RazorpayCheckout({
 }) {
   const [opening, setOpening] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // One hold for this checkout: closing Razorpay's window and opening it again keeps the seats.
+  const key = useRef(crypto.randomUUID());
 
   async function pay() {
     setProblem(null);
     setOpening(true);
     try {
-      const paid = await payWithRazorpay(await api.paymentOrder(order));
-      if (paid) onPay(paid);
+      const made = await api.paymentOrder(order, key.current);
+      const paid = await payWithRazorpay(made);
+      if (paid) onPay({ ...paid, bookingId: made.bookingId });
     } catch (failure) {
       setProblem((failure as Error).message);
     } finally {
