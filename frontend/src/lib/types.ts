@@ -71,7 +71,9 @@ export interface Banner {
 }
 
 /** A mock token, or what Razorpay's window returns. */
-export type PaymentToken = string | { orderId: string; paymentId: string; signature: string };
+/** A mock token, or Razorpay's signed payment for the booking that holds the seats. */
+export type PaymentToken =
+  string | { orderId: string; paymentId: string; signature: string; bookingId?: string };
 
 export interface PaymentOrder {
   orderId: string;
@@ -79,6 +81,9 @@ export interface PaymentOrder {
   amount: number;
   currency: string;
   keyId: string;
+  /** The booking holding the seats until it is paid for. */
+  bookingId: string;
+  holdExpiresAt: string;
 }
 
 export interface Booking {

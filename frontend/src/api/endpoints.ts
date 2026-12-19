@@ -84,6 +84,29 @@ export interface EventDraft {
   promo: string;
 }
 
+/**
+ * Books with the mock, or for Razorpay confirms the booking that has held the seats since the
+ * order was made.
+ */
+function bookOrConfirm(path: string, body: object, idempotencyKey: string, payment?: PaymentToken) {
+  if (typeof payment === 'object' && payment.bookingId) {
+    const { bookingId, ...signed } = payment;
+    return unwrap(
+      request<Data<Booking>>(`/api/bookings/${bookingId}/confirm`, {
+        method: 'POST',
+        body: { payment: signed },
+      }),
+    );
+  }
+  return unwrap(
+    request<Data<Booking>>(path, {
+      method: 'POST',
+      body: { ...body, payment },
+      headers: { 'Idempotency-Key': idempotencyKey },
+    }),
+  );
+}
+
 const unwrap = <T>(promise: Promise<Data<T>>) => promise.then((response) => response.data);
 const query = (params: Record<string, string | number>) =>
   new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString();
@@ -190,22 +213,10 @@ export const api = {
     ),
 
   book: (eventId: string, tickets: number, idempotencyKey: string, payment?: PaymentToken) =>
-    unwrap(
-      request<Data<Booking>>(`/api/events/${eventId}/book`, {
-        method: 'POST',
-        body: { tickets, payment },
-        headers: { 'Idempotency-Key': idempotencyKey },
-      }),
-    ),
+    bookOrConfirm(`/api/events/${eventId}/book`, { tickets }, idempotencyKey, payment),
   seatMap: (eventId: string) => unwrap(browse<Data<SeatMap>>(`/events/${eventId}/seats`)),
   bookSeats: (eventId: string, seats: string[], idempotencyKey: string, payment?: PaymentToken) =>
-    unwrap(
-      request<Data<Booking>>(`/api/events/${eventId}/book`, {
-        method: 'POST',
-        body: { seats, payment },
-        headers: { 'Idempotency-Key': idempotencyKey },
-      }),
-    ),
+    bookOrConfirm(`/api/events/${eventId}/book`, { seats }, idempotencyKey, payment),
   stands: (eventId: string) => unwrap(browse<Data<StandMap>>(`/events/${eventId}/stands`)),
   bookStand: (
     eventId: string,
@@ -213,21 +224,16 @@ export const api = {
     tickets: number,
     idempotencyKey: string,
     payment?: PaymentToken,
-  ) =>
-    unwrap(
-      request<Data<Booking>>(`/api/events/${eventId}/book`, {
-        method: 'POST',
-        body: { stand, tickets, payment },
-        headers: { 'Idempotency-Key': idempotencyKey },
-      }),
-    ),
+  ) => bookOrConfirm(`/api/events/${eventId}/book`, { stand, tickets }, idempotencyKey, payment),
   paymentConfig: () =>
     unwrap(request<Data<{ provider: 'mock' | 'razorpay' | 'none' }>>('/api/payments/config')),
-  paymentOrder: ({ eventId, booking }: OrderRequest) =>
+  /** Holds the seats and makes the order. The same key gets the same hold back. */
+  paymentOrder: ({ eventId, booking }: OrderRequest, idempotencyKey: string) =>
     unwrap(
       request<Data<PaymentOrder>>(`/api/events/${eventId}/order`, {
         method: 'POST',
         body: booking,
+        headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
   myBookings: () => unwrap(request<Data<Booking[]>>('/api/bookings/me')),

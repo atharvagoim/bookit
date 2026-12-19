@@ -183,6 +183,9 @@ npm run dev:frontend            # http://localhost:5173
 | `GROQ_API_KEY`                             | backend       | Optional. Switches the AI features on. Server-side only             |
 | `GROQ_MODEL`, `GROQ_TIMEOUT_MS`            | backend       | Optional. Defaults `qwen/qwen3.8-27b` and 15000                     |
 | `SMTP_URL`, `MAIL_FROM`                    | backend       | Optional. Booking emails over SMTP. Set both or neither             |
+| `RAZORPAY_WEBHOOK_SECRET`                  | backend       | Optional. Razorpay's webhook secret                                 |
+| `BOOKING_HOLD_MINUTES`                     | backend       | Optional. Minutes seats are held while paying, default 10           |
+| `CRON_SECRET`                              | backend       | Optional. Switches on the sweep of run-out holds                    |
 | `DEMO_PASSWORD`                            | backend       | Optional. Switches on the one-click demo accounts                   |
 | `VITE_API_URL`                             | frontend      | API base URL (public)                                               |
 
@@ -253,13 +256,20 @@ Use any future expiry date and any 3-digit CVV. Other card numbers are refused i
 real one cannot be entered, and only a token reaches the API.
 **Razorpay (test mode).** Set `RAZORPAY_KEY_ID` (`rzp_test_...`) and `RAZORPAY_KEY_SECRET` in
 `backend/.env` and restart the backend; checkout then opens Razorpay's window instead of the mock.
-The server makes the order for the amount it calculates, checks the signature, buyer, event and
-amount, and captures only once the seats are reserved. Each payment can be used once, and
-cancelling refunds it. Live keys are refused.
+Choosing to pay holds the seats for `BOOKING_HOLD_MINUTES` (10), and nobody else can take them
+meanwhile. The server makes the order for the amount it calculates, then checks the signature,
+buyer, event, booking and amount before capturing. Nothing is locked while Razorpay is called.
+Each payment can be used once, and cancelling refunds it. Live keys are refused.
 
-Not done, and needed before taking real money: webhooks (a payment made just as the browser closes
-is not booked, though Razorpay releases an uncaptured payment), a retry for failed refunds, and not
-holding the event's row lock while calling Razorpay.
+- **Webhook:** in Razorpay's dashboard add `https://YOUR_SITE/api/payments/razorpay/webhook` for
+  `payment.authorized` and `payment.captured`, and set its secret as `RAZORPAY_WEBHOOK_SECRET`.
+  A payment then counts even if the browser closes before it comes back.
+- **Sweep:** set `CRON_SECRET` to a long random string. Vercel Cron calls `/api/internal/sweep`,
+  which ends holds that ran out (booking any that were paid) and retries failed refunds. On the free
+  plan it may run only once a day, so vercel.json asks for daily; holds also end whenever someone
+  books the same event. On Pro, `* * * * *` runs it every minute.
+
+The flow is set out in [docs/scaling.md](docs/scaling.md).
 
 ## 11c. Redis (optional)
 
@@ -378,6 +388,7 @@ was run with Vercel's CLI and its output started and checked locally.
 2. **Vercel:** Add New, Project, import this repository, and keep the root directory as the repository root.
 3. **Environment variables:** `DATABASE_URL` (the `app_api` one), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
    and the optional ones you use: `GROQ_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
+   `RAZORPAY_WEBHOOK_SECRET`, `CRON_SECRET`, `BOOKING_HOLD_MINUTES`,
    `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SMTP_URL`, `MAIL_FROM`, `DEMO_PASSWORD`. Never `MIGRATION_DATABASE_URL`.
    Do not paste the whole `backend/.env`: `NODE_ENV`, `PORT`, `CORS_ORIGINS`, `TRUST_PROXY` and the two test
    databases are for your own machine, and would replace the values that suit Vercel.
