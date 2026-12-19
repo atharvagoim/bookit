@@ -1,7 +1,7 @@
 # Test report
 
-Run on 13 December 2026, before merging `6b86aec` into `main` (Windows 11, Node 26, PostgreSQL 16
-in Docker, Playwright Chromium). Supabase and Groq were **not** involved in the automated tests; see
+Run on 20 December 2026 on `7c58922` (branch `fix/cache-and-docs`, not merged), with Windows 11,
+Node 26, PostgreSQL 16 in Docker and Playwright Chromium. Supabase and Groq were **not** involved in the automated tests; see
 [testing.md](testing.md) for the stand-ins.
 
 | Check                          | Command                | Result               |
@@ -9,16 +9,12 @@ in Docker, Playwright Chromium). Supabase and Groq were **not** involved in the 
 | Formatting                     | `npm run format:check` | Pass                 |
 | Lint                           | `npm run lint`         | Pass                 |
 | Type check                     | `npm run typecheck`    | Pass                 |
-| Backend unit and API tests     | `npm test -w backend`  | 524 passed, 0 failed |
-| Frontend component tests       | `npm test -w frontend` | 396 passed, 0 failed |
-| End-to-end journeys (Chromium) | `npm run test:e2e`     | 4 passed, 0 failed   |
-| Production build               | `npm run build`        | Pass                 |
-| Production dependency audit    | `npm run audit`        | 0 vulnerabilities    |
-| API and web Docker images      | `docker build`         | Both build           |
+| Backend unit and API tests     | `npm test -w backend`  | 657 passed, 0 failed |
+| Frontend component tests       | `npm test -w frontend` | 537 passed, 0 failed |
+| End-to-end journeys (Chromium) | `npm run test:e2e`     | 5 passed, 0 failed   |
 
-GitHub Actions passed for the same commit
-([run](https://github.com/atharvagoim/event-tickets/actions/runs/49049875067)). Coverage was not
-re-measured for this report; CI produces it as an artifact.
+The production build, dependency audit and Docker images were last checked on `5628fc6` (main), where
+they passed. This commit has not been pushed, so GitHub Actions has not run on it.
 
 ## Known limitations
 

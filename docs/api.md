@@ -42,16 +42,19 @@ Full contract: [`backend/openapi.yaml`](../backend/openapi.yaml), served at
 | `GET /api/banners`                            | User          | The home page banners                                                                                 |
 | `/api/admin/banners`                          | Admin         | Add, point at another event, `/:id/move`, `/:id/image`, delete                                        |
 | `GET /api/events/:id/stands`                  | User          | Cricket and football. Book with `{ stand: "PAV", tickets: 2 }`                                        |
-| `GET /api/bookings/me`                        | User          |                                                                                                       |
+| `GET /api/bookings/me`                        | User          | Paid and cancelled bookings; held and run-out ones are left out                                       |
 | `POST /api/bookings/:id/cancel`               | Booking owner |                                                                                                       |
 | `GET /api/admin/overview?days=`               | Admin         | Figures, days, top and nearly full events for 7, 30 or 90 days                                        |
 | `GET /api/admin/events`                       | Admin         | Includes past events                                                                                  |
-| `GET /api/admin/bookings`                     | Admin         |                                                                                                       |
+| `GET /api/admin/bookings`                     | Admin         | Paid and cancelled bookings only; held and run-out ones are left out                                  |
+| `GET /api/payments/config`                    | User          | `{ provider }`: `mock`, `razorpay` or `none`                                                          |
+| `GET /api/banners/:id/image`                  | Anyone        | A banner's own picture                                                                                |
+| `GET /health`, `/health/ready`                | Anyone        | Up, and able to reach the database                                                                    |
 
 ### AI endpoints
 
 These need `GROQ_API_KEY` on the server; without it they answer 503 `AI_NOT_CONFIGURED`. They share
-a stricter rate limit (20 requests per 15 minutes per IP by default). Other errors: 400 invalid
+a stricter rate limit (20 requests per 15 minutes per account by default). Other errors: 400 invalid
 input, 422 (analytics only) question outside the supported reports, 502 unusable model output
 or `AI_MISCONFIGURED` (the Groq key or model is rejected; the server logs the reason),
 503 model unavailable.

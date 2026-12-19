@@ -422,3 +422,16 @@ Measured first, and only what the numbers supported was changed.
 - **Pages, RED:** 4 tests failed. **GREEN:** all pass.
 - **Not verified:** real Razorpay, a real webhook delivery, and Vercel Cron calling the sweep.
   Migration 0008 is not applied to Supabase yet.
+
+## No quote under the lock, and a cache that survives a rush
+
+- **Price quote:** already gone since the seat holds: an order prices itself inside the one short
+  transaction that holds the seats. A test now proves there is one transaction, nothing rolled back
+  and one event-row lock. It passed at once, as expected; no code changed.
+- **Cache, RED:** 2 of 4 new tests failed: the list and event were cleared by every booking, and seat
+  counts were not cached apart. The other two (counts at most a few seconds old; fresh when Redis is
+  down) passed before the change too, as fresh counts meet both. One older test, which expected the
+  count to change at once after booking, was replaced by them. **GREEN:** all 657.
+- The tests for both went into one `test:` commit, though they were asked for separately.
+- **Docs:** checked against the code and corrected (sessions, tables, serverless scaling, the cache,
+  the API, the README). Not testable; one `docs:` commit.
