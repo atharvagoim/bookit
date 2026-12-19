@@ -27,7 +27,15 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const order = { orderId: 'order_1', amount: 25000, currency: 'INR', keyId: 'rzp_test_abc' };
+const order = {
+  orderId: 'order_1',
+  amount: 25000,
+  currency: 'INR',
+  keyId: 'rzp_test_abc',
+  bookingId: 'b1',
+  holdExpiresAt: new Date(Date.now() + 600_000).toISOString(),
+};
+const CONFIRM = '/api/bookings/b1/confirm';
 const paid = {
   razorpay_order_id: 'order_1',
   razorpay_payment_id: 'pay_1',
@@ -40,10 +48,7 @@ async function open(routes: Parameters<typeof mockApi>[0] = {}) {
     'GET /api/events/e1': { body: { data: anEvent({ ticketPrice: '250.00' }) } },
     'GET /api/payments/config': { body: { data: { provider: 'razorpay' } } },
     'POST /api/events/e1/order': { body: { data: order } },
-    'POST /api/events/e1/book': {
-      status: 201,
-      body: { data: { ...aBooking(), paymentReference: 'pay_1' } },
-    },
+    [`POST ${CONFIRM}`]: { body: { data: { ...aBooking(), paymentReference: 'pay_1' } } },
     ...routes,
   });
   const user = renderApp('/events/e1');
@@ -62,22 +67,52 @@ describe('paying with Razorpay', () => {
     await user.click(checkout().getByRole('button', { name: 'Pay ₹250.00 with Razorpay' }));
 
     await waitFor(() => expect(opened).toHaveLength(1));
-    expect(posts('/api/events/e1/order')[0]!.body).toEqual({ tickets: 1 });
+    const [made] = posts('/api/events/e1/order');
+    expect(made!.body).toEqual({ tickets: 1 });
+    expect(made!.headers['Idempotency-Key']).toMatch(/^[\w-]{8,}$/);
     expect(opened[0]).toMatchObject({ key: 'rzp_test_abc', order_id: 'order_1', amount: 25000 });
     expect(posts('/api/events/e1/book')).toHaveLength(0);
   });
 
-  it('books with what Razorpay returns once paid', async () => {
+  it('confirms the held booking with what Razorpay returns once paid', async () => {
     const { user, checkout, posts } = await open();
     await user.click(checkout().getByRole('button', { name: /with Razorpay/ }));
     await waitFor(() => expect(opened).toHaveLength(1));
     act(() => opened[0]!.handler(paid));
 
     expect(await screen.findByText('You’re going!')).toBeInTheDocument();
-    expect(posts('/api/events/e1/book')[0]!.body).toEqual({
-      tickets: 1,
+    expect(posts(CONFIRM)[0]!.body).toEqual({
       payment: { orderId: 'order_1', paymentId: 'pay_1', signature: 'sig' },
     });
+    expect(posts('/api/events/e1/book')).toHaveLength(0);
+  });
+
+  it('keeps the same hold when the window is closed and opened again', async () => {
+    const { user, checkout, posts } = await open();
+    await user.click(checkout().getByRole('button', { name: /with Razorpay/ }));
+    await waitFor(() => expect(opened).toHaveLength(1));
+    act(() => opened[0]!.modal.ondismiss());
+    await user.click(await checkout().findByRole('button', { name: /with Razorpay/ }));
+    await waitFor(() => expect(opened).toHaveLength(2));
+    const keys = posts('/api/events/e1/order').map((c) => c.headers['Idempotency-Key']);
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBeTruthy();
+    expect(keys[0]).toBe(keys[1]);
+  });
+
+  it('says plainly when the hold ran out before the payment came', async () => {
+    const message = 'Your hold ran out and the seats have gone. Your payment has been refunded';
+    const { user, checkout } = await open({
+      [`POST ${CONFIRM}`]: {
+        status: 409,
+        body: { error: { code: 'HOLD_EXPIRED', message, details: { refunded: true } } },
+      },
+    });
+    await user.click(checkout().getByRole('button', { name: /with Razorpay/ }));
+    await waitFor(() => expect(opened).toHaveLength(1));
+    act(() => opened[0]!.handler(paid));
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.queryByText('You’re going!')).not.toBeInTheDocument();
   });
 
   it('books nothing if the window is closed', async () => {
@@ -85,7 +120,7 @@ describe('paying with Razorpay', () => {
     await user.click(checkout().getByRole('button', { name: /with Razorpay/ }));
     await waitFor(() => expect(opened).toHaveLength(1));
     act(() => opened[0]!.modal.ondismiss());
-    expect(posts('/api/events/e1/book')).toHaveLength(0);
+    expect(posts(CONFIRM)).toHaveLength(0);
     // The button comes back once the window's closing has been handled.
     expect(await checkout().findByRole('button', { name: /with Razorpay/ })).toBeEnabled();
   });
