@@ -131,4 +131,8 @@ describe('vercel.json', () => {
     expect(frontend.rewrites).toEqual([{ source: '/(.*)', destination: '/index.html' }]);
     expect(existsSync(join(root, 'frontend/vercel.json'))).toBe(false);
   });
+
+  it('runs the sweep of run-out seat holds no more than daily, which every plan allows', () => {
+    expect(config.crons).toEqual([{ path: '/api/internal/sweep', schedule: '0 3 * * *' }]);
+  });
 });
