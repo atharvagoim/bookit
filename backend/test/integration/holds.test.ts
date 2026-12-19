@@ -8,7 +8,7 @@ import { createHarness } from '../support/harness.js';
 
 const razorpay = fakeRazorpay();
 const CRON_SECRET = 'a-cron-secret-only-for-the-tests';
-const send = vi.fn(async () => {});
+const send = vi.fn(async (_email: { to: string }) => {});
 let now = new Date();
 const h = createHarness({
   payments: new RazorpayGateway(KEY_ID, KEY_SECRET, razorpay.fetcher, WEBHOOK_SECRET),
@@ -308,7 +308,8 @@ describe('when the hold runs out', () => {
   it('is released by the sweep, and only once it has run out', async () => {
     const event = await h.createEvent({ category: 'theatre', totalSeats: 20 });
     const user = await h.createUser();
-    const { bookingId } = await holdAndPay(user, event.id, { seats: ['B3'] });
+    // Held, and never paid for.
+    const { bookingId } = (await hold(user, event.id, { seats: ['B3'] })).body.data;
     later(5);
     expect((await sweep()).body.data).toMatchObject({ expired: 0 });
     later(6);
@@ -338,7 +339,7 @@ describe('when the hold runs out', () => {
   it('still books a late payment if the seats are free', async () => {
     const event = await h.createEvent({ category: 'theatre', totalSeats: 20 });
     const user = await h.createUser();
-    const res = await hold(user, event.id, { seats: ['C1'] });
+    const res = await hold(user, event.id, { seats: ['B1'] });
     const { bookingId, orderId } = res.body.data;
     later(11);
     await sweep();
@@ -346,7 +347,7 @@ describe('when the hold runs out', () => {
     expect(late.status).toBe(200);
     expect(late.body.data.status).toBe('confirmed');
     expect(await h.seatsLeft(event.id)).toBe(19);
-    expect(await takenSeats(event.id)).toEqual(['C1']);
+    expect(await takenSeats(event.id)).toEqual(['B1']);
   });
 
   it('refunds a late payment when the seats have gone', async () => {

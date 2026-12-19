@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import cors from 'cors';
 import { sql } from 'drizzle-orm';
 import express, { Router } from 'express';
@@ -34,11 +34,13 @@ import { authRoutes } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { getAvatar } from './modules/users/avatars.js';
 import type { Mailer } from './modules/mail/mailer.js';
-import type { PaymentGateway } from './modules/payments/gateway.js';
+import { holds, type PaymentGateway } from './modules/payments/gateway.js';
+import { razorpayWebhook } from './modules/payments/webhook.js';
 import type { TokenVerifier } from './modules/auth/token-verifier.js';
 import {
   bookEventHandler,
   bookingRoutes,
+  emailBuyer,
   seatMapHandler,
   standsHandler,
   orderHandler,
@@ -72,6 +74,10 @@ export interface AppDependencies {
   payments?: PaymentGateway;
   /** Sends the booking confirmation. Absent: none is sent. */
   mailer?: Mailer;
+  /** How long seats are held while the customer pays. */
+  holdMinutes?: number;
+  /** What the scheduled sweep must send. Absent: there is no sweep endpoint. */
+  cronSecret?: string;
   /** The demo accounts' password. Absent: there is no demo sign-in. */
   demoPassword?: string;
   /** Requests per window; see `DEFAULT_LIMITS`. */
@@ -107,6 +113,8 @@ export function createApp({
   payments,
   mailer,
   demoPassword,
+  holdMinutes,
+  cronSecret,
   rateLimits = DEFAULT_LIMITS,
   limiterFactory,
   cache,
@@ -175,6 +183,38 @@ export function createApp({
   app.get('/api/events/:id/cover', limiter('cover', limits.general * 5), getCover(db));
 
   app.use(limiter('general', limits.general));
+
+  const eventCache = new EventCache(cache, cacheTtls);
+  const events = new EventsService(db, clock, eventCache);
+  const bookings = new BookingsService(db, clock, eventCache, payments, {
+    holdMinutes,
+    log: logger,
+  });
+  // Ahead of the JSON parser: the signature covers the exact bytes Razorpay sent.
+  if (holds(payments)) {
+    app.post(
+      '/api/payments/razorpay/webhook',
+      ...razorpayWebhook(
+        db,
+        payments,
+        bookings,
+        (confirmed) => void emailBuyer(db, mailer, confirmed, logger),
+      ),
+    );
+  }
+  // Vercel Cron calls this with GET and the secret as a bearer token.
+  if (cronSecret) {
+    const expected = Buffer.from(`Bearer ${cronSecret}`);
+    const sweep: express.RequestHandler = async (req, res) => {
+      const given = Buffer.from(req.get('authorization') ?? '');
+      if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+        throw new AppError(401, 'UNAUTHENTICATED', 'Authentication required');
+      }
+      res.json({ data: await bookings.sweep() });
+    };
+    app.get('/api/internal/sweep', sweep);
+    app.post('/api/internal/sweep', sweep);
+  }
   // A chat with its history is larger than any other request; only that route may send it.
   app.use('/api/assistant', express.json({ limit: '32kb' }));
   app.use(express.json({ limit: '10kb' }));
@@ -183,10 +223,6 @@ export function createApp({
   const userLookup = cachedUserLookup(db, authCacheSeconds, () => clock().getTime());
   const requireUser = authenticate(tokenVerifier, db, userLookup);
   const requireFreshUser = authenticate(tokenVerifier, db);
-  const eventCache = new EventCache(cache, cacheTtls);
-  const events = new EventsService(db, clock, eventCache);
-  const bookings = new BookingsService(db, clock, eventCache, payments);
-
   app.use(
     '/api/auth',
     authRoutes(
@@ -236,7 +272,11 @@ export function createApp({
   home.get('/recommendations', myRecommendationsHandler(db, clock));
   home.use('/events', guests);
   app.use('/api/public', limiter('guest-search', limits.search, MINUTE), home);
-  app.use('/api/bookings', requireUser, bookingRoutes(bookings));
+  app.use(
+    '/api/bookings',
+    requireUser,
+    bookingRoutes(bookings, { mailer, limiter: limiter('confirm', limits.book, MINUTE) }),
+  );
 
   const support = Router();
   support.post(

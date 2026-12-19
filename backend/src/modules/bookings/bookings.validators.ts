@@ -52,6 +52,15 @@ export const bookSchema = z
     payment: body.payment,
   }));
 
+/** What Razorpay's checkout window returns, for POST /api/bookings/:id/confirm. */
+export const confirmSchema = z.object({
+  payment: z.object({
+    orderId: z.string().max(60),
+    paymentId: z.string().max(60),
+    signature: z.string().max(200),
+  }),
+});
+
 export const idempotencyKeySchema = z
   .string()
   .regex(/^[A-Za-z0-9_-]{8,100}$/, 'Idempotency-Key must be 8-100 letters, digits, - or _');

@@ -3,7 +3,7 @@ export const hasStarted = (eventDate: Date, now: Date): boolean =>
   eventDate.getTime() <= now.getTime();
 
 export const isCancellable = (
-  status: 'confirmed' | 'cancelled',
+  status: 'confirmed' | 'cancelled' | 'pending' | 'expired',
   eventDate: Date,
   now: Date,
 ): boolean => status === 'confirmed' && !hasStarted(eventDate, now);

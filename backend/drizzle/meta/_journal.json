@@ -57,6 +57,13 @@
       "when": 1797164831725,
       "tag": "0007_avatars",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797721175670,
+      "tag": "0008_seat_holds",
+      "breakpoints": true
     }
   ]
 }

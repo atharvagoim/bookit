@@ -15,7 +15,14 @@ import {
 } from 'drizzle-orm/pg-core';
 
 export const userRole = pgEnum('user_role', ['customer', 'admin']);
-export const bookingStatus = pgEnum('booking_status', ['confirmed', 'cancelled']);
+export const bookingStatus = pgEnum('booking_status', [
+  'confirmed',
+  'cancelled',
+  /** Seats held while the customer pays. */
+  'pending',
+  /** Never paid for in time: its seats were given back. */
+  'expired',
+]);
 export const eventCategory = pgEnum('event_category', [
   'concert',
   'conference',
@@ -85,11 +92,20 @@ export const bookings = pgTable(
     idempotencyKey: text('idempotency_key'),
     bookedAt: timestamptz('booked_at').notNull().defaultNow(),
     cancelledAt: timestamptz('cancelled_at'),
+    /** Until when a pending booking keeps its seats. */
+    holdExpiresAt: timestamptz('hold_expires_at'),
+    /** The payment provider's order for a pending booking. */
+    orderId: text('order_id'),
   },
   (t) => [
     index('bookings_user_booked_idx').on(t.userId, t.bookedAt),
     index('bookings_event_idx').on(t.eventId),
     uniqueIndex('bookings_user_idempotency_key').on(t.userId, t.idempotencyKey),
+    uniqueIndex('bookings_order_id').on(t.orderId),
+    // For the sweep of holds that have run out; only pending bookings have an expiry left.
+    index('bookings_hold_expires_idx')
+      .on(t.holdExpiresAt)
+      .where(sql`${t.holdExpiresAt} is not null`),
     check('bookings_tickets_positive', sql`${t.tickets} > 0`),
     check('bookings_unit_price_non_negative', sql`${t.unitPriceSnapshot} >= 0`),
     check('bookings_total_matches', sql`${t.totalPrice} = ${t.unitPriceSnapshot} * ${t.tickets}`),
