@@ -10,7 +10,14 @@ beforeEach(async () => {
   await h.truncate();
   store.entries.clear();
   store.down = false;
+  store.now = 0;
 });
+
+/** Seat counts are kept apart from event data, and only for a few seconds. */
+const SEATS_TTL_MS = 4_000;
+const book = (user: User, id: string, tickets = 1) =>
+  h.api().post(`/api/events/${id}/book`).set(user.auth).send({ tickets });
+const generation = (namespace: string) => store.entries.get(`bookit:v1:gen:${namespace}`)?.value;
 
 type User = Awaited<ReturnType<typeof h.createUser>>;
 const list = async (user: User, query = '') =>
@@ -99,22 +106,63 @@ describe('invalidation after writes', () => {
     expect((await detail(user, event.id)).status).toBe(404);
   });
 
-  it('shows the right seat count after adding seats, booking and cancelling', async () => {
+  it('shows added seats at once', async () => {
     const { event, admin, user } = await warm(10);
+    await h.api().post(`/api/events/${event.id}/add-seats`).set(admin.auth).send({ seats: 5 });
+    expect((await list(user))[0]!.availableSeats).toBe(15);
+    expect((await detail(user, event.id)).body.data.availableSeats).toBe(15);
+  });
+});
+
+describe('during a rush of bookings', () => {
+  it('keeps the list and the event cached, however many bookings there are', async () => {
+    const { event, user } = await warm(20);
+    const before = [generation('events:list'), generation(`events:detail:${event.id}`)];
+    await renameBehindTheBack(event.id, 'Changed');
+    for (let i = 0; i < 6; i++) {
+      expect((await book(await h.createUser(), event.id)).status).toBe(201);
+      expect(await names(user, event.id)).toEqual(['Original', 'Original']);
+    }
+    const booked = await book(user, event.id);
+    await h.api().post(`/api/bookings/${booked.body.data.id}/cancel`).set(user.auth);
+    expect([generation('events:list'), generation(`events:detail:${event.id}`)]).toEqual(before);
+    expect(await names(user, event.id)).toEqual(['Original', 'Original']);
+  });
+
+  it('shows seat counts no more than a few seconds old', async () => {
+    const { event, user } = await warm(10);
     const seats = async () => [
       (await list(user))[0]!.availableSeats,
       (await detail(user, event.id)).body.data.availableSeats as number,
     ];
-    await h.api().post(`/api/events/${event.id}/add-seats`).set(admin.auth).send({ seats: 5 });
-    expect(await seats()).toEqual([15, 15]);
-    const booked = await h
-      .api()
-      .post(`/api/events/${event.id}/book`)
-      .set(user.auth)
-      .send({ tickets: 4 });
-    expect(await seats()).toEqual([11, 11]);
+    expect(await seats()).toEqual([10, 10]);
+    const booked = await book(user, event.id, 4);
+    // Within the few seconds, the count shown may be the one from before.
+    for (const shown of await seats()) expect([10, 6]).toContain(shown);
+    store.now += SEATS_TTL_MS + 1;
+    expect(await seats()).toEqual([6, 6]);
     await h.api().post(`/api/bookings/${booked.body.data.id}/cancel`).set(user.auth);
-    expect(await seats()).toEqual([15, 15]);
+    store.now += SEATS_TTL_MS + 1;
+    expect(await seats()).toEqual([10, 10]);
+  });
+
+  it('shows fresh seat counts at once when Redis is down', async () => {
+    const { event, user } = await warm(10);
+    store.down = true;
+    await book(user, event.id, 3);
+    expect((await list(user))[0]!.availableSeats).toBe(7);
+    expect((await detail(user, event.id)).body.data.availableSeats).toBe(7);
+  });
+
+  it('caches seat counts apart from the event, by event', async () => {
+    await warm();
+    const keys = [...store.entries.keys()].filter(
+      (key) => key.includes('events:seats') && !key.includes(':gen:'),
+    );
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      expect(store.entries.get(key)!.expiresAt).toBeLessThanOrEqual(store.now + SEATS_TTL_MS);
+    }
   });
 
   it('keeps the cache when a write is refused', async () => {
