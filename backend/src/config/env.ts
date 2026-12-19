@@ -49,6 +49,8 @@ const fields = z.object({
   REDIS_TIMEOUT_MS: count(500),
   CACHE_TTL_LIST_SECONDS: count(60),
   CACHE_TTL_DETAIL_SECONDS: count(300),
+  /** Seat counts shown in lists and on events, kept apart from the rest so bookings need not clear it. */
+  CACHE_TTL_SEATS_SECONDS: z.coerce.number().int().min(1).max(30).default(4),
   RATE_LIMIT_GENERAL: count(600),
   RATE_LIMIT_AUTH: count(20),
   RATE_LIMIT_AI: count(20),

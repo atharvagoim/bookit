@@ -1,4 +1,18 @@
-import { and, asc, count, desc, eq, gt, gte, ilike, lte, or, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  ilike,
+  lte,
+  or,
+  sql,
+  type SQL,
+  inArray,
+} from 'drizzle-orm';
 import type { Executor, Transaction } from '../../db/client.js';
 import { events, type EventRow } from '../../db/schema.js';
 import type { Pagination } from '../../shared/validation.js';
@@ -60,6 +74,15 @@ export const listAll = (db: Executor, pagination: Pagination, q?: string) =>
 export async function findById(db: Executor, id: string): Promise<EventRow | undefined> {
   const [row] = await db.select().from(events).where(eq(events.id, id)).limit(1);
   return row;
+}
+
+/** How many seats each of these events has left, read without any lock. */
+export async function seatsLeft(db: Executor, ids: string[]): Promise<Record<string, number>> {
+  const rows = await db
+    .select({ id: events.id, seats: events.availableSeats })
+    .from(events)
+    .where(inArray(events.id, ids));
+  return Object.fromEntries(rows.map((row) => [row.id, row.seats]));
 }
 
 /** Row lock that serialises every inventory change for one event until commit. */
