@@ -13,7 +13,6 @@ import {
 import { multiplyMoney } from '../../shared/money.js';
 import type { Clock, Pagination } from '../../shared/validation.js';
 import { coverUrls } from '../events/covers.js';
-import { EventCache } from '../events/events.cache.js';
 import { holds, type PaymentGateway, type PaymentToken } from '../payments/gateway.js';
 import * as paymentsRepository from '../payments/payments.repository.js';
 import * as eventsRepository from '../events/events.repository.js';
@@ -65,7 +64,6 @@ export class BookingsService {
   constructor(
     private readonly db: Database,
     private readonly clock: Clock,
-    private readonly cache: EventCache = new EventCache(),
     /** Absent: bookings are not charged. */
     private readonly payments?: PaymentGateway,
     private readonly options: { holdMinutes?: number; log?: Pick<Logger, 'warn' | 'error'> } = {},
@@ -75,11 +73,8 @@ export class BookingsService {
    * Books tickets atomically. The event row lock makes concurrent requests queue, so each
    * one sees the seat count left by the previous commit and a retry sees the original booking.
    */
-  async book(command: BookCommand) {
-    const result = await this.bookInDatabase(command);
-    // After the commit: the seat count that listings show has changed.
-    if (!result.replayed) await this.cache.changed(command.eventId);
-    return result;
+  book(command: BookCommand) {
+    return this.bookInDatabase(command);
   }
 
   /**
@@ -89,8 +84,7 @@ export class BookingsService {
   async order(command: Omit<BookCommand, 'payment' | 'hold'>) {
     const gateway = this.payments;
     if (!holds(gateway)) throw notFound('Payment order');
-    const { row, replayed } = await this.bookInDatabase({ ...command, hold: true });
-    if (!replayed) await this.cache.changed(command.eventId);
+    const { row } = await this.bookInDatabase({ ...command, hold: true });
     let orderId = row.orderId;
     if (!orderId) {
       try {
@@ -119,7 +113,6 @@ export class BookingsService {
       await eventsRepository.lockById(tx, eventId);
       await repository.expireHolds(tx, eventId, { now: null, ids: [bookingId] });
     });
-    await this.cache.changed(eventId);
   }
 
   /** The booking itself never reads the cache: the locked database row decides. */
@@ -248,7 +241,6 @@ export class BookingsService {
 
   async cancel(userId: string, bookingId: string) {
     const cancelled = await this.cancelInDatabase(userId, bookingId);
-    await this.cache.changed(cancelled.eventId);
     return { ...cancelled, refunded: await this.refund(bookingId) };
   }
 
@@ -327,7 +319,6 @@ export class BookingsService {
       const booking = await repository.lockById(tx, bookingId);
       if (!event || !booking) throw notFound('Booking');
       if (booking.status === 'confirmed') return { kind: 'already' as const };
-      let retaken = false;
       if (booking.status !== 'pending') {
         if (!(await this.canRetake(tx, booking, event))) {
           // Recorded, so that the refund can be tried again if it fails now.
@@ -338,11 +329,10 @@ export class BookingsService {
         }
         await eventsRepository.adjustAvailableSeats(tx, event.id, -booking.tickets);
         await repository.retakeSeats(tx, bookingId);
-        retaken = true;
       }
       const confirmed = await repository.markConfirmed(tx, bookingId);
       await paymentsRepository.insert(tx, record);
-      return { kind: 'confirmed' as const, booking: confirmed, event, retaken };
+      return { kind: 'confirmed' as const, booking: confirmed, event };
     });
 
     if (outcome.kind === 'gone') {
@@ -362,7 +352,6 @@ export class BookingsService {
       }
       return { ...done, replayed: true };
     }
-    if (outcome.retaken) await this.cache.changed(found.eventId);
     const seats = await this.seatsFor(this.db, bookingId);
     return {
       booking: {
@@ -443,7 +432,6 @@ export class BookingsService {
         await eventsRepository.lockById(tx, eventId);
         return repository.expireHolds(tx, eventId, { now, ids });
       });
-      if (ended) await this.cache.changed(eventId);
       expired += ended;
     }
 

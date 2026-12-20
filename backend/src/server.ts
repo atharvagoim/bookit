@@ -51,6 +51,7 @@ const app = createApp({
   cacheTtls: {
     listSeconds: env.CACHE_TTL_LIST_SECONDS,
     detailSeconds: env.CACHE_TTL_DETAIL_SECONDS,
+    seatsSeconds: env.CACHE_TTL_SEATS_SECONDS,
   },
   rateLimits: {
     general: env.RATE_LIMIT_GENERAL,

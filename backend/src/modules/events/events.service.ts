@@ -32,12 +32,24 @@ export class EventsService {
     private readonly cache: EventCache = new EventCache(),
   ) {}
 
-  search(query: SearchQuery) {
-    return this.cache.list(query, async () => {
+  async search(query: SearchQuery) {
+    const page = await this.cache.list(query, async () => {
       const { rows, total } = await repository.searchUpcoming(this.db, query, this.clock());
       const meta = { page: query.page, limit: query.limit, total };
       return { data: await this.withCovers(rows), meta };
     });
+    return { ...page, data: await this.withLiveSeats(page.data) };
+  }
+
+  /** Cached events carry the seat count from when they were cached; this puts a recent one in. */
+  private async withLiveSeats<T extends { id: string; availableSeats: number }>(found: T[]) {
+    const ids = found.map((event) => event.id);
+    const seats = await this.cache.seats(ids, () => repository.seatsLeft(this.db, ids));
+    if (!seats) return found;
+    return found.map((event) => ({
+      ...event,
+      availableSeats: seats[event.id] ?? event.availableSeats,
+    }));
   }
 
   async listAll({ q, ...pagination }: Pagination & { q?: string }) {
@@ -53,12 +65,13 @@ export class EventsService {
     return rows.map((row) => toEventDto(row, covers.get(row.id) ?? null));
   }
 
-  get(id: string) {
-    return this.cache.detail(id, async () => {
+  async get(id: string) {
+    const event = await this.cache.detail(id, async () => {
       const row = await repository.findById(this.db, id);
       if (!row) throw notFound('Event');
       return (await this.withCovers([row]))[0]!;
     });
+    return (await this.withLiveSeats([event]))[0]!;
   }
 
   async create(input: CreateEventInput) {

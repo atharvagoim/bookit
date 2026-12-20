@@ -1227,6 +1227,84 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /health:
+    get:
+      tags: [Platform]
+      summary: The server is up
+      security: []
+      responses:
+        '200': { description: ok }
+  /health/ready:
+    get:
+      tags: [Platform]
+      summary: The server can reach the database
+      security: []
+      responses:
+        '200': { description: ready }
+        '503': { description: unavailable }
+  /api/public/events:
+    get:
+      tags: [Events]
+      summary: Upcoming events, for guests (read-only copy of GET /api/events)
+      description: Also /search, /{id}, /{id}/seats and /{id}/stands, answering as the protected routes do.
+      security: []
+      responses:
+        '200': { description: A page of events }
+  /api/events/interpret-search:
+    post:
+      tags: [Events]
+      summary: Turn a sentence into search filters (AI)
+      responses:
+        '200': { description: filters }
+        '503': { description: AI_NOT_CONFIGURED }
+  /api/auth/account/name:
+    put:
+      tags: [Auth]
+      summary: Change your name
+      responses:
+        '200': { description: The account }
+        '403': { description: DEMO_ACCOUNT }
+  /api/auth/account/email:
+    put:
+      tags: [Auth]
+      summary: Change your email, with your password
+      responses:
+        '200': { description: Session; pending while the new address is confirmed }
+        '400': { description: WRONG_PASSWORD }
+        '403': { description: DEMO_ACCOUNT }
+  /api/auth/account/password:
+    put:
+      tags: [Auth]
+      summary: Change your password; ends other sessions
+      responses:
+        '200': { description: Session }
+        '400': { description: WRONG_PASSWORD }
+        '403': { description: DEMO_ACCOUNT }
+  /api/auth/account/sign-out-everywhere:
+    post:
+      tags: [Auth]
+      summary: End every session
+      responses:
+        '204': { description: Signed out }
+  /api/auth/account/avatar:
+    put:
+      tags: [Auth]
+      summary: Set your profile photo (JPEG, PNG or WebP, up to 1 MB)
+      responses:
+        '200': { description: The account }
+    delete:
+      tags: [Auth]
+      summary: Remove your profile photo
+      responses:
+        '200': { description: The account }
+  /api/admin/overview:
+    get:
+      tags: [Admin]
+      summary: Figures for the last 7, 30 or 90 days, against the period before (admin)
+      parameters:
+        - { in: query, name: days, schema: { type: integer, enum: [7, 30, 90] } }
+      responses:
+        '200': { description: Figures }
 components:
   securitySchemes:
     bearerAuth:

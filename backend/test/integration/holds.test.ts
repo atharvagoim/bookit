@@ -1,3 +1,4 @@
+import pg from 'pg';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDatabase } from '../../src/db/client.js';
 import { runAnalytics } from '../../src/modules/ai/analytics.repository.js';
@@ -100,6 +101,29 @@ describe('holding seats while the customer pays', () => {
     expect(await statusOf(bookingId)).toBe('pending');
     // Not a booking yet, so not shown as one.
     expect(await mine(user)).toEqual([]);
+  });
+
+  it('prices the order inside its one short hold, with no separate quote', async () => {
+    const event = await h.createEvent({ category: 'sports', name: 'City Football Derby' });
+    const user = await h.createUser();
+    const stands = await h.api().get(`/api/events/${event.id}/stands`).set(user.auth);
+    const stand = stands.body.data.stands[0];
+    const spy = vi.spyOn(pg.Client.prototype, 'query');
+    let sent: string[];
+    try {
+      const res = await hold(user, event.id, { stand: stand.code, tickets: 2 });
+      expect(res.status).toBe(200);
+      expect(res.body.data.amount).toBe(Math.round(Number(stand.price) * 100) * 2);
+      sent = spy.mock.calls.map(([q]) =>
+        (typeof q === 'string' ? q : (q as { text: string }).text).trim().toLowerCase(),
+      );
+    } finally {
+      spy.mockRestore();
+    }
+    // One transaction, which takes the seats and is kept. A quote would be a second one, rolled back.
+    expect(sent.filter((q) => q === 'begin')).toHaveLength(1);
+    expect(sent.filter((q) => q === 'rollback')).toHaveLength(0);
+    expect(sent.filter((q) => q.includes('for update') && q.includes('"events"'))).toHaveLength(1);
   });
 
   it('tells a second buyer for the same seat at once', async () => {

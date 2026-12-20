@@ -186,7 +186,7 @@ export function createApp({
 
   const eventCache = new EventCache(cache, cacheTtls);
   const events = new EventsService(db, clock, eventCache);
-  const bookings = new BookingsService(db, clock, eventCache, payments, {
+  const bookings = new BookingsService(db, clock, payments, {
     holdMinutes,
     log: logger,
   });
